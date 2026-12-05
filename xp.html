@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="root">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>نظام XP — نكستور</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@700;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+<link rel="stylesheet" href="xp-professional-styles.css">
+<style>
+@property --pct{syntax:'<number>';inherits:true;initial-value:0;}
+
+*{box-sizing:border-box;}
+body{background:var(--hud-bg);color:#e8e8f0;font-family:'Cairo',sans-serif;min-height:100vh;}
+:root{
+  --hud-bg:#07070c;--hud-panel:#0e0e16;--hud-panel-2:#151520;--hud-line:rgba(255,255,255,.08);
+  --gold:#f5c842;--gold2:#ffe27a;--cyan:#38bdf8;--purple:#a855f7;--green:#22c55e;--red:#ef4444;
+  --mono:'JetBrains Mono',monospace;
+}
+.xp-page{position:relative;z-index:1;}
+
+/* ── الخلفية: شبكة HUD خفيفة بدل الفقاعات اللونية العائمة ── */
+.xp-orb{position:fixed;pointer-events:none;z-index:0;border-radius:0;filter:none;background:none!important;opacity:1;}
+.xp-orb-1{inset:0;background:
+  linear-gradient(rgba(245,200,66,.035) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(245,200,66,.035) 1px,transparent 1px)!important;
+  background-size:56px 56px!important;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 0%,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 0%,transparent 75%);
+  animation:none!important;top:0!important;right:0!important;left:0!important;width:100%!important;height:900px!important;}
+.xp-orb-2{width:640px!important;height:640px!important;left:50%!important;top:-260px!important;bottom:auto!important;
+  background:radial-gradient(circle,rgba(245,200,66,.05),transparent 70%)!important;
+  transform:translateX(-50%);animation:none!important;}
+.xp-orb-3{display:none!important;}
+@media(prefers-reduced-motion:no-preference){
+  .xp-orb-2{animation:hudBreathe 8s ease-in-out infinite!important;}
+}
+@keyframes hudBreathe{0%,100%{opacity:.7}50%{opacity:1}}
+
+/* ── زوايا HUD قابلة لإعادة الاستخدام (motif متكرر بقصد) ── */
+.hud-corners{position:relative;}
+.hud-corners::before,.hud-corners::after,.hud-corners span.hc-tr,.hud-corners span.hc-br{content:'';position:absolute;width:14px;height:14px;border-color:rgba(245,200,66,.4);pointer-events:none;}
+.hud-corners::before{top:8px;left:8px;border-top:2px solid;border-right:0;border-bottom:0;border-left:2px solid;border-color:rgba(245,200,66,.4);}
+.hud-corners::after{bottom:8px;right:8px;border-bottom:2px solid;border-left:0;border-top:0;border-right:2px solid;border-color:rgba(245,200,66,.4);}
+
+/* ══════════════════════ HERO ══════════════════════ */
+.xp-hero{position:relative;text-align:center;padding:104px 20px 46px;overflow:hidden;}
+.xp-hero-glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(245,200,66,.14),transparent 70%);pointer-events:none;}
+.hero-pill{position:relative;display:inline-flex;align-items:center;gap:8px;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.35);border-radius:8px;padding:6px 16px;font-size:.72rem;font-weight:800;letter-spacing:.05em;color:var(--gold);margin-bottom:22px;font-family:var(--mono);text-transform:uppercase;}
+.hero-pill::before{content:'●';color:var(--green);margin-left:6px;font-size:.6rem;}
+.xp-hero h1{position:relative;font-family:'Tajawal',sans-serif;font-size:clamp(1.9rem,5vw,3.1rem);font-weight:900;background:linear-gradient(135deg,#fff 0%,#fff 45%,var(--gold2) 75%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:14px;letter-spacing:-.01em;}
+.xp-hero h1 .accent{background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 50%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.xp-hero p{position:relative;color:#9090a8;font-size:.95rem;max-width:480px;margin:0 auto 32px;line-height:1.75;}
+.hero-stats{position:relative;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.hero-num{position:relative;background:var(--hud-panel);border:1px solid var(--hud-line);border-radius:12px;padding:14px 26px;text-align:center;border-top:2px solid var(--gold);min-width:100px;}
+.hero-num .n{font-family:var(--mono);font-size:1.5rem;font-weight:800;color:var(--gold);}
+.hero-num .l{font-size:.68rem;color:#8888aa;margin-top:3px;letter-spacing:.02em;}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px 100px;}
+
+/* ── Loading ── */
+.xp-loading{text-align:center;padding:60px 20px;color:#8888aa;}
+.xp-spinner{width:40px;height:40px;border:2.5px solid rgba(245,200,66,.15);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.xp-loading-card{max-width:320px;margin:0 auto;background:var(--hud-panel);border:1px solid var(--hud-line);border-radius:16px;padding:32px 20px;font-size:.85rem;}
+
+/* ══════════════════ GATE (تسجيل الدخول) — "الملف المصنّف" ══════════════════ */
+.xp-gate{display:flex;justify-content:center;align-items:center;min-height:64vh;padding:40px 16px;}
+.xp-gate-card{position:relative;max-width:460px;width:100%;background:linear-gradient(160deg,var(--hud-panel),#0a0a12);border:1px solid rgba(245,200,66,.22);border-radius:6px;padding:44px 34px 34px;text-align:center;box-shadow:0 30px 70px rgba(0,0,0,.5);}
+.xp-gate-card::before{content:'';position:absolute;inset:0;border-radius:6px;padding:1px;background:linear-gradient(160deg,rgba(245,200,66,.3),transparent 40%,transparent 60%,rgba(245,200,66,.15));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;}
+.xp-gate-corner{position:absolute;width:16px;height:16px;border-color:var(--gold);opacity:.55;}
+.xp-gate-corner.tl{top:10px;left:10px;border-top:2px solid;border-right:2px solid;}
+.xp-gate-corner.br{bottom:10px;right:10px;border-bottom:2px solid;border-left:2px solid;}
+.xp-gate-badge{position:relative;z-index:1;width:60px;height:60px;margin:0 auto 18px;border-radius:8px;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.3);display:flex;align-items:center;justify-content:center;font-size:1.6rem;transform:rotate(45deg);}
+.xp-gate-badge span{display:block;transform:rotate(-45deg);}
+.xp-gate-eyebrow{position:relative;z-index:1;display:inline-block;font-family:var(--mono);font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(245,200,66,.3);border-radius:4px;padding:4px 12px;margin-bottom:16px;}
+.xp-gate-card h2{position:relative;z-index:1;font-family:'Tajawal',sans-serif;font-size:1.3rem;font-weight:900;color:#fff;margin:0 0 10px;line-height:1.4;}
+.xp-gate-card p{position:relative;z-index:1;color:#8888aa;font-size:.85rem;line-height:1.7;max-width:360px;margin:0 auto 22px;}
+.xp-gate-perks{position:relative;z-index:1;display:flex;flex-direction:column;gap:8px;margin-bottom:26px;text-align:right;}
+.xp-gate-perk{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.025);border:1px solid var(--hud-line);border-right:2px solid var(--gold);border-radius:4px;padding:10px 14px;font-size:.82rem;font-weight:700;color:#e8e8f0;}
+.xp-gate-perk span{font-size:1rem;flex-shrink:0;}
+.xp-gate-note{position:relative;z-index:1;margin-top:14px;font-size:.72rem;color:#5a5a70;font-family:var(--mono);}
+.btn-login{position:relative;z-index:1;background:linear-gradient(135deg,var(--gold),#e0a800);color:#0a0a0f;border:none;border-radius:4px;padding:13px 34px;font-weight:900;cursor:pointer;font-size:.92rem;font-family:'Cairo',sans-serif;transition:all .2s;}
+.btn-login:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(245,200,66,.3);}
+@media(max-width:480px){.xp-gate-card{padding:34px 20px 26px;}.xp-gate-card h2{font-size:1.1rem;}}
+
+/* ══════════════════ شريط الخصم النشط ══════════════════ */
+.disc-ribbon{background:linear-gradient(135deg,rgba(34,197,94,.09),var(--hud-panel));border:1px solid rgba(34,197,94,.3);border-radius:8px;padding:16px 20px;display:flex;align-items:center;gap:16px;margin-bottom:24px;flex-wrap:wrap;}
+.disc-ribbon-icon{font-size:1.8rem;flex-shrink:0;}
+.disc-ribbon-info{flex:1;min-width:200px;}
+.disc-ribbon h4{font-size:.9rem;font-weight:900;color:var(--green);margin-bottom:3px;font-family:'Tajawal',sans-serif;}
+.disc-ribbon p{font-size:.76rem;color:#8888aa;}
+.disc-tag{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);border-radius:6px;padding:7px 16px;font-size:.82rem;font-weight:700;color:var(--green);cursor:pointer;white-space:nowrap;margin-right:auto;font-family:var(--mono);}
+
+/* ══════════════════ بطاقة الرتبة (Rank Card) ══════════════════ */
+.lvl-card{position:relative;background:linear-gradient(155deg,var(--hud-panel),#0a0a12);border:1px solid rgba(245,200,66,.2);border-radius:8px;padding:30px;margin-bottom:20px;display:flex;gap:32px;align-items:center;flex-wrap:wrap;overflow:hidden;}
+.lvl-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+
+/* — حلقة الرتبة: العنصر المميز للصفحة (Signature element) — */
+.rank-ring-wrap{position:relative;flex-shrink:0;width:150px;height:150px;}
+.rank-ring{
+  --pct:0;
+  width:150px;height:150px;border-radius:50%;position:relative;
+  background:conic-gradient(var(--gold) calc(var(--pct)*1%), rgba(255,255,255,.06) 0);
+  padding:7px;
+  transition:--pct 1.4s cubic-bezier(.16,1,.3,1);
+  filter:drop-shadow(0 0 18px rgba(245,200,66,.18));
+}
+.rank-ring::after{content:'';position:absolute;inset:7px;border-radius:50%;border:1px solid rgba(245,200,66,.15);pointer-events:none;}
+.rank-ring-inner{width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 50% 30%,#141420,#08080d);display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.06);}
+.rank-ring-badge{font-size:2.1rem;line-height:1;margin-bottom:4px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4));}
+.rank-ring-lv{font-family:var(--mono);font-size:.62rem;font-weight:700;letter-spacing:.08em;color:#7a7a90;text-transform:uppercase;}
+@media(prefers-reduced-motion:no-preference){
+  .rank-ring-wrap::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:1px dashed rgba(245,200,66,.14);animation:ringSpin 30s linear infinite;}
+}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+
+.lvl-info{flex:1;min-width:240px;}
+.lvl-badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid rgba(245,200,66,.3);padding-bottom:6px;margin-bottom:12px;}
+.lvl-sub{display:none;}
+.lvl-num{font-family:var(--mono);font-size:1.7rem;font-weight:800;color:#fff;line-height:1;}
+.lvl-name{font-family:'Tajawal',sans-serif;font-size:1.5rem;font-weight:900;color:#fff;margin-top:0;}
+.lvl-disc{font-size:.86rem;font-weight:700;color:var(--green);margin-top:8px;}
+.lvl-xp-box{background:rgba(0,0,0,.35);border:1px solid var(--hud-line);border-radius:6px;padding:16px 22px;text-align:center;min-width:120px;flex-shrink:0;}
+.lvl-xp-n{font-family:var(--mono);font-size:1.9rem;font-weight:800;color:var(--gold);}
+.lvl-xp-l{font-size:.66rem;color:#7a7a90;margin-top:2px;letter-spacing:.03em;}
+.lvl-xp-r{display:none;}
+
+/* — شريط الوقود (fuel gauge) بدل الشريط المسطّح — */
+.lvl-progress{margin-top:18px;width:100%;}
+.prog-labels{display:flex;justify-content:space-between;font-size:.72rem;color:#8888aa;margin-bottom:8px;font-family:var(--mono);}
+.prog-track{background:rgba(255,255,255,.05);border:1px solid var(--hud-line);border-radius:5px;height:16px;overflow:hidden;position:relative;display:flex;gap:2px;padding:2px;}
+.prog-track::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,transparent 0 18px,rgba(0,0,0,.35) 18px 19px);pointer-events:none;z-index:2;}
+.prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width 1.2s cubic-bezier(.34,1.3,.64,1);position:relative;}
+.prog-pct-lbl{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:.62rem;font-weight:900;color:#e8e8f0;font-family:var(--mono);z-index:3;}
+.lvl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px;}
+.lst{position:relative;background:rgba(255,255,255,.03);border:1px solid var(--hud-line);border-radius:6px;padding:12px;text-align:center;}
+.lst::before{content:'';position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 10px 10px 0;border-color:transparent rgba(245,200,66,.15) transparent transparent;}
+.lst .v{font-family:var(--mono);font-size:1.25rem;font-weight:800;color:var(--gold);}
+.lst .l{font-size:.66rem;color:#8888aa;margin-top:3px;}
+
+/* — مكافآت المستوى (JS-generated) — */
+.lvl-rewards-card{margin-top:16px;background:rgba(245,200,66,.045);border:1px solid rgba(245,200,66,.18);border-radius:6px;padding:14px 16px;}
+.lvl-rewards-title{font-size:.72rem;font-weight:800;letter-spacing:.03em;color:var(--gold);font-family:var(--mono);text-transform:uppercase;margin-bottom:8px;}
+.lvl-rewards-values{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;font-weight:700;color:#e0e0ec;}
+.lvl-rewards-note{font-size:.72rem;color:#8888aa;margin-top:8px;}
+
+.lvl-card-caption{font-size:.66rem;color:#5a5a70;font-family:var(--mono);margin:-10px 2px 20px;letter-spacing:.02em;text-align:center;}
+/* ══════════════════ العملات (Coins) ══════════════════ */
+.coins-display{display:flex;align-items:center;gap:12px;background:var(--hud-panel);border:1px solid rgba(245,200,66,.2);border-radius:8px;padding:12px 20px;margin-top:16px;}
+.coins-icon{font-size:1.4rem;}
+.coins-amount{font-family:var(--mono);font-size:1.15rem;font-weight:800;color:var(--gold);}
+.coins-label,.coins-sub{color:#8888aa;font-size:.75rem;}
+.coins-shop-btn{margin-right:auto;background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.3);color:var(--gold);padding:6px 14px;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;}
+
+/* ══════════════════ تذكرة الدخول اليومي — "نقطة التفقّد" ══════════════════ */
+.daily-card{background:linear-gradient(150deg,rgba(56,189,248,.07),var(--hud-panel));border:1px solid rgba(56,189,248,.25);border-radius:8px;padding:24px;margin-bottom:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.daily-ico{font-size:2.2rem;flex-shrink:0;}
+.daily-info{flex:1;min-width:200px;}
+.daily-info h3{color:var(--cyan);font-size:.95rem;font-weight:900;margin-bottom:4px;font-family:'Tajawal',sans-serif;}
+.daily-info p{color:#8888aa;font-size:.8rem;line-height:1.6;}
+.btn-daily{background:linear-gradient(135deg,var(--cyan),#0ea5e9);color:#04121c;border:none;border-radius:6px;padding:12px 22px;font-weight:900;font-size:.86rem;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s;white-space:nowrap;}
+.btn-daily:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 22px rgba(56,189,248,.35);}
+.btn-daily:disabled{opacity:.6;cursor:not-allowed;}
+.btn-daily.done{background:rgba(34,197,94,.13);border:1px solid rgba(34,197,94,.3);color:var(--green);}
+.daily-timer{font-size:.72rem;color:#7a7a90;margin-top:6px;text-align:center;font-family:var(--mono);}
+
+/* — مسار السلسلة (streak) كنقاط متصلة — */
+.streak-tracker{display:flex;gap:2px;margin-top:12px;align-items:center;}
+.streak-day{position:relative;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid var(--hud-line);display:flex;align-items:center;justify-content:center;font-size:.62rem;font-weight:800;color:#7a7a90;font-family:var(--mono);flex-shrink:0;}
+.streak-day:not(:last-child)::after{content:'';position:absolute;right:100%;top:50%;width:6px;height:1px;background:var(--hud-line);}
+.streak-day.done{background:var(--green);border-color:var(--green);color:#04140a;}
+.streak-day.done:not(:last-child)::after{background:var(--green);}
+.streak-day.today{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 3px rgba(56,189,248,.15);}
+.streak-week-bonus{margin-top:10px;font-size:.72rem;color:#8888aa;}
+.streak-week-bonus strong{color:var(--gold);}
+
+/* ══════════════════ عناوين الأقسام ══════════════════ */
+.sec-h{font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:900;margin:36px 0 16px;display:flex;align-items:center;gap:12px;color:#fff;}
+.sec-h::before{content:'';width:3px;height:18px;background:var(--gold);border-radius:2px;flex-shrink:0;}
+.sec-h::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--hud-line),transparent);}
+
+/* ══════════════════ التجهيزات (Perks) — "معدات مفتوحة" ══════════════════ */
+.perks-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:8px;}
+.perk{position:relative;background:var(--hud-panel);border:1px solid var(--hud-line);border-radius:6px;padding:16px;text-align:center;transition:all .3s;overflow:hidden;}
+.perk.on{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.05);}
+.perk.off{opacity:.5;}
+.perk.off::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(-45deg,transparent 0 8px,rgba(255,255,255,.02) 8px 16px);}
+.perk .pi{font-size:1.7rem;margin-bottom:8px;}
+.perk.off .pi{filter:grayscale(1);}
+.perk .pn{font-size:.8rem;font-weight:700;margin-bottom:4px;color:#e0e0ec;}
+.perk .pr{font-size:.66rem;color:#7a7a90;font-family:var(--mono);}
+.perk .pv{font-size:.72rem;font-weight:700;color:var(--green);margin-top:5px;}
+
+/* ══════════════════ لوحة الشرف (Leaderboard) ══════════════════ */
+.leaderboard-card{background:var(--hud-panel);border:1px solid var(--hud-line);border-radius:8px;padding:20px;}
+.leaderboard-title{font-family:'Tajawal',sans-serif;font-weight:900;font-size:1rem;margin-bottom:14px;color:#fff;}
+.leaderboard-empty{color:#8888aa;font-size:.82rem;text-align:center;padding:20px 0;}
+.leaderboard-list{display:flex;flex-direction:column;gap:6px;}
+.leaderboard-row{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:5px;background:rgba(255,255,255,.02);border:1px solid transparent;}
+.leaderboard-row.me{border-color:rgba(245,200,66,.35);background:rgba(245,200,66,.06);}
+.lb-rank{font-family:var(--mono);font-weight:800;color:var(--gold);width:22px;text-align:center;font-size:.85rem;}
+.lb-name{flex:1;font-size:.85rem;font-weight:700;color:#e0e0ec;}
+.lb-xp{font-family:var(--mono);font-size:.78rem;color:#8888aa;}
+.leaderboard-user{margin-top:12px;padding-top:12px;border-top:1px dashed var(--hud-line);font-size:.8rem;color:#8888aa;text-align:center;}
+.leaderboard-user b{color:var(--gold);}
+
+/* ══════════════════ الموسم (Season) ══════════════════ */
+.season-banner{background:linear-gradient(135deg,rgba(168,85,247,.09),var(--hud-panel));border:1px solid rgba(168,85,247,.3);border-radius:8px;padding:20px;text-align:center;margin-top:8px;}
+.season-title{font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:900;color:var(--purple);margin-bottom:6px;}
+.season-desc{font-size:.83rem;color:#8888aa;margin-bottom:8px;}
+.season-multiplier{font-family:var(--mono);font-size:.85rem;font-weight:700;color:var(--purple);}
+
+/* ══════════════════ الإنجازات (Achievements) ══════════════════ */
+.achievements-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:6px;}
+.achievement-card{position:relative;background:var(--hud-panel);border:1px solid var(--hud-line);border-radius:6px;padding:16px;text-align:center;transition:all .3s;}
+.achievement-card.unlocked{border-color:rgba(245,200,66,.35);background:rgba(245,200,66,.05);}
+.achievement-card.unlocked::after{content:'✓';position:absolute;top:8px;left:8px;width:18px;height:18px;border-radius:50%;background:var(--green);color:#04140a;font-size:.65rem;font-weight:900;display:flex;align-items:center;justify-content:center;}
+.achievement-card.locked{opacity:.45;filter:grayscale(.7);}
+.achievement-icon{font-size:1.9rem;margin-bottom:8px;}
+.achievement-name{font-size:.84rem;font-weight:800;margin-bottom:4px;color:#e0e0ec;}
+.achievement-desc{font-size:.72rem;color:#8888aa;margin-bottom:8px;line-height:1.5;}
+.achievement-reward{font-size:.72rem;font-weight:700;color:var(--green);font-family:var(--mono);}
+
+/* ══════════════════ المهام (Quests) ══════════════════ */
+.quests-section{margin-top:6px;}
+.quest-tabs{display:flex;gap:8px;margin-bottom:14px;}
+.quest-tab{background:var(--hud-panel);border:1px solid var(--hud-line);border-radius:6px;padding:8px 18px;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s;color:#a0a0b8;}
+.quest-tab.active{background:var(--gold);color:#0a0a0f;border-color:var(--gold);}
+.quests-list{display:flex;flex-direction:column;gap:10px;}
+.quest-item{display:flex;gap:14px;align-items:center;background:var(--hud-panel);border:1px solid var(--hud-line);border-radius:6px;padding:14px 16px;transition:all .3s;}
+.quest-item.completed{border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.05);}
+.quest-icon{font-size:1.35rem;flex-shrink:0;}
+.quest-content{flex:1;min-width:0;}
+.quest-title{font-size:.85rem;font-weight:700;margin-bottom:3px;color:#e0e0ec;}
+.quest-desc{font-size:.72rem;color:#8888aa;margin-bottom:8px;}
+.quest-progress{display:flex;align-items:center;gap:8px;}
+.quest-bar{flex:1;background:rgba(255,255,255,.06);border-radius:3px;height:6px;overflow:hidden;}
+.quest-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--gold),var(--gold2));}
+.quest-text{font-size:.66rem;color:#7a7a90;min-width:38px;text-align:left;font-family:var(--mono);}
+.quest-reward{font-size:.72rem;font-weight:700;color:var(--gold);font-family:var(--mono);white-space:nowrap;}
+
+/* ══════════════════ كيف تجمع نقاط XP ══════════════════ */
+.how-box{background:var(--hud-panel);border:1px solid var(--hud-line);border-radius:8px;padding:26px;margin-bottom:24px;}
+.how-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;}
+.how-item{display:flex;gap:14px;align-items:flex-start;}
+.how-ico{font-size:1.4rem;flex-shrink:0;width:42px;height:42px;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.2);border-radius:6px;display:flex;align-items:center;justify-content:center;}
+.how-ttl{font-weight:800;font-size:.87rem;margin-bottom:4px;color:#fff;}
+.how-desc{font-size:.74rem;color:#8888aa;line-height:1.55;}
+.xp-tag{display:inline-block;margin-top:7px;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.25);border-radius:4px;padding:2px 10px;font-size:.68rem;font-weight:800;color:var(--gold);font-family:var(--mono);}
+
+/* ══════════════════ سلّم الرتب (Levels table) ══════════════════ */
+.lvl-tbl{background:var(--hud-panel);border:1px solid var(--hud-line);border-radius:8px;overflow:auto;margin-bottom:28px;}
+.lvl-tbl table{width:100%;border-collapse:collapse;min-width:480px;}
+.lvl-tbl th{background:rgba(245,200,66,.06);padding:11px 16px;font-size:.7rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);text-align:right;border-bottom:1px solid var(--hud-line);font-family:var(--mono);}
+.lvl-tbl td{padding:11px 16px;font-size:.82rem;border-bottom:1px solid rgba(255,255,255,.03);color:#c8c8e0;vertical-align:middle;}
+.lvl-tbl tr:last-child td{border-bottom:none;}
+.lvl-tbl tr.me td{color:#fff;font-weight:700;background:rgba(245,200,66,.05);}
+.lvl-tbl tr:hover td{background:rgba(255,255,255,.015);}
+.dot{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:5px;background:linear-gradient(135deg,var(--gold),#e0a800);color:#0a0a0f;font-size:.72rem;font-weight:900;font-family:var(--mono);}
+.dot.grey{background:rgba(255,255,255,.06);color:#7a7a90;}
+.me-badge{background:rgba(245,200,66,.12);color:var(--gold);font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:4px;margin-right:6px;font-family:var(--mono);}
+
+/* ══════════════════ الإحالات — "جنّد رفيقك" ══════════════════ */
+.ref-box{background:linear-gradient(150deg,rgba(168,85,247,.07),var(--hud-panel));border:1px solid rgba(168,85,247,.28);border-radius:8px;padding:22px;}
+
+/* ══════════════════ الأسئلة الشائعة (المحلية بصفحة XP) ══════════════════ */
+.faq{display:flex;flex-direction:column;gap:8px;margin-bottom:28px;}
+.faq-i{background:var(--hud-panel);border:1px solid var(--hud-line);border-radius:6px;overflow:hidden;cursor:pointer;}
+.faq-q{padding:15px 18px;font-weight:700;font-size:.85rem;display:flex;justify-content:space-between;align-items:center;gap:10px;user-select:none;color:#e0e0ec;}
+.faq-q:hover{background:rgba(255,255,255,.02);}
+.faq-a{padding:0 18px;max-height:0;overflow:hidden;transition:all .3s;font-size:.8rem;color:#8888aa;line-height:1.7;}
+.faq-i.open .faq-a{padding:0 18px 15px;max-height:200px;}
+.faq-ic{font-size:1.05rem;transition:transform .3s;flex-shrink:0;color:var(--gold);}
+.faq-i.open .faq-ic{transform:rotate(45deg);}
+
+/* ── Toast ── */
+#xp-toast{position:fixed;top:86px;left:50%;transform:translateX(-50%) translateY(-20px);background:linear-gradient(135deg,var(--gold),#e0a800);color:#0a0a0f;padding:11px 26px;border-radius:6px;font-weight:900;font-size:.88rem;z-index:9999;opacity:0;transition:all .4s cubic-bezier(.34,1.3,.64,1);pointer-events:none;white-space:nowrap;box-shadow:0 8px 26px rgba(245,200,66,.35);}
+#xp-toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media(max-width:600px){
+  .lvl-card{flex-direction:column;text-align:center;}
+  .lvl-info{width:100%;}
+  .lvl-xp-box{width:100%;}
+  .daily-card{flex-direction:column;text-align:center;}
+  .how-g{grid-template-columns:1fr;}
+  .lvl-stats{grid-template-columns:1fr 1fr;}
+  .rank-ring-wrap{margin:0 auto;}
+}
+@media(prefers-reduced-motion:reduce){
+  .rank-ring,.prog-fill,.quest-fill{transition:none!important;}
+}
+</style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+
+<!-- Ambient Orbs -->
+<div class="xp-orb xp-orb-1"></div>
+<div class="xp-orb xp-orb-2"></div>
+<div class="xp-orb xp-orb-3"></div>
+
+<div id="nx-loader">
+  <div style="text-align:center">
+    <div style="font-family:Tajawal,sans-serif;font-size:1.6rem;font-weight:900;color:#f5c842;margin-bottom:18px">نكستور ⭐</div>
+    <div class="xp-spinner"></div>
+  </div>
+</div>
+
+<div id="scroll-progress"></div>
+<div id="xp-toast"></div>
+
+<!-- NAVBAR -->
+<nav id="main-nav">
+  <button class="hamburger" id="hamburger" onclick="toggleDrawer()"><span></span><span></span><span></span></button>
+  <div class="logo"><a href="index.html">نكستور</a></div>
+  <div class="nav-center">
+    <div class="search-wrap" id="search-wrap">
+      <div class="search-input-box">
+        <input class="search-inp" id="search-inp" placeholder="ابحث..." autocomplete="off" oninput="handleSearch(this.value)" onkeydown="searchKeyNav(event)" onfocus="handleSearch(this.value)">
+        <button class="search-clear" id="search-clear" onclick="clearSearch()">✕</button>
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-right-wrap">
+    <button class="search-icon-mobile" id="search-icon-mobile" onclick="openMobileSearch()">🔍</button>
+    <button class="btn-cart" id="cart-btn" onclick="openCart()">🛒 <span class="cart-count" id="cart-count">0</span></button>
+    <button class="btn-sm" id="cur-btn" onclick="toggleCurrency()">⚙️ <span id="cur-label">USD</span></button>
+    <button class="btn-sm" id="lang-btn" onclick="toggleLang()">🌐 EN</button>
+    <button class="btn-sm" id="account-nav-btn" onclick="handleXpNavBtn()" title="حسابي" style="font-size:.9rem"><span id="acct-nav-label">👤</span></button>
+    <button class="btn-admin" id="btn-admin-nav" onclick="openAdmin()" style="display:none">⚙️ الإدارة</button>
+  </div>
+</nav>
+<ul class="nav-links" id="nav-links">
+  <li><a href="index.html" id="nav-home">الرئيسية</a></li>
+  <li><a href="/#products" id="nav-products">المنتجات</a></li>
+  <li><a href="xp.html" id="nav-xp" style="color:#f5c842;font-weight:700">⭐ XP</a></li>
+</ul>
+
+<!-- DRAWER -->
+<div class="drawer-ov" id="drawer-ov" onclick="closeDrawer()"></div>
+<div class="side-drawer" id="side-drawer">
+  <div class="drawer-header">
+    <div style="display:flex;align-items:center;gap:10px;flex:1">
+      <div style="width:36px;height:36px;border-radius:10px;background:var(--gold-dim);border:1px solid rgba(245,200,66,.2);display:flex;align-items:center;justify-content:center;font-size:1.1rem">🛍️</div>
+      <div><div style="font-weight:900;font-size:.92rem;color:var(--txt)">نكستور</div><div style="font-size:.68rem;color:var(--muted)">المتجر الرقمي الأول</div></div>
+    </div>
+    <button class="drawer-close-btn" onclick="closeDrawer()">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <a href="index.html" id="drawer-home"><span class="di">🏠</span>الرئيسية</a>
+    <a href="/#products" id="drawer-products"><span class="di">🛍️</span>المنتجات</a>
+    <a href="xp.html" id="drawer-xp" style="color:#f5c842"><span class="di">⭐</span>نظام XP</a>
+  </nav>
+</div>
+
+<!-- CART & MODALS (from shared.js) -->
+
+<main>
+<div class="xp-page">
+
+  <!-- ══ HERO ══ -->
+  <div class="xp-hero" id="xp-hero-section">
+    <div class="xp-hero-glow"></div>
+    <div class="hero-pill" id="hero-pill">نظام المستويات الحصري — نكستور</div>
+    <h1 id="hero-title">اشترِ، تفاعل، وارتقِ 🚀</h1>
+    <p id="hero-copy">كل عملية شراء تُقرّبك من مستوى أعلى — مزايا حصرية وخصومات متزايدة تنتظرك في كل مستوى جديد</p>
+    <div class="hero-stats">
+      <div class="hero-num"><div class="n">10</div><div class="l" id="hero-num-levels">مستويات</div></div>
+      <div class="hero-num"><div class="n">30%</div><div class="l" id="hero-num-discount">أعلى خصم</div></div>
+      <div class="hero-num"><div class="n">∞</div><div class="l" id="hero-num-perks">مزايا حصرية</div></div>
+    </div>
+  </div>
+
+  <!-- ══ LOADING ══ -->
+  <div id="xp-loading" class="xp-loading">
+    <div class="xp-loading-card">
+      <div class="xp-spinner"></div>
+      <div>جارٍ التحقق من حسابك...</div>
+    </div>
+  </div>
+
+  <!-- ══ NOT LOGGED ══ -->
+  <div id="xp-not-logged" style="display:none" class="xp-gate">
+    <div class="xp-gate-card">
+      <div class="xp-gate-corner tl"></div>
+      <div class="xp-gate-corner br"></div>
+      <div class="xp-gate-badge"><span>🔒</span></div>
+      <span class="xp-gate-eyebrow">محتوى حصري للأعضاء</span>
+      <h2 id="xp-notlogged-title">سجّل الدخول لمشاهدة نظام المستويات</h2>
+      <p id="xp-notlogged-copy">تابع نقاطك، مستواك، وخصوماتك الحصرية — كل هذا يُحسب تلقائياً بمجرد تسجيل دخولك</p>
+      <div class="xp-gate-perks">
+        <div class="xp-gate-perk"><span>⚡</span>نقاط XP مع كل عملية شراء</div>
+        <div class="xp-gate-perk"><span>🎁</span>خصومات تصل إلى 30%</div>
+        <div class="xp-gate-perk"><span>🏆</span>10 مستويات ومزايا حصرية</div>
+      </div>
+      <button class="btn-login" id="xp-login-btn" onclick="openAccountModal()">🚀 سجّل الدخول الآن</button>
+      <div class="xp-gate-note">حساب جديد؟ التسجيل مجاني ويستغرق أقل من دقيقة</div>
+    </div>
+  </div>
+
+  <!-- ══ DISCOUNT RIBBON ══ -->
+  <div id="disc-ribbon" style="display:none" class="disc-ribbon">
+    <div class="disc-ribbon-icon">🎁</div>
+    <div class="disc-ribbon-info">
+      <h4 id="disc-title">خصمك الحالي: <span id="disc-pct">0</span>% على طلبك القادم!</h4>
+      <p id="disc-copy">يُطبَّق تلقائياً عند كل طلب — لا تحتاج كوداً</p>
+    </div>
+    <div class="disc-tag" id="disc-tag" onclick="showXPToast('✅ خصمك يُطبَّق تلقائياً عند الشراء')">✨ تلقائي</div>
+  </div>
+
+  <!-- ══ XP CONTENT ══ -->
+  <div id="xp-content" style="display:none">
+
+    <!-- LEVEL PROFILE CARD -->
+    <div class="xp-card lvl-card">
+      <div class="rank-ring-wrap">
+        <div class="rank-ring" id="rank-ring">
+          <div class="rank-ring-inner">
+            <div class="rank-ring-badge" id="lvl-badge-emoji">🌱</div>
+            <div class="lvl-num" id="xp-lv">1</div>
+            <div class="rank-ring-lv">LVL</div>
+          </div>
+        </div>
+      </div>
+      <div class="lvl-info">
+        <div class="lvl-badge" id="lvl-badge">🏆 مستواك في نكستور</div>
+        <span class="lvl-sub" id="lvl-sub" style="display:none">المستوى الحالي</span>
+        <div class="lvl-name" id="xp-lv-name">🌱 المبتدئ</div>
+        <div class="lvl-disc" id="xp-lv-disc">⭐ ابدأ الشراء لكسب XP وخصومات!</div>
+        <div id="lvl-rewards"></div>
+        <div class="lvl-progress">
+          <div class="prog-labels">
+            <span>التقدم للمستوى <span id="xp-nxt">2</span></span>
+            <span><span id="xp-cur-pts">0</span> / <span id="xp-need">150</span> XP</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" id="xp-bar" style="width:0%"></div>
+            <span class="prog-pct-lbl" id="xp-pct-lbl">0%</span>
+          </div>
+        </div>
+        <div class="lvl-stats">
+          <div class="lst"><div class="v" id="st-buy">0</div><div class="l">🛍️ مشتريات</div></div>
+          <div class="lst"><div class="v" id="st-day">0</div><div class="l">📅 أيام دخول</div></div>
+          <div class="lst"><div class="v" id="st-str">0</div><div class="l">🔥 سلسلة</div></div>
+        </div>
+      </div>
+      <div class="lvl-xp-box">
+        <div class="lvl-xp-n" id="xp-total">0</div>
+        <div class="lvl-xp-l" id="xp-total-label">إجمالي XP</div>
+        <div class="lvl-xp-r" id="xp-rank" style="display:none">🌱 مبتدئ</div>
+      </div>
+    </div>
+    <div class="lvl-card-caption">— يُحسب مستواك تلقائياً من نقاط XP —</div>
+
+    <!-- COINS -->
+    <div id="coins-container"></div>
+
+    <!-- DAILY BONUS CARD -->
+    <div class="xp-card daily-card">
+      <div class="daily-ico">🎁</div>
+      <div class="daily-info">
+        <h3 id="daily-title">مكافأة الدخول اليومي</h3>
+        <p id="daily-copy">ادخل يومياً واحصل على XP مجاني — 7 أيام متتالية = مكافأة ضخمة!</p>
+        <div class="streak-tracker" id="streak-tracker"></div>
+        <div class="streak-week-bonus">🔥 أكمل 7 أيام واحصل على <strong>+100 XP إضافية!</strong></div>
+      </div>
+      <div>
+        <button class="btn-daily" id="daily-btn" onclick="claimDaily()">🎊 احصل على XP اليوم</button>
+        <div id="daily-msg" style="font-size:.73rem;color:#8888aa;margin-top:6px;text-align:center;display:none"></div>
+        <div id="daily-timer" class="daily-timer" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- PERKS -->
+    <div class="sec-h" id="sec-perks">🎖️ مزاياك حسب مستواك</div>
+    <div class="perks-g" id="perks-grid"></div>
+
+    <!-- LEADERBOARD -->
+    <div class="sec-h">🏆 لوحة الشرف</div>
+    <div id="leaderboard-container"></div>
+
+    <!-- SEASON -->
+    <div id="season-container"></div>
+
+    <!-- ACHIEVEMENTS -->
+    <div class="sec-h" id="sec-achievements">🏅 إنجازاتك</div>
+    <div id="achievements-container"></div>
+
+    <!-- QUESTS -->
+    <div class="sec-h" id="sec-quests">🎯 المهام والتحديات</div>
+    <div id="quests-container"></div>
+
+  </div><!-- /xp-content -->
+
+  <!-- ══ EXTRA SECTIONS (مخفية بالكامل عن الزوار غير المسجلين) ══ -->
+  <div id="xp-extra-sections" style="display:none">
+  <!-- HOW IT WORKS -->
+  <div class="sec-h" id="how-title">⚡ كيف تجمع نقاط XP؟</div>
+  <div class="how-box">
+    <div class="how-g">
+      <div class="how-item">
+        <div class="how-ico">🛍️</div>
+        <div>
+          <div class="how-ttl" id="how1-title">إتمام طلب</div>
+          <div class="how-desc" id="how1-desc">كل عملية شراء ناجحة تمنحك نقاط XP تُحسب تلقائياً فور التأكيد</div>
+          <div class="xp-tag" id="how1-tag">+50 XP لكل طلب</div>
+        </div>
+      </div>
+      <div class="how-item">
+        <div class="how-ico">📅</div>
+        <div>
+          <div class="how-ttl" id="how2-title">الدخول اليومي</div>
+          <div class="how-desc" id="how2-desc">ادخل يومياً واضغط زر المكافأة لتجمع نقاطك</div>
+          <div class="xp-tag" id="how2-tag">+10 XP × سلسلة الأيام</div>
+        </div>
+      </div>
+      <div class="how-item">
+        <div class="how-ico">🔥</div>
+        <div>
+          <div class="how-ttl" id="how3-title">السلسلة الأسبوعية</div>
+          <div class="how-desc" id="how3-desc">7 أيام متتالية = مكافأة ضخمة لا تفوّتها</div>
+          <div class="xp-tag" id="how3-tag">+100 XP كل 7 أيام</div>
+        </div>
+      </div>
+      <div class="how-item">
+        <div class="how-ico">🤝</div>
+        <div>
+          <div class="how-ttl">الإحالات</div>
+          <div class="how-desc">شارك رابطك مع أصدقائك لتكسب XP إضافية مع كل إحالة ناجحة</div>
+          <div class="xp-tag">+50 XP لكل إحالة</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEVELS TABLE -->
+  <div class="sec-h">📊 جدول المستويات الكاملة</div>
+  <div class="lvl-tbl">
+    <table>
+      <thead><tr><th>المستوى</th><th>الاسم</th><th>XP المطلوب</th><th>الخصم</th><th>المزايا</th></tr></thead>
+      <tbody id="lvls-tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- REFERRAL -->
+  <div id="ref-section" style="display:none">
+    <div class="sec-h">🤝 نظام الإحالات</div>
+    <div class="ref-box">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap">
+        <div style="font-size:2.5rem">🔗</div>
+        <div style="flex:1">
+          <div style="font-weight:900;font-size:1rem;color:#a855f7;margin-bottom:4px">رابط إحالتك الخاص</div>
+          <div style="font-size:.8rem;color:#8888aa;line-height:1.6">شارك الرابط مع أصدقائك — كل صديق يشتري تكسب <b style="color:#f5c842">+50 XP</b> وصديقك يحصل على خصم <b style="color:#22c55e">5%</b></div>
+        </div>
+      </div>
+      <div style="background:rgba(0,0,0,.3);border:1px solid rgba(168,85,247,.25);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <code style="flex:1;font-size:.85rem;color:#a855f7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="ref-link-display">—</code>
+        <button onclick="copyRefLink()" style="background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);color:#a855f7;padding:7px 16px;border-radius:9px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:Cairo,sans-serif;white-space:nowrap">📋 نسخ</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div style="background:rgba(0,0,0,.2);border-radius:12px;padding:12px;text-align:center"><div style="font-size:1.5rem;font-weight:900;color:#f5c842" id="ref-count">0</div><div style="font-size:.7rem;color:#8888aa;margin-top:2px">إحالات ناجحة</div></div>
+        <div style="background:rgba(0,0,0,.2);border-radius:12px;padding:12px;text-align:center"><div style="font-size:1.5rem;font-weight:900;color:#22c55e" id="ref-xp">0</div><div style="font-size:.7rem;color:#8888aa;margin-top:2px">XP مكتسب</div></div>
+        <div style="background:rgba(0,0,0,.2);border-radius:12px;padding:12px;text-align:center"><div style="font-size:1.5rem;font-weight:900;color:#a855f7" id="ref-code-display">—</div><div style="font-size:.7rem;color:#8888aa;margin-top:2px">كودك</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="sec-h">❓ أسئلة شائعة</div>
+  <div class="faq">
+    <div class="faq-i" onclick="this.classList.toggle('open')">
+      <div class="faq-q">كيف يُطبَّق الخصم على طلبي؟ <span class="faq-ic">+</span></div>
+      <div class="faq-a">الخصم يُطبَّق تلقائياً على كل طلب جديد بناءً على مستواك — لا تحتاج لكود أو إجراء إضافي.</div>
+    </div>
+    <div class="faq-i" onclick="this.classList.toggle('open')">
+      <div class="faq-q">هل تنتهي صلاحية نقاط XP؟ <span class="faq-ic">+</span></div>
+      <div class="faq-a">لا! نقاط XP لا تنتهي أبداً. تتراكم مع كل مشترياتك ودخولك اليومي وتبقى معك للأبد.</div>
+    </div>
+    <div class="faq-i" onclick="this.classList.toggle('open')">
+      <div class="faq-q">ماذا يحدث لو نسيت الدخول اليومي؟ <span class="faq-ic">+</span></div>
+      <div class="faq-a">تنتهي سلسلة الأيام المتتالية فقط، لكن نقاطك لا تُحذف — يبدأ العداد من الصفر وتكمل من حيث نقاطك.</div>
+    </div>
+    <div class="faq-i" onclick="this.classList.toggle('open')">
+      <div class="faq-q">متى تُضاف نقاط XP بعد الشراء؟ <span class="faq-ic">+</span></div>
+      <div class="faq-a">فور إتمام الدفع وتأكيد الطلب تُضاف النقاط مباشرةً لحسابك وتظهر في هذه الصفحة.</div>
+    </div>
+    <div class="faq-i" onclick="this.classList.toggle('open')">
+      <div class="faq-q">هل يمكن الجمع بين خصم XP وكوبون خصم؟ <span class="faq-ic">+</span></div>
+      <div class="faq-a">حالياً يُطبَّق الخصم الأعلى بينهما. نعمل على دعم الجمع بين الخصومات في تحديث قادم.</div>
+    </div>
+  </div>
+
+  </div><!-- /xp-extra-sections -->
+
+</div>
+</main>
+
+<footer id="site-footer" style="background:rgba(5,8,16,.95);border-top:1px solid rgba(255,255,255,.06);padding:24px 4%;margin-top:32px;text-align:center;">
+  <div style="color:rgba(232,232,244,.35);font-size:.82rem">جميع الحقوق محفوظة © نكستور 2026</div>
+</footer>
+
+<script src="data.js"></script>
+<script type="module" src="firebase.js"></script>
+<script src="shared.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+<script src="xp-professional-system.js"></script>
+<script>
+// ── XP Levels ──
+var LEVELS = [
+  {level:1,name:'🌱 المبتدئ',   xp:0,   disc:0,  badge:'🌱', perks:[]},
+  {level:2,name:'📗 المتعلم',   xp:150, disc:5,  badge:'📗', perks:['خصم 5%', 'أولوية دعم']},
+  {level:3,name:'📘 المتقدم',   xp:400, disc:8,  badge:'📘', perks:['خصم 8%', 'أولوية دعم', 'شحن مجاني']},
+  {level:4,name:'🥉 المحترف',   xp:800, disc:12, badge:'🥉', perks:['خصم 12%', 'أولوية دعم', 'شحن مجاني', 'عودة مجانية']},
+  {level:5,name:'🥈 الخبير',    xp:1300,disc:15, badge:'🥈', perks:['خصم 15%', 'وصول مبكر', 'دعم VIP', 'هدايا شهرية']},
+  {level:6,name:'🥇 النخبة',    xp:2000,disc:18, badge:'🥇', perks:['خصم 18%', 'وصول مبكر', 'دعم VIP', 'استشارات مجانية']},
+  {level:7,name:'💎 الأسطورة',  xp:3000,disc:22, badge:'💎', perks:['خصم 22%', 'منتجات حصرية', 'دعم 24/7', 'أولوية في الخصومات']},
+  {level:8,name:'👑 الملك',     xp:4500,disc:25, badge:'👑', perks:['خصم 25%', 'منتجات حصرية', 'مدير حساب شخصي', 'مكافآت VIP']},
+  {level:9,name:'🌟 الأسطوري',  xp:6500,disc:28, badge:'🌟', perks:['خصم 28%', 'منتجات محدودة', 'مدير حساب شخصي', 'مكافآت ذهبية']},
+  {level:10,name:'⚡ الخارق',   xp:10000,disc:30, badge:'⚡', perks:['خصم 30%', 'منتجات محدودة', 'مدير حساب شخصي', 'مكافآت بلاك كارد']}
+];
+var PERKS = [
+  {ico:'💸',name:'خصم 5%',        req:2,val:'خصم 5% على كل طلب'},
+  {ico:'⚡',name:'أولوية الدعم',  req:2,val:'رد فوري من الفريق'},
+  {ico:'🚚',name:'شحن مجاني',    req:3,val:'شحن مجاني على الطلبات'},
+  {ico:'🔄',name:'عودة مجانية',  req:4,val:'إرجاع مجاني للمنتجات'},
+  {ico:'🏷️',name:'خصم 12%',       req:4,val:'خصم 12% على كل طلب'},
+  {ico:'🔓',name:'وصول مبكر',     req:5,val:'أول من يعلم بالخصومات'},
+  {ico:'🎫',name:'خصم 15%',       req:5,val:'خصم 15% على كل طلب'},
+  {ico:'🎁',name:'هدايا شهرية',   req:5,val:'هدايا مجانية كل شهر'},
+  {ico:'💰',name:'خصم 18%',       req:6,val:'خصم 18% على كل طلب'},
+  {ico:'💬',name:'استشارات مجانية',req:6,val:'استشارات شخصية مجانية'},
+  {ico:'💎',name:'منتجات حصرية', req:7,val:'وصول للمنتجات الحصرية'},
+  {ico:'🕒',name:'دعم 24/7',      req:7,val:'دعم فني على مدار الساعة'},
+  {ico:'⭐',name:'أولوية في الخصومات',req:7,val:'أولوية في الخصومات المحدودة'},
+  {ico:'🏆',name:'خصم 25%',       req:8,val:'أعلى خصم ممكن'},
+  {ico:'👨‍💼',name:'مدير حساب شخصي',req:8,val:'مدير حساب مخصص لك'},
+  {ico:'🎖️',name:'مكافآت VIP',    req:8,val:'مكافآت حصرية للأعضاء المميزين'},
+  {ico:'🌟',name:'منتجات محدودة', req:9,val:'وصول للإصدارات المحدودة'},
+  {ico:'🥇',name:'مكافآت ذهبية', req:9,val:'مكافآت ذهبية حصرية'},
+  {ico:'💳',name:'مكافآت بلاك كارد',req:10,val:'مكافآت بطاقة البلاك كارد'}
+];
+
+function showXPToast(msg){
+  var t = document.getElementById('xp-toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t = setTimeout(function(){ t.classList.remove('show'); }, 2800);
+}
+
+function getLvl(xp){
+  var cur = LEVELS[0];
+  for(var i = LEVELS.length-1; i >= 0; i--){
+    if(xp >= LEVELS[i].xp){ cur = LEVELS[i]; break; }
+  }
+  var next = null;
+  for(var j = 0; j < LEVELS.length; j++){
+    if(LEVELS[j].xp > xp){ next = LEVELS[j]; break; }
+  }
+  var inLvl = xp - cur.xp;
+  var forNext = next ? next.xp - cur.xp : 0;
+  var pct = next && forNext > 0 ? Math.min(100, Math.round(inLvl/forNext*100)) : 100;
+  return { cur:cur, next:next, pct:pct, inLvl:inLvl, forNext:forNext };
+}
+
+// ── جلب إحصائيات XP الحقيقية من السيرفر (تعمل بغض النظر عن طريقة تسجيل الدخول) ──
+// 🔒 نرسل توكن Firebase الحقيقي للمستخدم الحالي (وليس بريده فقط) حتى يتحقق
+// السيرفر إنه فعلاً صاحب هذا البريد قبل ما يرجّع بيانات حساسة زي totalSpent.
+async function _fetchServerXPStats(user){
+  if(!user || !user.email) return null;
+  try{
+    var headers = {};
+    try{
+      var idToken = await user.getIdToken();
+      if(idToken) headers['x-id-token'] = idToken;
+    }catch(tokenErr){ console.warn('_fetchServerXPStats getIdToken:', tokenErr.message); }
+
+    var resp = await fetch('/.netlify/functions/manage-xp?email=' + encodeURIComponent(user.email), { headers: headers });
+    if(!resp.ok) return null;
+    return await resp.json();
+  }catch(e){ console.warn('_fetchServerXPStats:', e.message); return null; }
+}
+
+function elSet(id, val){
+  var e = document.getElementById(id);
+  if(e) e.textContent = val;
+}
+
+// ── مزامنة حلقة الرتبة (العنصر المميز الجديد) — إضافة بسيطة لا تغيّر أي منطق موجود ──
+function _syncRankRing(pct, badgeEmoji){
+  var ring = document.getElementById('rank-ring');
+  if(ring) ring.style.setProperty('--pct', Math.max(0, Math.min(100, pct)));
+  if(badgeEmoji) elSet('lvl-badge-emoji', badgeEmoji);
+}
+
+function renderTable(cur, xp){
+  var tb = document.getElementById('lvls-tbody');
+  if(!tb) return;
+  var html = '';
+  for(var i = 0; i < LEVELS.length; i++){
+    var L = LEVELS[i];
+    var isMe = cur && cur.level === L.level;
+    var passed = xp !== undefined && xp >= L.xp;
+    html += '<tr class="' + (isMe ? 'me' : '') + '">';
+    html += '<td><span class="dot ' + (passed ? '' : 'grey') + '">' + L.level + '</span>';
+    if(isMe) html += '<span class="me-badge">أنت هنا</span>';
+    html += '</td>';
+    html += '<td>' + L.badge + ' ' + L.name + '</td>';
+    html += '<td>' + L.xp + ' XP</td>';
+    html += '<td>' + (L.disc ? '<b style="color:#22c55e">' + L.disc + '%</b>' : '—') + '</td>';
+    html += '<td style="font-size:.75rem;color:#8888aa">' + (L.perks.join(' · ') || '—') + '</td>';
+    html += '</tr>';
+  }
+  tb.innerHTML = html;
+}
+
+var _dailyTimerInterval = null;
+function formatXpTime(value){ return value < 10 ? '0'+value : value; }
+function getNextClaimInfo(lastDaily, lastDailyTs){
+  if(!lastDaily && !lastDailyTs) return null;
+  var now = new Date();
+  var last = null;
+
+  if(lastDaily){
+    var parts = String(lastDaily).split('-');
+    if(parts.length === 3){
+      last = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 0, 0, 0, 0);
+    }
+  }
+  if((!last || isNaN(last.getTime())) && lastDailyTs){
+    last = new Date(lastDailyTs);
+  }
+  if(!last || isNaN(last.getTime())) return null;
+
+  var next = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1, 0, 0, 0, 0);
+  var diff = next.getTime() - now.getTime();
+  if(diff <= 0) return null;
+  return {
+    hours: Math.floor(diff / 3600000),
+    minutes: Math.floor((diff % 3600000) / 60000),
+    seconds: Math.floor((diff % 60000) / 1000),
+    target: next.getTime(),
+    diff: diff
+  };
+}
+
+function _getXpDailyStorageKey(user){
+  if(!user) return null;
+  var id = String(user.uid || user.email || '').trim();
+  if(!id) return null;
+  return 'nx_xp_daily_' + id.replace(/[@.]/g,'_');
+}
+function _loadXpDailyLocal(user){
+  var key = _getXpDailyStorageKey(user);
+  if(!key) return null;
+  try{
+    var stored = NxStore.getItem(key);
+    if(!stored) return null;
+    var ts = new Date(stored).getTime();
+    if(isNaN(ts)) return null;
+    return { lastDaily: stored, lastDailyTs: ts };
+  }catch(e){return null;}
+}
+function _saveXpDailyLocal(user, todayKey){
+  var key = _getXpDailyStorageKey(user);
+  if(!key) return;
+  try{ NxStore.setItem(key, todayKey); }catch(e){}
+}
+
+function updateDailyTimerDisplay(lastDaily, lastDailyTs){
+  var timerEl = document.getElementById('daily-timer');
+  if(!timerEl) return;
+  var info = getNextClaimInfo(lastDaily, lastDailyTs);
+  if(!info){ timerEl.style.display='none'; return; }
+  timerEl.style.display='block';
+  var remaining = formatXpTime(info.hours) + ':' + formatXpTime(info.minutes) + ':' + formatXpTime(info.seconds);
+  timerEl.textContent = (lang==='en' ? 'Next reward in ' : 'المكافأة القادمة بعد ') + remaining;
+}
+function startDailyTimer(lastDaily, lastDailyTs){
+  if(_dailyTimerInterval) clearInterval(_dailyTimerInterval);
+  updateDailyTimerDisplay(lastDaily, lastDailyTs);
+  _dailyTimerInterval = setInterval(function(){ updateDailyTimerDisplay(lastDaily, lastDailyTs); }, 1000);
+}
+function _updateTimerLang(newLang){
+  var isEn = newLang === 'en';
+  var el;
+  el=document.getElementById('nav-home');if(el)el.textContent=isEn?'Home':'الرئيسية';
+  el=document.getElementById('nav-products');if(el)el.textContent=isEn?'Products':'المنتجات';
+  el=document.getElementById('nav-xp');if(el)el.textContent=isEn?'⭐ XP':'⭐ XP';
+  el=document.getElementById('drawer-home');if(el)el.innerHTML=isEn?'🏠 Home':'🏠 الرئيسية';
+  el=document.getElementById('drawer-products');if(el)el.innerHTML=isEn?'🛍️ Products':'🛍️ المنتجات';
+  el=document.getElementById('drawer-xp');if(el)el.innerHTML=isEn?'⭐ XP System':'⭐ نظام XP';
+  el=document.getElementById('hero-pill');if(el)el.textContent=isEn?'⭐ Nextor level system — rewards for every purchase':'⭐ نظام المستويات الحصري — نكستور';
+  el=document.getElementById('hero-title');if(el)el.textContent=isEn?'Shop, engage, and level up 🚀':'اشترِ، تفاعل، وارتقِ 🚀';
+  el=document.getElementById('hero-copy');if(el)el.textContent=isEn?'Every purchase brings you closer to exclusive levels, discounts and perks.':'كل عملية شراء تُقرّبك من مستوى أعلى — مزايا حصرية وخصومات متزايدة تنتظرك في كل مستوى جديد';
+  el=document.getElementById('hero-num-levels');if(el)el.textContent=isEn?'Levels':'مستويات';
+  el=document.getElementById('hero-num-discount');if(el)el.textContent=isEn?'Top discount':'أعلى خصم';
+  el=document.getElementById('hero-num-perks');if(el)el.textContent=isEn?'Exclusive perks':'مزايا حصرية';
+  el=document.getElementById('xp-notlogged-title');if(el)el.textContent=isEn?'Sign in to view the levels system':'سجّل الدخول لمشاهدة نظام المستويات';
+  el=document.getElementById('xp-notlogged-copy');if(el)el.textContent=isEn?'Track your XP, level, and exclusive discounts — all calculated automatically once you sign in.':'تابع نقاطك، مستواك، وخصوماتك الحصرية — كل هذا يُحسب تلقائياً بمجرد تسجيل دخولك';
+  el=document.getElementById('xp-login-btn');if(el)el.textContent=isEn?'🚀 Sign in now':'🚀 سجّل الدخول الآن';
+  var ep=document.getElementById('disc-pct');el=document.getElementById('disc-title');if(el)el.textContent=isEn?'Current discount: '+(ep?ep.textContent:'')+'% on your next order!':'خصمك الحالي: '+(ep?ep.textContent:'')+'% على طلبك القادم!';
+  el=document.getElementById('disc-copy');if(el)el.textContent=isEn?'Applied automatically at checkout — no coupon needed.':'يُطبَّق تلقائياً عند كل طلب — لا تحتاج كوداً';
+  el=document.getElementById('disc-tag');if(el)el.textContent=isEn?'✨ Automatic':'✨ تلقائي';
+  el=document.getElementById('lvl-badge');if(el)el.textContent=isEn?'🏆 Your Nextor level':'🏆 مستواك في نكستور';
+  el=document.getElementById('lvl-sub');if(el)el.textContent=isEn?'Current level':'المستوى الحالي';
+  el=document.getElementById('xp-total-label');if(el)el.textContent=isEn?'Total XP':'إجمالي XP';
+  el=document.getElementById('stat-purchases');if(el)el.textContent=isEn?'🛍️ Purchases':'🛍️ مشتريات';
+  el=document.getElementById('stat-days');if(el)el.textContent=isEn?'📅 Login days':'📅 أيام دخول';
+  el=document.getElementById('stat-streak');if(el)el.textContent=isEn?'🔥 Streak':'🔥 سلسلة';
+  el=document.getElementById('daily-title');if(el)el.textContent=isEn?'Daily login reward':'مكافأة الدخول اليومي';
+  el=document.getElementById('daily-copy');if(el)el.textContent=isEn?'Log in every day and claim free XP — 7 days in a row unlocks a mega bonus!':'ادخل يومياً واحصل على XP مجاني — 7 أيام متتالية = مكافأة ضخمة!';
+  el=document.getElementById('daily-msg');if(el)el.textContent=isEn?'Come back tomorrow for more XP 🎯':'ارجع غداً لمزيد من XP 🎯';
+  el=document.getElementById('sec-perks');if(el)el.textContent=isEn?'🎖️ Your perks by level':'🎖️ مزاياك حسب مستواك';
+  el=document.getElementById('sec-achievements');if(el)el.textContent=isEn?'🏆 Your achievements':'🏆 إنجازاتك';
+  el=document.getElementById('sec-quests');if(el)el.textContent=isEn?'🎯 Quests & challenges':'🎯 المهام والتحديات';
+  el=document.getElementById('how-title');if(el)el.textContent=isEn?'⚡ How to earn XP':'⚡ كيف تجمع نقاط XP؟';
+  el=document.getElementById('how1-title');if(el)el.textContent=isEn?'Order completed':'إتمام طلب';
+  el=document.getElementById('how1-desc');if(el)el.textContent=isEn?'Every successful order earns XP as soon as it is confirmed.':'كل عملية شراء ناجحة تمنحك نقاط XP تُحسب تلقائياً فور التأكيد';
+  el=document.getElementById('how1-tag');if(el)el.textContent=isEn?'+50 XP per order':'+50 XP لكل طلب';
+  el=document.getElementById('how2-title');if(el)el.textContent=isEn?'Daily login':'الدخول اليومي';
+  el=document.getElementById('how2-desc');if(el)el.textContent=isEn?'Check in every day and press the reward button to collect your points.':'ادخل يومياً واضغط زر المكافأة لتجمع نقاطك';
+  el=document.getElementById('how2-tag');if(el)el.textContent=isEn?'+10 XP × streak':'+10 XP × سلسلة الأيام';
+  el=document.getElementById('how3-title');if(el)el.textContent=isEn?'Weekly bonus':'السلسلة الأسبوعية';
+  el=document.getElementById('how3-desc');if(el)el.textContent=isEn?'Seven days in a row unlocks a big bonus every week.':'7 أيام متتالية = مكافأة ضخمة لا تفوّتها';
+  el=document.getElementById('how3-tag');if(el)el.textContent=isEn?'+100 XP every 7 days':'+100 XP كل 7 أيام';
+  el=document.getElementById('account-nav-btn');if(el)el.title=isEn?'Account':'حسابي';
+}
+
+async function renderPage(user){
+  document.getElementById('xp-loading').style.display = 'none';
+  if(!user){
+    document.getElementById('xp-not-logged').style.display = 'flex';
+    document.getElementById('xp-content').style.display = 'none';
+    document.getElementById('disc-ribbon').style.display = 'none';
+    document.getElementById('xp-extra-sections').style.display = 'none';
+    var hero=document.getElementById('xp-hero-section'); if(hero) hero.style.display = 'none';
+    renderTable(null, 0);
+    return;
+  }
+  document.getElementById('xp-not-logged').style.display = 'none';
+  document.getElementById('xp-content').style.display = 'block';
+  document.getElementById('xp-extra-sections').style.display = 'block';
+  var hero=document.getElementById('xp-hero-section'); if(hero) hero.style.display = '';
+
+  // ── إحصائيات الخادم الموثوقة (مشتريات + دخول يومي مُتحقَّق منهم فعلياً) ──
+  // تشتغل بغض النظر عن طريقة تسجيل الدخول (Google أو كلمة سر)، بعكس القراءة
+  // المباشرة من Firestore بالأسفل اللي تحتاج جلسة Firebase Auth حقيقية.
+  var serverXP = await _fetchServerXPStats(user);
+
+  // استخدام النظام الجديد إذا كان متوفراً
+  if(window.XPSystem) {
+    try {
+      const stats = await window.XPSystem.loadUserData(user.uid || user.email);
+      if(serverXP && serverXP.xp > (stats.xp||0)){
+        // بيانات السيرفر أحدث/أعلى (الغالب لعملاء كلمة السر اللي ما تتزامن كتابتهم المباشرة)
+        Object.assign(stats, {
+          xp: serverXP.xp, coins: serverXP.coins,
+          purchaseCount: serverXP.purchaseCount, totalSpent: serverXP.totalSpent,
+          streak: serverXP.streak, dailyCount: serverXP.dailyCount, lastDaily: serverXP.lastDaily,
+          unlockedAchievements: serverXP.unlockedAchievements,
+        });
+      }
+      renderPageWithNewSystem(user, stats);
+      return;
+    } catch (error) {
+      console.warn('Error loading new XP system, falling back to old system:', error);
+    }
+  }
+
+  // النظام القديم كخيار احتياطي
+  var r = _getUserXP ? _getUserXP() : {xp:0,purchaseCount:0,dailyCount:0,streak:0};
+  if(serverXP && serverXP.xp > (r.xp||0)){
+    Object.assign(r, {
+      xp: serverXP.xp, coins: serverXP.coins,
+      purchaseCount: serverXP.purchaseCount, totalSpent: serverXP.totalSpent,
+      streak: serverXP.streak, dailyCount: serverXP.dailyCount, lastDaily: serverXP.lastDaily,
+    });
+  }
+  var persistedDaily = _loadXpDailyLocal(user);
+  if(persistedDaily){
+    if(!r.lastDaily) r.lastDaily = persistedDaily.lastDaily;
+    if(!r.lastDailyTs) r.lastDailyTs = persistedDaily.lastDailyTs;
+  }
+  var xp = r.xp || 0;
+  var d = getLvl(xp);
+  var cur = d.cur, next = d.next;
+
+  elSet('xp-lv', cur.level);
+  elSet('xp-lv-name', cur.badge + ' ' + cur.name);
+  elSet('xp-total', xp);
+  elSet('xp-rank', cur.badge + ' ' + cur.name);
+  elSet('xp-nxt', next ? next.level : 'MAX 👑');
+  elSet('xp-cur-pts', d.inLvl);
+  elSet('xp-need', d.forNext || '—');
+  elSet('xp-pct-lbl', d.pct + '%');
+
+  var bar = document.getElementById('xp-bar');
+  if(bar) bar.style.width = d.pct + '%';
+  _syncRankRing(d.pct, cur.badge);
+
+  if(cur.disc > 0){
+    elSet('xp-lv-disc', '🎁 خصم ' + cur.disc + '% على طلبك القادم — مفعّل تلقائياً!');
+    document.getElementById('disc-ribbon').style.display = 'flex';
+    elSet('disc-pct', cur.disc);
+  } else {
+    elSet('xp-lv-disc', '⭐ اشترِ وادخل يومياً لتحصل على خصومات!');
+    document.getElementById('disc-ribbon').style.display = 'none';
+  }
+
+  elSet('st-buy', r.purchaseCount || 0);
+  elSet('st-day', r.dailyCount || 0);
+  elSet('st-str', r.streak || 0);
+
+  // Daily button
+  var streak = r.streak || 0;
+  var bonus = Math.min(streak, 6);
+  var todayXP = 10 + bonus * 5;
+  var btn = document.getElementById('daily-btn');
+  var msg = document.getElementById('daily-msg');
+  var nextClaim = getNextClaimInfo(r.lastDaily, r.lastDailyTs);
+  if(nextClaim){
+    btn.disabled = true;
+    btn.textContent = lang==='en' ? '✅ Reward already claimed' : '✅ جمعت مكافأتك اليوم';
+    btn.classList.add('done');
+    if(msg){ msg.textContent = lang==='en' ? 'Come back after the countdown to claim again 🎯' : 'ارجع غداً لمزيد من XP 🎯'; msg.style.display = 'block'; }
+  } else {
+    btn.disabled = false;
+    btn.textContent = (lang==='en' ? '🎊 Claim +' + todayXP + ' XP today' : '🎊 احصل على +' + todayXP + ' XP اليوم');
+    btn.classList.remove('done');
+    if(msg) msg.style.display = 'none';
+  }
+  startDailyTimer(r.lastDaily, r.lastDailyTs);
+
+  // Perks grid
+  var pg = document.getElementById('perks-grid');
+  if(pg){
+    var html = '';
+    for(var i = 0; i < PERKS.length; i++){
+      var P = PERKS[i];
+      var on = cur.level >= P.req;
+      html += '<div class="perk ' + (on ? 'on' : 'off') + '">';
+      html += '<div class="pi">' + P.ico + '</div>';
+      html += '<div class="pn">' + P.name + '</div>';
+      html += '<div class="pr">' + (on ? '✅ مفعّل' : '🔒 المستوى ' + P.req) + '</div>';
+      if(on) html += '<div class="pv">' + P.val + '</div>';
+      html += '</div>';
+    }
+    pg.innerHTML = html;
+  }
+
+  renderTable(cur, xp);
+  renderRefSection(user);
+
+  // Update nav button
+  var lbl = document.getElementById('acct-nav-label');
+  if(lbl){
+    var nm = user.name || user.displayName || user.email || '؟';
+    lbl.textContent = nm.charAt(0).toUpperCase();
+  }
+}
+
+// دالة جديدة للعرض مع النظام الاحترافي
+async function renderPageWithNewSystem(user, stats) {
+  const persistedDaily = _loadXpDailyLocal(user);
+  const lastDaily = stats.lastDaily || (persistedDaily && persistedDaily.lastDaily) || null;
+  const lastDailyTs = stats.lastDailyTs || (persistedDaily && persistedDaily.lastDailyTs) || null;
+  const lastDailyKey = lastDaily ? new Date(lastDaily).toISOString().slice(0,10) : null;
+  const todayKey = new Date().toISOString().slice(0,10);
+
+  const level = window.XPSystem.getLevel(stats.xp);
+  const nextLevel = LEVELS.find(l => l.level === level.level + 1);
+
+  // تحديث المعلومات الأساسية
+  elSet('xp-lv', level.level);
+  elSet('xp-lv-name', level.badge + ' ' + level.name);
+  elSet('xp-total', stats.xp);
+  elSet('xp-rank', level.badge + ' ' + level.name);
+  elSet('xp-nxt', nextLevel ? nextLevel.level : 'MAX 👑');
+
+  // حساب التقدم
+  const currentLevelXP = level.xp;
+  const nextLevelXP = nextLevel ? nextLevel.xp : level.xp;
+  const progressXP = stats.xp - currentLevelXP;
+  const requiredXP = nextLevelXP - currentLevelXP;
+  const progressPercent = nextLevel ? Math.min(100, Math.round((progressXP / requiredXP) * 100)) : 100;
+
+  elSet('xp-cur-pts', progressXP);
+  elSet('xp-need', requiredXP || '—');
+  elSet('xp-pct-lbl', progressPercent + '%');
+
+  var bar = document.getElementById('xp-bar');
+  if(bar) bar.style.width = progressPercent + '%';
+  _syncRankRing(progressPercent, level.badge);
+
+  // تحديث الخصم
+  if(level.disc > 0){
+    elSet('xp-lv-disc', '🎁 خصم ' + level.disc + '% على طلبك القادم — مفعّل تلقائياً!');
+    document.getElementById('disc-ribbon').style.display = 'flex';
+    elSet('disc-pct', level.disc);
+  } else {
+    elSet('xp-lv-disc', '⭐ اشترِ وادخل يومياً لتحصل على خصومات!');
+    document.getElementById('disc-ribbon').style.display = 'none';
+  }
+
+  // تحديث الإحصائيات
+  elSet('st-buy', stats.purchaseCount || 0);
+  elSet('st-day', stats.dailyCount || 0);
+  elSet('st-str', stats.streak || 0);
+
+  // زر المكافأة اليومية
+  const btn = document.getElementById('daily-btn');
+  const msg = document.getElementById('daily-msg');
+
+  if(lastDailyKey === todayKey){
+    btn.disabled = true;
+    btn.textContent = lang==='en' ? '✅ Reward already claimed' : '✅ جمعت مكافأتك اليوم';
+    btn.classList.add('done');
+    if(msg){ msg.textContent = lang==='en' ? 'Come back after the countdown to claim again 🎯' : 'ارجع غداً لمزيد من XP 🎯'; msg.style.display = 'block'; }
+  } else {
+    const streak = stats.streak || 0;
+    const todayXP = 10 + Math.min(streak, 10) * 2;
+    btn.disabled = false;
+    btn.textContent = lang==='en' ? '🎊 Claim +' + todayXP + ' XP today' : '🎊 احصل على +' + todayXP + ' XP اليوم';
+    btn.classList.remove('done');
+    if(msg) msg.style.display = 'none';
+  }
+  startDailyTimer(lastDaily, lastDailyTs);
+
+  // تحديث المزايا
+  renderPerksWithNewSystem(stats);
+
+  // تحديث الجدول
+  renderTable(level, stats.xp);
+
+  // تحديث قسم الإحالات
+  renderRefSection(user);
+
+  // تحديث زر التنقل
+  var lbl = document.getElementById('acct-nav-label');
+  if(lbl){
+    var nm = user.name || user.displayName || user.email || '؟';
+    lbl.textContent = nm.charAt(0).toUpperCase();
+  }
+
+  // عرض المكونات الجديدة إذا كانت متوفرة
+  renderNewSystemComponents(stats);
+}
+
+// عرض المزايا مع النظام الجديد
+function renderPerksWithNewSystem(stats) {
+  const level = window.XPSystem.getLevel(stats.xp);
+  const pg = document.getElementById('perks-grid');
+  if(!pg) return;
+
+  let html = '';
+  for(let i = 0; i < PERKS.length; i++){
+    const P = PERKS[i];
+    const on = level.level >= P.req;
+    html += '<div class="perk ' + (on ? 'on' : 'off') + '">';
+    html += '<div class="pi">' + P.ico + '</div>';
+    html += '<div class="pn">' + P.name + '</div>';
+    html += '<div class="pr">' + (on ? '✅ مفعّل' : '🔒 المستوى ' + P.req) + '</div>';
+    if(on) html += '<div class="pv">' + P.val + '</div>';
+    html += '</div>';
+  }
+  pg.innerHTML = html;
+}
+
+// عرض مكونات النظام الجديد
+function renderNewSystemComponents(stats) {
+  // إضافة عرض الإنجازات إذا كان متوفراً
+  const achievementsContainer = document.getElementById('achievements-container');
+  if(achievementsContainer && window.XPSystem) {
+    renderAchievements(stats);
+  }
+
+  // إضافة عرض المهام إذا كان متوفراً
+  const questsContainer = document.getElementById('quests-container');
+  if(questsContainer && window.XPSystem) {
+    renderQuests(stats);
+  }
+
+  // إضافة عرض الموسم إذا كان متوفراً
+  const seasonContainer = document.getElementById('season-container');
+  if(seasonContainer && window.XPSystem) {
+    renderSeason();
+  }
+
+  // إضافة عرض العملات إذا كان متوفراً
+  const coinsContainer = document.getElementById('coins-container');
+  if(coinsContainer && stats.coins !== undefined) {
+    renderCoins(stats);
+  }
+
+  renderLevelRewards(stats);
+  renderLeaderboard(stats);
+}
+
+// عرض مكافآت المستوى الحالي
+function renderLevelRewards(stats) {
+  const container = document.getElementById('lvl-rewards');
+  if(!container || !window.XPSystem) return;
+
+  const level = window.XPSystem.getLevel(stats.xp);
+  const rewards = level.rewards || {};
+  container.innerHTML = `
+    <div class="lvl-rewards-card">
+      <div class="lvl-rewards-title">مكافآت المستوى الحالي</div>
+      <div class="lvl-rewards-values">
+        <span>🎖️ ${rewards.title || level.name}</span>
+        <span>🪙 +${rewards.coins || 0} عملات</span>
+        <span>🏅 ${rewards.badge || level.badge}</span>
+      </div>
+      <div class="lvl-rewards-note">كل شراء يمنحك XP أبعد — استعد للمستوى التالي!</div>
+    </div>
+  `;
+}
+
+// عرض لوحة الشرف
+function renderLeaderboard(stats) {
+  const container = document.getElementById('leaderboard-container');
+  if(!container || !window.XPSystem) return;
+
+  container.innerHTML = '<div class="leaderboard-card">جارٍ تحميل لوحة الشرف...</div>';
+  const user = getUser();
+  const currentUserId = user ? (user.uid || user.email) : null;
+
+  Promise.all([
+    window.XPSystem.leaderboard.getGlobalLeaderboard(),
+    currentUserId ? window.XPSystem.leaderboard.getUserRank(currentUserId) : Promise.resolve(null)
+  ]).then(([leaderboard, userRank]) => {
+    let html = '<div class="leaderboard-card">';
+    html += '<div class="leaderboard-title">🏆 لوحة الشرف</div>';
+
+    if(!Array.isArray(leaderboard) || leaderboard.length === 0) {
+      html += '<div class="leaderboard-empty">لم يتم العثور على بيانات التصنيف بعد. كن أول من يحصل على المراكز المتقدمة!</div>';
+    } else {
+      html += '<div class="leaderboard-list">';
+      leaderboard.slice(0, 5).forEach((entry, index) => {
+        const isMe = currentUserId && (entry.userId === currentUserId || entry.email === currentUserId);
+        html += `
+          <div class="leaderboard-row ${isMe ? 'me' : ''}">
+            <span class="lb-rank">${index + 1}</span>
+            <span class="lb-name">${_nxEsc(entry.name || entry.userId || 'مستخدم')}</span>
+            <span class="lb-xp">${entry.xp || 0} XP</span>
+          </div>
+        `;
+      });
+      html += '</div>';
+      if(userRank) {
+        html += `<div class="leaderboard-user">مركزك الحالي: <b>#${userRank}</b> — ${stats.xp} XP</div>`;
+      } else if (currentUserId) {
+        html += '<div class="leaderboard-user">كن أول من يتصدر اللوحة مع أول عملية شراء!</div>';
+      }
+    }
+
+    html += '</div>';
+    container.innerHTML = html;
+  }).catch(() => {
+    container.innerHTML = '<div class="leaderboard-card">فشل تحميل لوحة الشرف. حاول لاحقاً.</div>';
+  });
+}
+
+// عرض الإنجازات
+function renderAchievements(stats) {
+  const container = document.getElementById('achievements-container');
+  if(!container || !window.XPSystem) return;
+
+  const achievements = window.XPSystem.achievements;
+  let html = '<div class="achievements-grid">';
+
+  achievements.forEach(achievement => {
+    const unlocked = stats.achievements?.includes(achievement.id);
+    html += `
+      <div class="achievement-card ${unlocked ? 'unlocked' : 'locked'}">
+        <div class="achievement-icon">${achievement.icon}</div>
+        <div class="achievement-name">${achievement.name}</div>
+        <div class="achievement-desc">${achievement.description}</div>
+        ${unlocked ? `<div class="achievement-reward">+${achievement.xp} XP, +${achievement.coins} عملات</div>` : ''}
+      </div>
+    `;
+  });
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// عرض المهام
+function renderQuests(stats) {
+  const container = document.getElementById('quests-container');
+  if(!container || !window.XPSystem) return;
+
+  let html = '<div class="quests-section">';
+  html += '<div class="quest-tabs">';
+  html += '<div class="quest-tab active" onclick="switchQuestTab(\'daily\')">يومية</div>';
+  html += '<div class="quest-tab" onclick="switchQuestTab(\'weekly\')">أسبوعية</div>';
+  html += '</div>';
+
+  html += '<div id="daily-quests" class="quests-list">';
+  if(stats.quests?.daily) {
+    stats.quests.daily.forEach(quest => {
+      const progress = quest.progress || 0;
+      const completed = progress >= quest.maxProgress;
+      html += `
+        <div class="quest-item ${completed ? 'completed' : ''}">
+          <div class="quest-icon">${getQuestIcon(quest.id)}</div>
+          <div class="quest-content">
+            <div class="quest-title">${quest.name}</div>
+            <div class="quest-desc">${quest.description}</div>
+            <div class="quest-progress">
+              <div class="quest-bar">
+                <div class="quest-fill" style="width: ${(progress / quest.maxProgress) * 100}%"></div>
+              </div>
+              <div class="quest-text">${progress}/${quest.maxProgress}</div>
+            </div>
+          </div>
+          <div class="quest-reward">+${quest.xp} XP, +${quest.coins} عملات</div>
+        </div>
+      `;
+    });
+  }
+  html += '</div>';
+
+  html += '<div id="weekly-quests" class="quests-list" style="display: none;">';
+  if(stats.quests?.weekly) {
+    stats.quests.weekly.forEach(quest => {
+      const progress = quest.progress || 0;
+      const completed = progress >= quest.maxProgress;
+      html += `
+        <div class="quest-item ${completed ? 'completed' : ''}">
+          <div class="quest-icon">${getQuestIcon(quest.id)}</div>
+          <div class="quest-content">
+            <div class="quest-title">${quest.name}</div>
+            <div class="quest-desc">${quest.description}</div>
+            <div class="quest-progress">
+              <div class="quest-bar">
+                <div class="quest-fill" style="width: ${(progress / quest.maxProgress) * 100}%"></div>
+              </div>
+              <div class="quest-text">${progress}/${quest.maxProgress}</div>
+            </div>
+          </div>
+          <div class="quest-reward">+${quest.xp} XP, +${quest.coins} عملات</div>
+        </div>
+      `;
+    });
+  }
+  html += '</div>';
+
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+// عرض الموسم
+function renderSeason() {
+  const container = document.getElementById('season-container');
+  if(!container || !window.XPSystem) return;
+
+  const currentSeason = window.XPSystem.getCurrentSeason();
+  if(!currentSeason) return;
+
+  const html = `
+    <div class="season-banner">
+      <div class="season-title">${currentSeason.icon || '🌸'} ${currentSeason.name}</div>
+      <div class="season-desc">${currentSeason.theme}</div>
+      <div class="season-multiplier">مضاعف ${currentSeason.multiplier}x</div>
+    </div>
+  `;
+  container.innerHTML = html;
+}
+
+// عرض العملات
+function renderCoins(stats) {
+  const container = document.getElementById('coins-container');
+  if(!container) return;
+
+  const html = `
+    <div class="coins-display">
+      <div class="coins-icon">🪙</div>
+      <div class="coins-amount">${stats.coins || 0}</div>
+    </div>
+  `;
+  container.innerHTML = html;
+}
+
+// دوال مساعدة للمهام
+function getQuestIcon(questId) {
+  const icons = {
+    'daily_login': '📅',
+    'daily_purchase': '🛍️',
+    'daily_review': '⭐',
+    'weekly_spend': '💰',
+    'weekly_purchases': '📦',
+    'weekly_referrals': '🤝'
+  };
+  return icons[questId] || '🎯';
+}
+
+function switchQuestTab(tab) {
+  const dailyTab = document.querySelector('.quest-tab:nth-child(1)');
+  const weeklyTab = document.querySelector('.quest-tab:nth-child(2)');
+  const dailyQuests = document.getElementById('daily-quests');
+  const weeklyQuests = document.getElementById('weekly-quests');
+
+  if(tab === 'daily') {
+    dailyTab.classList.add('active');
+    weeklyTab.classList.remove('active');
+    dailyQuests.style.display = 'block';
+    weeklyQuests.style.display = 'none';
+  } else {
+    weeklyTab.classList.add('active');
+    dailyTab.classList.remove('active');
+    weeklyQuests.style.display = 'block';
+    dailyQuests.style.display = 'none';
+  }
+}
+
+async function claimDaily(){
+  var user = getUser();
+  if(!user){ openAccountModal(); return; }
+
+  var today = new Date();
+  var todayKey = today.toISOString().slice(0,10);
+  var yesterday = new Date(today.getTime() - 24*60*60*1000);
+  var yesterdayKey = yesterday.toISOString().slice(0,10);
+
+  // ── المسار الأساسي: تسجيل حضور موثوق من السيرفر ──
+  // ⚠️ هذا يمنع فعلياً تكرار المطالبة بنفس اليوم (تحقق حقيقي من السيرفر
+  // عبر Firestore، مو مجرد فحص localStorage بالمتصفح كان يمكن تجاوزه
+  // بمسح بيانات المتصفح أو فتح متصفح ثاني)، ويشتغل بغض النظر عن طريقة
+  // تسجيل الدخول (Google أو كلمة سر).
+  try{
+    var resp = await fetch('/.netlify/functions/manage-xp', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ action: 'daily_login', email: user.email })
+    });
+    var result = await resp.json();
+
+    if(resp.status === 409 || result.alreadyClaimed){
+      showXPToast(lang==='en' ? '✅ You already claimed today! Please wait for the next reward.' : '✅ جمعت مكافأتك اليوم!');
+      return;
+    }
+    if(resp.ok){
+      _saveXpDailyLocal(user, todayKey);
+      var msg = '🎁 +' + result.earnedXP + ' XP' + (result.isWeekBonus ? ' 🔥 مكافأة أسبوعية!' : (result.streak>=2 ? ' 🔥 '+result.streak+' أيام!' : ''));
+      showXPToast(msg);
+      if(result.leveledUp){
+        setTimeout(function(){ showXPToast('🎊 ترقيت للمستوى ' + result.newLevel + '! +25 XP'); }, 900);
+      }
+      renderPage(user);
+      return result;
+    }
+    // استجابة غير متوقعة من السيرفر — نكمل للنظام الاحتياطي بالأسفل
+    throw new Error('Unexpected server response');
+  } catch(networkErr){
+    console.warn('Server daily check-in unavailable, falling back to local system:', networkErr.message);
+  }
+
+  // استخدام النظام الجديد إذا كان متوفراً
+  if(window.XPSystem) {
+    try {
+      const result = await window.XPSystem.awardXP(user.uid || user.email, {
+        type: 'daily_login',
+        streak: 1 // سيتم حساب السلسلة تلقائياً
+      });
+
+      _saveXpDailyLocal(user, todayKey);
+      // تحديث الواجهة
+      renderPage(user);
+
+      return result;
+    } catch (error) {
+      console.warn('Error with new XP system, falling back to old system:', error);
+    }
+  }
+
+  // النظام القديم كخيار احتياطي أخير
+  var r = _getUserXP ? _getUserXP() : {};
+  var nextClaim = getNextClaimInfo(r.lastDaily, r.lastDailyTs);
+  if(nextClaim){ showXPToast(lang==='en' ? '✅ You already claimed today! Please wait for the next reward.' : '✅ جمعت مكافأتك اليوم!'); return; }
+  var lastDailyKey = r.lastDaily ? new Date(r.lastDaily).toISOString().slice(0,10) : null;
+  r.streak = (lastDailyKey === yesterdayKey) ? (r.streak||0)+1 : 1;
+  var bonus = Math.min(r.streak-1, 6);
+  var earned = 10 + bonus*5;
+  var isWeek = r.streak % 7 === 0;
+  if(isWeek) earned += 100;
+  var oldXP = r.xp||0;
+  r.xp = oldXP + earned;
+  r.dailyCount = (r.dailyCount||0) + 1;
+  r.lastDaily = todayKey;
+  r.lastDailyTs = Date.now();
+  var oldLv = getLvl(oldXP).cur.level;
+  var newLv = getLvl(r.xp).cur.level;
+  if(newLv > oldLv){
+    r.xp += 25;
+    setTimeout(function(){ showXPToast('🎊 ترقيت للمستوى ' + newLv + '! +25 XP'); }, 700);
+  }
+  if(_setUserXP) _setUserXP(r);
+  _saveXpDailyLocal(user, todayKey);
+  showXPToast('🎁 +' + earned + ' XP' + (isWeek?' 🔥 مكافأة أسبوعية!':(r.streak>=2?' 🔥 '+r.streak+' أيام!':'')));
+  renderPage(user);
+}
+
+function handleXpNavBtn(){
+  var user = getUser();
+  if(user) window.location.href = 'account.html';
+  else openAccountModal();
+}
+
+function getUser(){
+  if(window._fbUser && window._fbUser.email) return window._fbUser;
+  if(typeof _acctUser !== 'undefined' && _acctUser && _acctUser.email) return _acctUser;
+  return null;
+}
+
+// ── Referral section ──
+function renderRefSection(user){
+  var sec=document.getElementById('ref-section');
+  if(!sec)return;
+  sec.style.display='block';
+  // Get ref data from index.html functions if available
+  var code=null,link=null,count=0,xp=0;
+  if(typeof getUserRefCode==='function') code=getUserRefCode();
+  if(typeof getRefLink==='function') link=getRefLink();
+  if(typeof getRefStats==='function'){var s=getRefStats();count=s.count;xp=s.xp;}
+  var d1=document.getElementById('ref-link-display');
+  var d2=document.getElementById('ref-count');
+  var d3=document.getElementById('ref-xp');
+  var d4=document.getElementById('ref-code-display');
+  if(d1) d1.textContent=link||(window.location.origin+'/?ref='+(code||'—'));
+  if(d2) d2.textContent=count;
+  if(d3) d3.textContent=xp;
+  if(d4) d4.textContent=code||'—';
+}
+
+// ── Auth detection with retry ──
+var _xpCheckDone = false;
+var _xpCheckCount = 0;
+
+function checkAndRender(){
+  if(_xpCheckDone) return;
+  var user = getUser();
+  if(user){
+    _xpCheckDone = true;
+    renderPage(user);
+    // إشعار النظام الجديد بتسجيل الدخول
+    if(window.xpOnUserLogin) {
+      window.xpOnUserLogin(user);
+    }
+    return;
+  }
+  _xpCheckCount++;
+  if(_xpCheckCount >= 6){
+    // بعد ~3 ثوان بدون مستخدم، نعرض بوابة تسجيل الدخول فقط
+    _xpCheckDone = true;
+    document.getElementById('xp-loading').style.display = 'none';
+    document.getElementById('xp-not-logged').style.display = 'flex';
+    document.getElementById('disc-ribbon').style.display = 'none';
+    document.getElementById('xp-content').style.display = 'none';
+    document.getElementById('xp-extra-sections').style.display = 'none';
+    var hero=document.getElementById('xp-hero-section'); if(hero) hero.style.display = 'none';
+    renderTable(null, 0);
+    return;
+  }
+  setTimeout(checkAndRender, 500);
+}
+
+// XP award functions (called from shared.js)
+window.xpAwardPurchase = async function(amount){
+  var user = getUser();
+  if(!user) return;
+
+  // استخدام النظام الجديد إذا كان متوفراً
+  if(window.XPSystem) {
+    try {
+      const result = await window.XPSystem.awardXP(user.uid || user.email, {
+        type: 'purchase',
+        amount: amount || 0
+      });
+      return result;
+    } catch (error) {
+      console.warn('Error with new XP system in purchase, falling back to old system:', error);
+    }
+  }
+
+  // النظام القديم كخيار احتياطي
+  var r = _getUserXP ? _getUserXP() : {xp:0};
+  var earned = 50 + Math.floor((amount||0)/10)*5;
+  var oldXP = r.xp||0;
+  var oldLv = getLvl(oldXP).cur.level;
+  r.xp = oldXP + earned;
+  r.purchaseCount = (r.purchaseCount||0) + 1;
+  var newLv = getLvl(r.xp).cur.level;
+  if(newLv > oldLv) r.xp += 25;
+  if(_setUserXP) _setUserXP(r);
+  showXPToast('🛍️ +' + earned + ' XP من مشترياتك!');
+};
+
+window.xpGetDiscount = function(){
+  var user = getUser();
+  if(!user) return 0;
+
+  // استخدام النظام الجديد إذا كان متوفراً
+  if(window.XPSystem) {
+    try {
+      // محاولة الحصول على البيانات من النظام الجديد
+      const cachedData = window.XPSystem.cache.get(`xp_${user.uid || user.email}`);
+      if(cachedData) {
+        return window.XPSystem.getLevel(cachedData.xp).disc || 0;
+      }
+    } catch (error) {
+      console.warn('Error getting discount from new system, falling back to old system:', error);
+    }
+  }
+
+  // النظام القديم كخيار احتياطي
+  var r = _getUserXP ? _getUserXP() : {xp:0};
+  return getLvl(r.xp||0).cur.disc || 0;
+};
+
+document.addEventListener('DOMContentLoaded', function(){
+  if(typeof acctInit === 'function') acctInit();
+  if(typeof _updateTimerLang === 'function') _updateTimerLang(lang || 'ar');
+  // Start checking for user
+  setTimeout(checkAndRender, 300);
+
+  // تحميل التحليلات إذا كان النظام متوفراً
+  if(window.XPSystem && window.XPSystem.analytics) {
+    window.XPSystem.analytics.loadAnalytics().catch(console.warn);
+  }
+
+  // Hook into account updates
+  var origUpdate = window._acctUpdateNavBtn;
+  window._acctUpdateNavBtn = function(){
+    if(origUpdate) origUpdate();
+    if(!_xpCheckDone){ _xpCheckDone = false; _xpCheckCount = 0; checkAndRender(); }
+    else renderPage(getUser());
+  };
+  // Firebase auth hook
+  setTimeout(function(){
+    if(typeof window.fb_onAuthChange === 'function'){
+      window.fb_onAuthChange(function(fbUser){
+        if(fbUser){
+          window._fbUser = fbUser;
+          renderPage(fbUser);
+          // إشعار النظام الجديد بتسجيل الدخول
+          if(window.xpOnUserLogin) {
+            window.xpOnUserLogin(fbUser);
+          }
+        } else {
+          // إشعار النظام الجديد بتسجيل الخروج
+          if(window.xpOnUserLogout) {
+            window.xpOnUserLogout();
+          }
+        }
+      });
+    }
+  }, 800);
+});
+</script>
+<script>
+// ── Streak Tracker Renderer ──
+function renderStreakTracker(streak) {
+  var el = document.getElementById('streak-tracker');
+  if (!el) return;
+  var html = '';
+  for (var i = 1; i <= 7; i++) {
+    var done = streak >= i;
+    var today = streak + 1 === i;
+    var cls = done ? 'done' : (today ? 'today' : '');
+    html += '<div class="streak-day ' + cls + '">' + i + '</div>';
+  }
+  el.innerHTML = html;
+}
+
+// Hook renderPage to also update streak tracker
+var _origRenderPage = renderPage;
+renderPage = async function(user) {
+  await _origRenderPage(user);
+  // update streak tracker after render
+  setTimeout(function() {
+    var r = _getUserXP ? _getUserXP() : {};
+    renderStreakTracker(r.streak || 0);
+  }, 200);
+};
+</script>
+
+  <script src="navbar.js"></script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,258 @@
+/* ⚠️ ═══════════════════════════════════════════════════════════
+   حالة هذا الملف: غير مفعّل — غير مربوط بأي صفحة HTML حالياً
+   ───────────────────────────────────────────────────────────────
+   هذا الملف مبني بالكامل (هوية بصرية جديدة كاملة: كحلي #070f16 + جيد
+   إلكتروني #22e3a6 + كهرمان #ffb238) لكن ما تم ربطه بأي <link> بأي صفحة.
+   الهوية المعروضة فعلياً للزوار حالياً هي الذهبية (معرّفة بـ tokens.css).
+
+   لو تبي تفعّل هذي الهوية الجديدة لاحقاً:
+   1. غيّر القيم بـ tokens.css (مصدر واحد بدل تفريق التغيير بملفات كثيرة)
+   2. اختبر كل الصفحات قبل النشر — تغيير الهوية يؤثر على كل الموقع دفعة وحدة
+   3. أو احذف هذا الملف لو قررت الإبقاء على الذهبي نهائياً
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════
+   NEXTOR — HOME REDESIGN
+   Concept: "التذكرة الفورية" (the instant pass) — the homepage of a
+   store that hands you working digital access in under a minute.
+   Every card reads like a boarding pass / ticket stub: a perforated
+   edge, a punched corner, a mono-spaced code. Ink-teal night colour
+   instead of the generic near-black+gold+purple reseller template,
+   with a single electric-jade accent and amber reserved strictly
+   for urgency (stock, timers, sales).
+   Scoped entirely to body.nx-home so no other page is touched.
+   ══════════════════════════════════════════════════════════════ */
+
+body.nx-home{
+  /* ── Core palette override (shared.css tokens) ── */
+  --gold:#22e3a6;        /* primary accent — electric jade (was warm gold) */
+  --gold2:#7dffd6;        /* jade highlight / hover */
+  --d1:#070f16;           /* page background — ink teal-navy */
+  --d2:#0b161d;           /* section alt background */
+  --d3:#101f27;           /* card background */
+  --d4:#152a33;           /* card hover / raised surface */
+  --txt:#eaf3f1;          /* body text — warm off-white */
+  --muted:#7d97a0;        /* secondary text — cool slate */
+  --ac:#ffb238;           /* secondary accent — amber, urgency only */
+  --ac2:#ffd27a;          /* amber highlight */
+  --red:#ff5470;
+  --grn:#22e3a6;
+
+  /* ── Brand tokens (global.css) ── */
+  --brand-bg:#070f16;
+  --brand-surface:#0b161d;
+  --brand-text:#eaf3f1;
+  --brand-muted:rgba(234,243,241,.7);
+  --brand-strong:#22e3a6;
+  --brand-accent:#ffb238;
+  --brand-accent-dark:#e0972c;
+  --brand-success:#22e3a6;
+  --brand-danger:#ff5470;
+  --brand-border:rgba(234,243,241,.08);
+  --brand-card:rgba(234,243,241,.045);
+  --brand-card-strong:rgba(234,243,241,.09);
+
+  --nx-mono:'JetBrains Mono',ui-monospace,monospace;
+  background:var(--d1);
+}
+
+/* ── Ambient texture: faint dot grid + jade glow, replaces the purple/gold radial blobs ── */
+body.nx-home::before{
+  content:'';
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 14% 8%, rgba(34,227,166,.10), transparent 42%),
+    radial-gradient(circle at 88% 30%, rgba(255,178,56,.06), transparent 40%),
+    radial-gradient(rgba(234,243,241,.05) 1px, transparent 1px);
+  background-size:auto,auto,22px 22px;
+  opacity:.6;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SIGNATURE MOTIF — perforated ticket edge
+   Used once per section as a quiet divider, echoing "instant pass".
+   ══════════════════════════════════════════════════════════════ */
+body.nx-home .nx-perf{
+  position:relative;height:0;
+  border-top:2px dashed rgba(234,243,241,.14);
+  margin:0 5%;
+}
+body.nx-home .nx-perf::before,
+body.nx-home .nx-perf::after{
+  content:'';position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;
+  background:var(--d1);
+}
+body.nx-home .nx-perf::before{ left:-9px; }
+body.nx-home .nx-perf::after{ right:-9px; }
+
+/* ══════════════════════════════════════════════════════════════
+   MARQUEE
+   ══════════════════════════════════════════════════════════════ */
+body.nx-home .mq-wrap{
+  background:linear-gradient(90deg, rgba(34,227,166,.07), rgba(255,178,56,.05));
+  border-bottom:1px solid rgba(34,227,166,.14);
+}
+body.nx-home .mq-item{ color:var(--txt); font-family:var(--nx-mono); font-weight:500; letter-spacing:.2px; }
+body.nx-home .mq-item::before{ content:'●'; color:var(--gold); font-size:.6em; }
+
+/* ══════════════════════════════════════════════════════════════
+   HERO
+   ══════════════════════════════════════════════════════════════ */
+body.nx-home .hero{ min-height:74vh; padding:96px 5% 76px; }
+body.nx-home .hero-bg{
+  background:
+    radial-gradient(ellipse 70% 55% at 50% -10%, rgba(34,227,166,.20), transparent 60%),
+    radial-gradient(ellipse 45% 35% at 88% 85%, rgba(255,178,56,.10), transparent 55%);
+}
+body.nx-home .hero-badge{
+  background:rgba(34,227,166,.08);border-color:rgba(34,227,166,.35);color:var(--gold);
+  font-family:var(--nx-mono);letter-spacing:.4px;
+}
+body.nx-home .hero h1{ font-family:'Tajawal',sans-serif; font-weight:900; letter-spacing:-.5px; }
+body.nx-home .hero h1 .hl{
+  color:var(--gold);
+  text-shadow:0 0 34px rgba(34,227,166,.35);
+}
+body.nx-home .hero p{ color:var(--muted); }
+
+body.nx-home .btn-primary{
+  background:var(--gold); color:#04120d; border-radius:12px; font-weight:800;
+  box-shadow:0 0 0 1px rgba(34,227,166,.4) inset;
+  animation:none;
+}
+body.nx-home .btn-primary:hover{
+  background:var(--gold2); box-shadow:0 10px 34px rgba(34,227,166,.35);
+}
+
+/* Countdown — ticket-code styling */
+body.nx-home .countdown-item{
+  background:var(--d3); border:1px solid rgba(234,243,241,.08); border-radius:10px;
+  padding:8px 12px; min-width:56px; text-align:center;
+}
+body.nx-home .countdown-num{
+  font-family:var(--nx-mono); font-weight:800; font-size:1.3rem; color:var(--ac);
+}
+body.nx-home .countdown-label{ font-size:.66rem; color:var(--muted); }
+
+/* Hero → categories perforation */
+body.nx-home .hero{ margin-bottom:34px; }
+body.nx-home .hero::after{
+  content:'';
+  display:block;position:absolute;left:5%;right:5%;bottom:8px;height:0;
+  border-top:2px dashed rgba(234,243,241,.12);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   SECTION HEADERS — quiet eyebrow instead of a plain dot
+   ══════════════════════════════════════════════════════════════ */
+body.nx-home .sec-title{ font-family:'Tajawal',sans-serif; font-weight:900; letter-spacing:-.3px; }
+body.nx-home .sec-title .dot{
+  width:9px;height:9px;background:var(--gold);
+  box-shadow:0 0 0 3px rgba(34,227,166,.16);
+}
+body.nx-home .see-all{ color:var(--gold); font-family:var(--nx-mono); font-size:.82rem; }
+
+/* ══════════════════════════════════════════════════════════════
+   CATEGORY CARDS — "access pass" tiles
+   ══════════════════════════════════════════════════════════════ */
+body.nx-home .cat-card{
+  background:linear-gradient(160deg,var(--d3),var(--d2));
+  border:1px solid rgba(234,243,241,.08);
+  border-radius:16px;
+  position:relative;
+}
+body.nx-home .cat-card::before{ background-image:none; } /* drop old gold sweep */
+body.nx-home .cat-card:hover{
+  background:linear-gradient(160deg,var(--d4),var(--d3));
+  border-color:rgba(34,227,166,.5);
+  box-shadow:0 22px 45px rgba(0,0,0,.45),0 0 28px rgba(34,227,166,.16);
+  transform:translateY(-10px);
+}
+body.nx-home .cat-card:hover .cat-icon{ filter:drop-shadow(0 4px 12px rgba(34,227,166,.4)); }
+body.nx-home .cat-card .cat-name{ font-weight:700; }
+/* punched notch, top-right — the "pass" detail */
+body.nx-home .cat-card::after{
+  content:'';position:absolute;top:-1px;right:14px;width:12px;height:12px;
+  background:var(--d1);border-radius:0 0 8px 8px;
+  box-shadow:none;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   PRODUCT CARDS
+   ══════════════════════════════════════════════════════════════ */
+body.nx-home .prod-card{
+  background:var(--d3); border:1px solid rgba(234,243,241,.07); border-radius:16px;
+}
+body.nx-home .prod-card::after{ background:linear-gradient(90deg,transparent,rgba(34,227,166,.6),transparent); }
+body.nx-home .prod-card:hover{
+  border-color:rgba(34,227,166,.4);
+  box-shadow:0 20px 46px rgba(0,0,0,.5),0 0 18px rgba(34,227,166,.10);
+}
+body.nx-home .prod-name{ font-weight:800; }
+body.nx-home .prod-price{
+  font-family:var(--nx-mono); font-weight:700; color:var(--gold); letter-spacing:.2px;
+}
+body.nx-home .btn-buy{
+  background:var(--gold); color:#04120d; font-weight:800; border-radius:10px;
+}
+body.nx-home .btn-to-cart{
+  background:transparent; border:1px solid rgba(234,243,241,.16); color:var(--txt); border-radius:10px;
+}
+body.nx-home .wish-btn.active{ color:var(--red); }
+
+/* Stock / urgency stays amber, never jade — keeps meaning distinct from price */
+body.nx-home [style*="color:var(--gold)"].stock-warn,
+body.nx-home .stock-badge{ color:var(--ac) !important; }
+
+/* ══════════════════════════════════════════════════════════════
+   REVIEW CARDS
+   ══════════════════════════════════════════════════════════════ */
+body.nx-home .rev-card{
+  background:var(--d3); border:1px solid rgba(234,243,241,.07);
+}
+body.nx-home .rev-stars .rs{ color:var(--ac); }
+
+/* ══════════════════════════════════════════════════════════════
+   FAQ / TRUST BADGES — quiet ink surfaces
+   ══════════════════════════════════════════════════════════════ */
+body.nx-home section{ position:relative; z-index:1; }
+
+/* ══════════════════════════════════════════════════════════════
+   FOOTER
+   ══════════════════════════════════════════════════════════════ */
+body.nx-home footer{
+  background:var(--d2);
+  border-top:2px dashed rgba(234,243,241,.12);
+  position:relative;
+}
+body.nx-home footer::before{
+  content:'';position:absolute;top:-9px;left:5%;width:18px;height:18px;border-radius:50%;background:var(--d1);
+}
+body.nx-home footer::after{
+  content:'';position:absolute;top:-9px;right:5%;width:18px;height:18px;border-radius:50%;background:var(--d1);
+}
+body.nx-home .footer-col h4{ color:var(--txt); font-family:'Tajawal',sans-serif; }
+body.nx-home .footer-col a:hover{ color:var(--gold); }
+body.nx-home .footer-admin-lock:hover{ border-color:rgba(34,227,166,.4); }
+
+/* ══════════════════════════════════════════════════════════════
+   NAV (re-themed only — structure untouched, shared component)
+   ══════════════════════════════════════════════════════════════ */
+body.nx-home .nav-links a.active{ color:var(--gold); }
+body.nx-home .nav-links a.active::after{ background:var(--gold); }
+body.nx-home .logo::after{ background:var(--gold); }
+
+/* ══════════════════════════════════════════════════════════════
+   MOTION — respect reduced motion
+   ══════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce){
+  body.nx-home *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   MOBILE
+   ══════════════════════════════════════════════════════════════ */
+@media (max-width:640px){
+  body.nx-home .hero{ padding:80px 5% 56px; min-height:auto; }
+  body.nx-home::before{ background-size:auto,auto,16px 16px; }
+}

@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="root">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تفاصيل المنتج | نكستور</title>
+<meta name="description" content="اشتراكات رقمية مع ضمان ذهبي 7 أيام وتسليم فوري ⚡">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://nextorstore.netlify.app/product.html">
+<meta property="og:title" content="تفاصيل المنتج | نكستور">
+<meta property="og:description" content="اشتراكات رقمية مع ضمان ذهبي 7 أيام وتسليم فوري ⚡">
+<meta property="og:url" content="https://nextorstore.netlify.app/product.html">
+<meta property="og:image" content="https://nextorstore.netlify.app/preview.jpg">
+<meta property="og:locale" content="ar_BH">
+<meta name="theme-color" content="#f5c842">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css">
+<script>(function(){
+  var consent=false; try{ consent = localStorage.getItem('nextor_cookies') === '1'; }catch(e){}
+  // Disable Google Analytics by default for the known property IDs unless consent given
+  window['ga-disable-G-ZJBKC8VBPQ'] = !consent;
+  window['ga-disable-G-7VFGQDX3DV'] = !consent;
+  if(consent){
+    var s=document.createElement('script'); s.async=true; s.src='https://www.googletagmanager.com/gtag/js?id=G-ZJBKC8VBPQ'; document.head.appendChild(s);
+    window.dataLayer=window.dataLayer||[];
+    function gtag(){dataLayer.push(arguments);} window.gtag=gtag;
+    gtag('js',new Date());
+    gtag('config','G-ZJBKC8VBPQ');
+    gtag('config','G-7VFGQDX3DV');
+  } else {
+    window.dataLayer=window.dataLayer||[];
+    window.gtag = function(){};
+  }
+  window.addEventListener('nx:cookie-consent', function(e){ if(e.detail==='accept'){ location.reload(); } });
+})();</script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+  <link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+
+<!-- ── NEXTOR LOADER ── -->
+<div id="nx-loader">
+  <div class="nx-loader-logo"><img src="/nextor-logo.png" alt="نكستور" style="height:52px;width:auto;vertical-align:middle"> نكستور</div>
+  <div class="nx-loader-ring"></div>
+  <div class="nx-loader-bar"><div class="nx-loader-fill"></div></div>
+</div>
+
+<!-- ── CURSOR GLOW ── -->
+<div id="nx-cursor-glow"></div>
+<a href="#products" class="skip-link">تخطى للمحتوى</a>
+<div id="scroll-progress"></div>
+<div class="orb-bg"><div class="orb3"></div></div>
+
+<!-- NAVBAR -->
+<nav>
+  <!-- Right: hamburger + buttons -->
+  <div class="nav-right-wrap">
+    <button class="hamburger" id="hamburger" onclick="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+    <button class="btn-cart" id="cart-btn" onclick="openCart()">🛒 <span class="cart-count" id="cart-count">0</span></button>
+    <button class="btn-sm" id="cur-btn" onclick="toggleCurrency()">💵 USD</button>
+    
+    <button class="btn-sm" id="account-nav-btn" onclick="openAccountModal()" title="حسابي" style="font-size:.9rem">👤</button>
+    
+  </div>
+  <!-- Center: search -->
+  <div class="nav-center">
+    <!-- أيقونة البحث للجوال فقط -->
+    <button class="search-icon-mobile" id="search-icon-mobile" onclick="openMobileSearch()">🔍</button>
+    
+    <div class="search-wrap" id="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-inp" id="search-inp" placeholder="ابحث عن منتج..." autocomplete="off"
+        oninput="handleSearch(this.value)" onkeydown="searchKeyNav(event)" onfocus="handleSearch(this.value)">
+      <button class="search-clear" id="search-clear" onclick="clearSearch()">✕</button>
+      <div class="search-results" id="search-results"></div>
+    </div>
+  </div>
+  <!-- Left: logo + nav links (desktop) -->
+  <div class="nav-left">
+    
+    <ul class="nav-links">
+      <li><a href="#categories" data-t="nav_cats">الأقسام</a></li>
+      <li><a href="#products" data-t="nav_prods">المنتجات</a></li>
+      <li><a href="#faq" data-t="nav_faq">الأسئلة الشائعة</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<!-- DRAWER OVERLAY -->
+<div class="drawer-ov" id="drawer-ov" onclick="closeDrawer()"></div>
+<!-- SIDE DRAWER -->
+<div class="side-drawer" id="side-drawer">
+  <div class="drawer-header">
+    <button class="drawer-close-btn" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-nav">
+    <div class="drawer-section-lbl" id="dr-main-lbl">القائمة الرئيسية</div>
+    <a href="#" onclick="closeDrawer()"><span class="di">🏠</span><span data-t="home">الرئيسية</span></a>
+    <a href="#categories" onclick="closeDrawer()"><span class="di">🗂️</span><span data-t="nav_cats">الأقسام</span></a>
+    <a href="#products" onclick="closeDrawer()"><span class="di">🛍️</span><span data-t="nav_prods">المنتجات</span></a>
+    <div class="drawer-divider"></div>
+    <div class="drawer-section-lbl" id="dr-cats-lbl">الأقسام</div>
+    <a href="#" onclick="closeDrawer();openSubPS()"><span class="di">🎮</span><span data-t="cat_ps">ألعاب بلايستيشن</span></a>
+    <a href="#" onclick="closeDrawer();openCatPage('pc')"><span class="di">💻</span><span data-t="cat_pc">ألعاب PC / Steam</span></a>
+    <a href="#" onclick="closeDrawer();openCatPage('ai')"><span class="di">🤖</span><span data-t="cat_ai">ذكاء اصطناعي</span></a>
+    <a href="#" onclick="closeDrawer();openSubPlus()"><span class="di">⭐</span><span data-t="cat_plus">اشتراك بلس</span></a>
+    <a href="#" onclick="closeDrawer();openCatPage('free')"><span class="di">🎁</span><span data-t="cat_free">منتجات مجانية</span></a>
+    <div class="drawer-divider"></div>
+    <a href="#" onclick="closeDrawer();openWishlistPage()"><span class="di">♥</span><span>المفضلة</span><span id="drawer-wish-badge" style="margin-right:auto;margin-left:8px;background:var(--red);color:#fff;font-size:.6rem;font-weight:900;padding:1px 6px;border-radius:10px;display:none"></span></a>
+
+    <a href="#" onclick="closeDrawer();openOrderTracker()"><span class="di">🔍</span><span>تتبع طلبك</span></a>
+    <a href="#" onclick="closeDrawer();openAboutPage()"><span class="di">ℹ️</span><span>من نحن</span></a>
+    <a href="#faq" onclick="closeDrawer()"><span class="di">❓</span><span data-t="nav_faq">الأسئلة الشائعة</span></a>
+  </div>
+  <div class="drawer-footer">
+    <a href="https://wa.me/97333507769" target="_blank"><span>📱</span><span>واتساب</span></a>
+    <a href="https://www.instagram.com/nextorsto?igsh=MXRjYjVrOGpkZ3l2" target="_blank"><span>📸</span><span data-t="instagram">انستغرام</span></a>
+    <a href="https://www.tiktok.com/@nextor.store" target="_blank"><span>🎵</span><span>تيك توك</span></a>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="mq-wrap">
+  <div class="mq-track">
+    <div class="mq-set">
+      <span class="mq-item" data-t="m1">تسليم فوري خلال ثوانٍ</span>
+      <span class="mq-item" data-t="m2">ضمان ذهبي على جميع المنتجات</span>
+      <span class="mq-item" data-t="m3">أسعار لا تُنافَس</span>
+      <span class="mq-item" data-t="m4">دعم فني ٢٤/٧</span>
+      <span class="mq-item" data-t="m5">أكثر من ١٢٠٠٠ عميل راضٍ</span>
+    </div>
+    <div class="mq-set" aria-hidden="true">
+      <span class="mq-item" data-t="m1">تسليم فوري خلال ثوانٍ</span>
+      <span class="mq-item" data-t="m2">ضمان ذهبي على جميع المنتجات</span>
+      <span class="mq-item" data-t="m3">أسعار لا تُنافَس</span>
+      <span class="mq-item" data-t="m4">دعم فني ٢٤/٧</span>
+      <span class="mq-item" data-t="m5">أكثر من ١٢٠٠٠ عميل راضٍ</span>
+    </div>
+    <div class="mq-set" aria-hidden="true">
+      <span class="mq-item" data-t="m1">تسليم فوري خلال ثوانٍ</span>
+      <span class="mq-item" data-t="m2">ضمان ذهبي على جميع المنتجات</span>
+      <span class="mq-item" data-t="m3">أسعار لا تُنافَس</span>
+      <span class="mq-item" data-t="m4">دعم فني ٢٤/٧</span>
+      <span class="mq-item" data-t="m5">أكثر من ١٢٠٠٠ عميل راضٍ</span>
+    </div>
+    <div class="mq-set" aria-hidden="true">
+      <span class="mq-item" data-t="m1">تسليم فوري خلال ثوانٍ</span>
+      <span class="mq-item" data-t="m2">ضمان ذهبي على جميع المنتجات</span>
+      <span class="mq-item" data-t="m3">أسعار لا تُنافَس</span>
+      <span class="mq-item" data-t="m4">دعم فني ٢٤/٧</span>
+      <span class="mq-item" data-t="m5">أكثر من ١٢٠٠٠ عميل راضٍ</span>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM MARQUEE BOTTOM IMAGE -->
+<div id="marquee-bottom-img-wrap" style="display:none"></div>
+
+<!-- RAMADAN BANNER -->
+<div id="ramadan-banner-wrap" style="display:none">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <span>رمضان كريم</span>
+    <span>عروض خاصة لشهر رمضان</span>
+    <div class="countdown" id="ramadan-countdown"></div>
+  </div>
+<a href="#products" style="display:block;width:100%;line-height:0;overflow:hidden;"><img src="/ramadan-banner.png" alt="رمضان كريم" style="width:100%;height:auto;display:block;object-fit:cover;"></a>
+</div><!-- /ramadan-banner-wrap -->
+
+<!-- FLASH SALE (shown when active) -->
+<div id="flash-sale-banner" style="display:none;background:linear-gradient(135deg,rgba(255,0,0,.08),rgba(255,0,0,.04));border-bottom:1px solid rgba(255,0,0,.15);padding:7px 5%;text-align:center;font-size:.8rem">
+  <span>عرض فلاش</span>
+  <span id="flash-sale-countdown"></span>
+</div>
+
+<!-- DAILY SALES TICKER -->
+<div id="pm-img-banner" style="display:none;background:linear-gradient(135deg,rgba(245,200,66,.08),rgba(245,200,66,.04));border-bottom:1px solid rgba(245,200,66,.15);padding:7px 5%;text-align:center;font-size:.8rem">
+  <span>عرض خاص</span>
+  <span id="pm-img-countdown"></span>
+</div>
+
+<div id="daily-sales-bar" style="display:none;background:linear-gradient(135deg,rgba(34,197,94,.08),rgba(34,197,94,.04));border-bottom:1px solid rgba(34,197,94,.15);padding:7px 5%;text-align:center;font-size:.8rem">
+  🔥 <span id="daily-sales-txt" style="color:var(--txt)">تم بيع <strong style="color:var(--grn)" id="daily-sales-count">0</strong> منتج اليوم</span>
+  <span style="margin:0 8px;color:var(--muted)">·</span>
+  <span style="color:var(--muted)" id="daily-buyers-count"></span>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div style="position:relative;z-index:1">
+    <h1 data-t="hero_h1">اشتراكاتك <span class="hl">المفضلة</span><br>بأقل الأسعار</h1>
+    <p data-t="hero_p">نكستور يوفر لك أفضل الاشتراكات والمنتجات الرقمية بأسعار حصرية وتسليم فوري في أقل من دقيقة</p>
+    <div class="hero-ctas">
+      <a href="#products" class="btn-primary" data-t="shop_now">🚀 تسوّق الآن</a>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORY PROGRESS BAR -->
+<div class="cat-progress" id="cat-progress-bar">
+  <div class="cp-cat active" id="cpcat-all" onclick="filterCatBar('all',this)">🏠 الكل</div>
+  <div class="cp-cat-divider"></div>
+  <div class="cp-cat" id="cpcat-streaming" onclick="filterCatBar('streaming',this)">🎬 ستريمنج</div>
+  <div class="cp-cat-divider"></div>
+  <div class="cp-cat" id="cpcat-ai" onclick="filterCatBar('ai',this)">🤖 ذكاء اصطناعي</div>
+  <div class="cp-cat-divider"></div>
+  <div class="cp-cat" id="cpcat-games" onclick="filterCatBar('games',this)">🎮 ألعاب</div>
+  <div class="cp-cat-divider"></div>
+  <div class="cp-cat" id="cpcat-software" onclick="filterCatBar('software',this)">💻 برامج</div>
+  <div class="cp-cat-divider"></div>
+  <div class="cp-cat" id="cpcat-free" onclick="filterCatBar('free',this)">🎁 مجاني</div>
+</div>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="sec-hdr">
+    <h2 class="sec-title"><span class="dot"></span> <span data-t="sec_cats">الأقسام</span></h2>
+    <a href="#" class="see-all" onclick="openAllCategories();return false;" data-t="see_all">عرض الكل ←</a>
+  </div>
+  <div class="cats-grid">
+    <div class="cat-card anim-in" onclick="openSubPS()"><span class="cat-icon">🎮</span><span class="cat-name" data-t="cat_ps">ألعاب بلايستيشن</span></div>
+    <div class="cat-card anim-in" onclick="openCatPage('pc')"><span class="cat-icon">💻</span><span class="cat-name" data-t="cat_pc">ألعاب PC / Steam</span></div>
+    <div class="cat-card anim-in" onclick="openCatPage('ai')"><span class="cat-icon">🤖</span><span class="cat-name" data-t="cat_ai">ذكاء اصطناعي</span></div>
+    <div class="cat-card anim-in" onclick="openCatPage('free')"><span class="cat-icon">🎁</span><span class="cat-name" data-t="cat_free">منتجات مجانية</span></div>
+    <div class="cat-card anim-in" onclick="openSubPlus()"><span class="cat-icon">⭐</span><span class="cat-name" data-t="cat_plus">اشتراك بلس</span></div>
+  </div>
+</section>
+
+<!-- SUB MODAL: PlayStation PS4 / PS5 -->
+<div class="sub-bg" id="sub-ps">
+  <div class="sub-box">
+    <button class="x-btn" onclick="closeSub('sub-ps')">✕</button>
+    <h3>🎮 <span data-t="cat_ps">ألعاب بلايستيشن</span></h3>
+    <p data-t="ps_choose">اختر الجهاز المناسب</p>
+    <div class="sub-opts">
+      <div class="sub-opt" onclick="closeSub('sub-ps');openCatPage('ps5')">
+        <span class="si">🔵</span>
+        <div class="sn">PlayStation 5</div>
+        <div class="sd" data-t="ps5_desc">ألعاب PS5 الحصرية</div>
+      </div>
+      <div class="sub-opt" onclick="closeSub('sub-ps');openCatPage('ps4')">
+        <span class="si">🔷</span>
+        <div class="sn">PlayStation 4</div>
+        <div class="sd" data-t="ps4_desc">ألعاب PS4 الكلاسيكية</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUB MODAL: Plus PS4 / PS5 -->
+<div class="sub-bg" id="sub-plus">
+  <div class="sub-box">
+    <button class="x-btn" onclick="closeSub('sub-plus')">✕</button>
+    <h3>⭐ <span data-t="cat_plus">اشتراك بلس</span></h3>
+    <p data-t="plus_choose">اختر نوع الاشتراك</p>
+    <div class="sub-opts">
+      <div class="sub-opt" onclick="closeSub('sub-plus');openCatPage('plus5')">
+        <span class="si">🔵</span>
+        <div class="sn">PS Plus PS5</div>
+        <div class="sd" data-t="ps5plus_desc">بلس لـ PS5</div>
+      </div>
+      <div class="sub-opt" onclick="closeSub('sub-plus');openCatPage('plus4')">
+        <span class="si">🔷</span>
+        <div class="sn">PS Plus PS4</div>
+        <div class="sd" data-t="ps4plus_desc">بلس لـ PS4</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUCTS (All non-game) -->
+<section id="products" style="background:var(--d2);border-top:1px solid rgba(255,255,255,.05)">
+  <div class="sec-hdr">
+    <h2 class="sec-title"><span class="dot"></span> <span data-t="sec_prods">الأكثر مبيعاً</span></h2>
+    <a href="#" class="see-all" onclick="openAllProducts();return false;" id="see-all-prods">عرض الكل ←</a>
+  </div>
+  <!-- Filter/Sort bar -->
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px">
+    <select id="sort-select" onchange="applyFilters()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--txt);padding:7px 12px;border-radius:9px;font-family:'Cairo',sans-serif;font-size:.82rem;cursor:pointer;outline:none">
+      <option value="">ترتيب: الافتراضي</option>
+      <option value="price-asc">السعر: من الأقل</option>
+      <option value="price-desc">السعر: من الأعلى</option>
+      <option value="name-asc">الاسم: أ-ي</option>
+      <option value="discount">الأكثر خصماً</option>
+    </select>
+    <select id="cat-filter" onchange="applyFilters()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--txt);padding:7px 12px;border-radius:9px;font-family:'Cairo',sans-serif;font-size:.82rem;cursor:pointer;outline:none">
+      <option value="">كل الأقسام</option>
+      <option value="ps5">PS5</option>
+      <option value="ps4">PS4</option>
+      <option value="pc">PC/Steam</option>
+      <option value="ai">ذكاء اصطناعي</option>
+      <option value="plus5">PS Plus PS5</option>
+      <option value="plus4">PS Plus PS4</option>
+      <option value="free">مجاني</option>
+    </select>
+    <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:180px">
+      <span style="font-size:.78rem;color:var(--muted);white-space:nowrap">السعر:</span>
+      <input type="range" id="price-filter" min="0" max="100" value="100" step="1" oninput="applyFilters();document.getElementById('price-val').textContent=this.value+'$'" style="flex:1">
+      <span id="price-val" style="font-size:.78rem;color:var(--gold);white-space:nowrap;min-width:32px">100$</span>
+    </div>
+    <button onclick="resetFilters()" style="background:none;border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:6px 12px;border-radius:8px;font-size:.78rem;cursor:pointer;font-family:'Cairo',sans-serif">↺ إعادة</button>
+  </div>
+  <!-- Skeleton Loading -->
+  <div class="prods-grid" id="prod-skeletons" style="display:grid">
+    <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line w80"></div><div class="skeleton skeleton-line w60"></div><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-footer"></div></div></div>
+    <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line w80"></div><div class="skeleton skeleton-line w60"></div><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-footer"></div></div></div>
+    <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line w80"></div><div class="skeleton skeleton-line w60"></div><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-footer"></div></div></div>
+    <div class="skeleton-card"><div class="skeleton skeleton-img"></div><div class="skeleton-body"><div class="skeleton skeleton-title"></div><div class="skeleton skeleton-line w80"></div><div class="skeleton skeleton-line w60"></div><div class="skeleton skeleton-line w40"></div><div class="skeleton skeleton-footer"></div></div></div>
+  </div>
+  <div class="prods-grid" id="prods-grid"></div>
+  <div id="no-results" style="display:none;text-align:center;padding:40px;color:var(--muted)">
+    <div style="font-size:2.5rem;margin-bottom:10px">🔍</div>
+    <div style="font-weight:700">لا توجد منتجات مطابقة</div>
+    <div style="font-size:.82rem;margin-top:5px">جرّب تغيير الفلتر أو الترتيب</div>
+  </div>
+</section>
+
+<!-- BUNDLES SECTION -->
+<section id="bundles" style="background:linear-gradient(135deg,rgba(245,200,66,.05),rgba(124,58,237,.05));border-top:1px solid rgba(245,200,66,.1)">
+  <div class="sec-hdr">
+    <h2 class="sec-title"><span class="dot"></span> 🎁 عروض مجمّعة</h2>
+    
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px" id="bundles-grid">
+    <!-- Rendered by JS -->
+  </div>
+</section>
+
+
+</section>
+
+<!-- FAQ -->
+<section id="faq" style="background:var(--d2);border-top:1px solid rgba(255,255,255,.05)">
+  <div style="text-align:center;margin-bottom:42px">
+    <h2 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.8rem;margin-bottom:10px" data-t="faq_title">الأسئلة الشائعة</h2>
+    <p style="color:var(--muted)" data-t="faq_sub">كل ما تحتاج معرفته عن نكستور</p>
+  </div>
+  <div class="faq-list">
+    <div class="faq-item anim-in" onclick="toggleFaq(this)"><div class="faq-q"><span data-t="faq1q">كيف يتم تسليم المنتجات؟</span><span class="faq-ic">+</span></div><div class="faq-a" data-t="faq1a">جميع المنتجات رقمية وتُسلَّم تلقائياً فور إتمام الدفع في أقل من دقيقة عبر البريد الإلكتروني مباشرةً.</div></div>
+    <div class="faq-item anim-in" onclick="toggleFaq(this)"><div class="faq-q"><span data-t="faq2q">ما طرق الدفع المتاحة؟</span><span class="faq-ic">+</span></div><div class="faq-a" data-t="faq2a">نقبل: فيزا، ماستركارد، PayPal، Benefit Pay، وتحويل بنكي. جميع المدفوعات مشفرة وآمنة 100%.</div></div>
+    <div class="faq-item anim-in" onclick="toggleFaq(this)"><div class="faq-q"><span data-t="faq3q">هل هناك ضمان على المنتجات؟</span><span class="faq-ic">+</span></div><div class="faq-a" data-t="faq3a">نعم، جميع منتجاتنا تأتي بضمان ذهبي لمدة 7 أيام. إذا لم يعمل الكود نستبدله فوراً أو نرد مبلغك كاملاً.</div></div>
+    <div class="faq-item anim-in" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>ماذا أفعل إذا لم يعمل الكود؟</span><span class="faq-ic">+</span></div>
+      <div class="faq-a">تواصل معنا فوراً عبر الواتساب مع رقم طلبك. سنرد خلال دقائق ونستبدل الكود أو نرد مبلغك. لا تقلق — ضماننا الذهبي يحميك.</div>
+    </div>
+    <div class="faq-item anim-in" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>كم يستغرق وقت التسليم؟</span><span class="faq-ic">+</span></div>
+      <div class="faq-a">في الغالب أقل من 60 ثانية! بمجرد تأكيد الدفع يصلك الكود على بريدك الإلكتروني تلقائياً. في حالات نادرة قد يصل خلال 5-10 دقائق.</div>
+    </div>
+    <div class="faq-item anim-in" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>هل المنتجات تعمل في البحرين والخليج؟</span><span class="faq-ic">+</span></div>
+      <div class="faq-a">نعم، جميع منتجاتنا متوافقة مع منطقة الشرق الأوسط والخليج العربي. عند الطلب تأكد من اختيار المنطقة الصحيحة (MENA/Global).</div>
+    </div>
+    <div class="faq-item anim-in" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>هل يمكن إلغاء الطلب أو استرداد المبلغ؟</span><span class="faq-ic">+</span></div>
+      <div class="faq-a">يمكن الاسترداد في حالات محددة: الكود لا يعمل، تكرار الشحن، أو عدم التسليم. لا يُسمح بالاسترداد بعد استخدام الكود. راجع سياسة الاسترداد الكاملة في الفوتر.</div>
+    </div>
+    <div class="faq-item anim-in" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>هل يمكنني الشراء كهدية لشخص آخر؟</span><span class="faq-ic">+</span></div>
+      <div class="faq-a">بالتأكيد! أدخل بريد المستلم في خانة الإيميل عند الطلب وسيصله الكود مباشرة. أو اشتري بإيميلك وأرسل الكود له يدوياً.</div>
+    </div>
+    <div class="faq-item anim-in" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>هل أسعاركم أرخص من المتاجر الأخرى؟</span><span class="faq-ic">+</span></div>
+      <div class="faq-a">نعم، نعمل مباشرة مع الموردين لتوفير أسعار تنافسية. كذلك نوفر أكواد خصم دورية لعملائنا. اشترك في النشرة البريدية للحصول على أفضل العروض.</div>
+    </div>
+    <div class="faq-item anim-in" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>كيف أتواصل مع الدعم؟</span><span class="faq-ic">+</span></div>
+      <div class="faq-a">أسرع طريقة هي الواتساب على الرقم 97333507769، أو عبر انستغرام @nextorsto. نرد خلال 2-4 ساعات في أوقات العمل.</div>
+    </div>
+    <div class="faq-item anim-in" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>هل الموقع آمن لإدخال بيانات البطاقة؟</span><span class="faq-ic">+</span></div>
+      <div class="faq-a">نعم، جميع المعاملات تتم عبر بوابات دفع مشفرة ومعتمدة. لا نحتفظ ببيانات بطاقتك على سيرفراتنا. الموقع محمي بشهادة SSL.</div>
+    </div>
+    <div class="faq-item anim-in" onclick="toggleFaq(this)">
+      <div class="faq-q"><span>هل يمكنني استخدام كود الخصم مع العروض؟</span><span class="faq-ic">+</span></div>
+      <div class="faq-a">في الغالب نعم! يمكن تطبيق كود الخصم على معظم المنتجات. بعض المنتجات المخفضة مسبقاً قد لا تقبل أكواداً إضافية.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BADGES -->
+<section style="background:var(--d2);border-top:1px solid rgba(255,255,255,.05);padding:28px 5%">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;max-width:900px;margin:0 auto">
+    <div style="display:flex;align-items:center;gap:16px;padding:20px 22px;background:var(--d3);border-radius:16px;border:1px solid rgba(255,255,255,.08);">
+      <span style="font-size:2.4rem">🔒</span>
+      <div><div style="font-size:.95rem;font-weight:700">دفع آمن 100%</div><div style="font-size:.8rem;color:var(--muted)">تشفير SSL</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;padding:20px 22px;background:var(--d3);border-radius:16px;border:1px solid rgba(255,255,255,.08);">
+      <span style="font-size:2.4rem">⚡</span>
+      <div><div style="font-size:.95rem;font-weight:700">تسليم فوري</div><div style="font-size:.8rem;color:var(--muted)">أقل من دقيقة</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;padding:20px 22px;background:var(--d3);border-radius:16px;border:1px solid rgba(255,255,255,.08);">
+      <span style="font-size:2.4rem">🏆</span>
+      <div><div style="font-size:.95rem;font-weight:700">ضمان ذهبي</div><div style="font-size:.8rem;color:var(--muted)">استرداد كامل</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;padding:20px 22px;background:var(--d3);border-radius:16px;border:1px solid rgba(255,255,255,.08);">
+      <span style="font-size:2.4rem">💰</span>
+      <div><div style="font-size:.95rem;font-weight:700">ضمان استعادة المبلغ</div><div style="font-size:.8rem;color:var(--muted)">خلال 7 أيام</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;padding:20px 22px;background:var(--d3);border-radius:16px;border:1px solid rgba(255,255,255,.08);">
+      <span style="font-size:2.4rem">🎧</span>
+      <div><div style="font-size:.95rem;font-weight:700">دعم 24/7</div><div style="font-size:.8rem;color:var(--muted)">واتساب وإيميل</div></div>
+    </div>
+  </div>
+</section>
+
+<div id="recently-viewed-sec" style="display:none;padding:30px 5%;background:var(--d2);border-top:1px solid rgba(255,255,255,.05)">
+  <div class="sec-hdr" style="margin-bottom:16px">
+    <h2 class="sec-title"><span class="dot"></span> شاهدته مؤخراً</h2>
+  </div>
+  <div class="prods-grid" id="recently-viewed-grid"></div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" style="text-decoration:none;display:inline-block"><img src="/nextor-logo-icon.png" alt="نكستور" style="height:52px;width:auto;object-fit:contain;"></a>
+      <p data-t="footer_desc">المتجر الرقمي الأول لأفضل الاشتراكات والمنتجات الرقمية بأقل الأسعار وتسليم فوري موثوق.</p>
+
+      </div>
+    </div>
+    <div class="footer-col"><h4 data-t="quick_links">روابط سريعة</h4><ul><li><a href="#" data-t="home">الرئيسية</a></li><li><a href="#categories" data-t="nav_cats">الأقسام</a></li><li><a href="#products" data-t="nav_prods">المنتجات</a></li><li><a href="#" onclick="openAboutPage();return false;" style="color:var(--muted)">ℹ️ من نحن</a></li><li><a href="#" onclick="openOutOfStockPage();return false;" style="color:var(--muted)">⛔ المنتجات النافذة</a></li></ul></div>
+    <div class="footer-col"><h4 data-t="policies">سياسات المتجر</h4><ul><li><a href="#" data-t="warranty" onclick="openPoliciesPage('warranty');return false;">الضمان الذهبي</a></li><li><a href="#" data-t="refund" onclick="openPoliciesPage('refund');return false;">سياسة الاسترداد</a></li><li><a href="#" data-t="terms" onclick="openPoliciesPage('terms');return false;">الشروط والأحكام</a></li></ul></div>
+    <div class="footer-col"><h4 data-t="contact">تواصل معنا</h4><ul><li><a href="https://wa.me/97333507769" target="_blank">📱 واتساب</a></li>
+              <li><a href="#" onclick="openOrderTracker();return false;">🔍 تتبع طلبك</a></li><li><a href="#" onclick="openMyOrders();return false;">📦 طلباتي</a></li><li><a href="https://www.instagram.com/nextorsto?igsh=MXRjYjVrOGpkZ3l2" target="_blank" id="ig-link">📸 انستغرام</a></li><li><a href="https://www.tiktok.com/@nextor.store" target="_blank" id="tt-link">🎵 تيك توك</a></li></ul></div>
+  </div>
+  <div class="footer-btm">
+    <p data-t="copy">جميع الحقوق محفوظة © نكستور ٢٠٢٥</p>
+    <div class="pay-icons"><span class="pay-ic">VISA</span><span class="pay-ic">Mastercard</span><span class="pay-ic">PayPal</span><span class="pay-ic">Benefit</span></div>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ <span data-t="added_cart">تمت الإضافة إلى السلة!</span></div>
+
+<!-- BACK TO TOP -->
+
+<button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})"
+  style="display:none;position:fixed;bottom:90px;left:20px;z-index:300;background:linear-gradient(135deg,var(--d3),var(--d4));border:1px solid rgba(245,200,66,.4);color:var(--gold);width:44px;height:44px;border-radius:50%;font-size:1.1rem;cursor:pointer;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.4);padding:0;overflow:hidden;">
+  <span class="btn-arrow" style="display:block">↑</span>
+</button>
+
+<!-- WHATSAPP FLOAT -->
+
+<!-- WA CSS -->
+
+
+<!-- WA Backdrop -->
+<div id="wa-bg" onclick="waClose()"></div>
+
+<!-- WA Chat Popup -->
+<div id="wa-popup">
+  <!-- Header -->
+  <div style="background:linear-gradient(135deg,#075e54,#128c7e);padding:14px 16px;display:flex;align-items:center;gap:11px">
+    <button onclick="waClose()" id="wa-close-btn"
+      style="width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);border:none;color:#fff;font-size:.95rem;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s"
+      onmouseover="this.style.background='rgba(239,68,68,.55)'" onmouseout="this.style.background='rgba(255,255,255,.18)'">✕</button>
+    <div style="flex:1;min-width:0">
+      <div style="font-weight:900;font-size:.96rem;color:#fff;font-family:'Tajawal',sans-serif">نكستور للدعم الفوري</div>
+      <div style="font-size:.74rem;color:rgba(255,255,255,.85);display:flex;align-items:center;gap:5px;margin-top:2px">
+        <span style="width:8px;height:8px;background:#4ade80;border-radius:50%;flex-shrink:0;animation:pulse 2s infinite"></span>
+        متاح الآن — يرد خلال دقائق
+      </div>
+    </div>
+    <div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0">🛍️</div>
+  </div>
+
+  <!-- Body -->
+  <div style="padding:14px 14px 16px">
+    <!-- Greeting bubble -->
+    <div style="background:rgba(37,211,102,.09);border:1px solid rgba(37,211,102,.2);border-radius:14px;padding:12px 14px;margin-bottom:13px">
+      <div style="font-weight:700;font-size:.87rem;margin-bottom:3px">👋 مرحباً! كيف أقدر أساعدك اليوم؟</div>
+      <div style="color:#8888aa;font-size:.76rem">اضغط على سؤال أو ابدأ محادثة</div>
+    </div>
+
+    <!-- Quick questions -->
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:14px">
+      <button class="wa-q-btn" onclick="waMsg('ما المنتجات المتاحة؟')"><span>🎮</span>ما المنتجات المتاحة؟</button>
+      <button class="wa-q-btn" onclick="waMsg('لم أستلم طلبي')"><span>📦</span>لم أستلم طلبي</button>
+      <button class="wa-q-btn" onclick="waMsg('الكود لا يعمل')"><span>⚠️</span>الكود لا يعمل</button>
+      <button class="wa-q-btn" onclick="waMsg('سؤال آخر')"><span>💬</span>سؤال آخر</button>
+    </div>
+
+    <!-- Start chat button -->
+    <a href="https://wa.me/97333507769" target="_blank" rel="noopener"
+      style="display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;padding:13px;border-radius:13px;font-weight:700;font-size:.9rem;text-decoration:none;transition:opacity .2s"
+      onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+      <span style="font-size:1.1rem">💬</span> ابدأ محادثة على واتساب
+    </a>
+  </div>
+</div>
+
+<!-- WA Float Button -->
+<a id="wa-btn" href="https://wa.me/97333507769" target="_blank" rel="noopener"
+  style="position:fixed;bottom:24px;left:20px;z-index:1000;width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,#25d366,#128c7e);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.5rem;box-shadow:0 4px 22px rgba(37,211,102,.55);transition:transform .22s,box-shadow .22s;overflow:visible;text-decoration:none"
+  onmouseover="this.style.transform='scale(1.1)';this.style.boxShadow='0 8px 30px rgba(37,211,102,.7)'"
+  onmouseout="this.style.transform='scale(1)';this.style.boxShadow='0 4px 22px rgba(37,211,102,.55)'">
+  <span id="wa-btn-icon" style="transition:transform .3s,opacity .2s">💬</span>
+</a>
+<!-- WA notif dot — separate from button so animation doesn't hide it -->
+<div id="wa-notif" style="position:fixed;bottom:62px;left:47px;width:14px;height:14px;background:#ef4444;border-radius:50%;border:2px solid #0a0a0f;z-index:999;animation:pulse 2s infinite;pointer-events:none"></div>
+
+<!-- LIVE VISITORS -->
+<div id="live-visitors" style="display:none;position:fixed;bottom:88px;right:20px;z-index:299;background:rgba(10,10,15,.92);border:1px solid rgba(245,200,66,.2);border-radius:20px;padding:5px 12px;font-size:.74rem;color:var(--muted);backdrop-filter:blur(8px);">
+  <span style="color:var(--red);margin-left:5px">●</span><span id="live-count">0</span> <span id="live-lbl">متصل الآن</span>
+</div>
+
+<!-- COOKIE CONSENT -->
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+
+<!-- NEWSLETTER -->
+
+
+
+
+<!-- RECENTLY VIEWED -->
+
+
+<!-- CART -->
+<div class="cart-ov" id="cart-ov" onclick="closeCart()"></div>
+<div class="cart-panel" id="cart-panel">
+  <div class="cart-hdr"><h3 id="cart-title">🛒 السلة</h3><button class="cart-close" onclick="closeCart()">✕</button></div>
+  <!-- PROGRESS BAR -->
+  <div class="checkout-progress" id="cart-progress">
+    <div class="cp-step done" id="cp-1"><div class="cp-num">✓</div><span>السلة</span></div>
+    <div class="cp-line done"><div class="cp-line-fill"></div></div>
+    <div class="cp-step active" id="cp-2"><div class="cp-num">2</div><span>الدفع</span></div>
+    <div class="cp-line" id="cp-line-2"><div class="cp-line-fill"></div></div>
+    <div class="cp-step" id="cp-3"><div class="cp-num">3</div><span>التأكيد</span></div>
+    <div class="cp-line" id="cp-line-3"><div class="cp-line-fill"></div></div>
+    <div class="cp-step" id="cp-4"><div class="cp-num">4</div><span>✅ استلام</span></div>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty" id="cart-empty"><span class="cart-empty-icon">🛒</span><div style="font-weight:700;margin-bottom:5px" id="ce-title">السلة فارغة</div><div style="font-size:.8rem" id="ce-sub">أضف منتجات للبدء</div></div>
+  </div>
+  <div class="cart-ftr" id="cart-ftr" style="display:none">
+    <div class="cart-total"><span class="cart-total-lbl" id="cart-total-lbl">المجموع</span><span class="cart-total-p" id="cart-total-p">$0.00</span></div>
+    <button class="btn-checkout" id="btn-checkout" onclick="checkoutFromCart()">💳 إتمام الطلب</button>
+    <button class="btn-clear" id="btn-clear" onclick="clearCart()">🗑️ تفريغ السلة</button>
+  </div>
+</div>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-bg" id="prod-modal" onclick="closeProdModal(event)">
+  <div class="pm-sheet">
+    <button class="pm-close" onclick="closePM()">✕</button>
+    <div class="pm-top">
+      <div class="pm-info">
+        <div class="pm-cat" id="pm-cat"></div>
+        <div class="pm-name" id="pm-name"></div>
+        <div class="pm-price-row"><div class="pm-price" id="pm-price"></div><div class="pm-old" id="pm-old"></div></div>
+        <div class="pm-badges" id="pm-badges"></div>
+      </div>
+    </div>
+    <div class="pm-img-banner r169" id="pm-img-banner" style="display:none;margin-top:16px">
+      <img id="pm-img-src" src="" alt="" onerror="this.closest('.pm-img-banner').style.display='none'">
+    </div>
+    <div class="pm-body">
+    <hr class="div">
+    <div id="pm-media"></div>
+    <div class="pm-section-title" id="pm-desc-title">📋 وصف المنتج</div>
+    <div class="pm-desc" id="pm-desc"></div>
+    <div class="pm-section-title" id="pm-steps-title">📌 كيفية الشراء والاستلام</div>
+    <div class="pm-steps" id="pm-steps"></div>
+    <!-- Redeem Code Section -->
+    <div class="pm-redeem" id="pm-redeem" style="display:none">
+      <div class="pm-redeem-lbl">🎟️ رمز الاسترداد / Redeem Code</div>
+      <div class="pm-redeem-code">
+        <div class="pm-redeem-val" id="pm-redeem-val">—</div>
+        <button class="pm-redeem-copy" onclick="copyRedeemCode()">📋 نسخ</button>
+      </div>
+    </div>
+    <hr class="div">
+    <div class="pm-actions">
+      <button class="pm-btn-buy" id="pm-btn-buy" onclick="buyNow()" aria-label="اشتر الآن">🛒 اشتر الآن</button>
+      <button class="pm-btn-cart" id="pm-btn-cart" onclick="addFromModal()" aria-label="أضف للسلة">+ أضف للسلة</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button onclick="shareProductWA()" style="flex:1;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.35);color:#25D366;padding:9px;border-radius:9px;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Cairo',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px" onmouseover="this.style.background='rgba(37,211,102,.2)'" onmouseout="this.style.background='rgba(37,211,102,.1)'">📱 واتساب</button>
+      <button onclick="shareProductIG()" style="flex:1;background:rgba(225,48,108,.1);border:1px solid rgba(225,48,108,.35);color:#E1306C;padding:9px;border-radius:9px;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Cairo',sans-serif;display:flex;align-items:center;justify-content:center;gap:5px" onmouseover="this.style.background='rgba(225,48,108,.2)'" onmouseout="this.style.background='rgba(225,48,108,.1)'">📸 انستغرام</button>
+      <button onclick="toggleWishFromModal()" id="pm-wish-btn" style="flex:1;background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:9px;border-radius:9px;font-size:.82rem;cursor:pointer;transition:all .2s;font-family:'Cairo',sans-serif">♡ مفضلة</button>
+    </div>
+    <!-- Related Products -->
+    <div id="pm-related" style="display:none;margin-top:16px">
+      <div style="font-weight:800;font-size:.86rem;margin-bottom:10px;color:var(--txt);display:flex;align-items:center;gap:6px">
+        <span style="background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.3);color:var(--gold);padding:2px 8px;border-radius:6px;font-size:.7rem">🔥 الأكثر شراءً معه</span>
+        <span>العملاء اشتروا أيضاً</span>
+      </div>
+      <div style="display:flex;gap:10px;overflow-x:auto;padding-bottom:6px" id="pm-related-grid"></div>
+    </div>
+    <!-- AI Recommendations Widget -->
+    <div id="pm-ai-recs" class="nx-recs-widget" style="margin-top:16px"></div>
+    </div><!-- /pm-body -->
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="co-bg" id="co-bg" onclick="closeCoOnBg(event)">
+  <div class="co-box">
+    <div id="co-main">
+      <h3 id="co-title">إتمام الطلب</h3>
+      <p id="co-sub">أكمل بياناتك لإتمام عملية الشراء</p>
+      <div class="co-prod"><div class="co-prod-icon" id="co-icon"></div><div><div class="co-prod-name" id="co-name"></div><div class="co-prod-price" id="co-price"></div></div></div>
+      <!-- Checkout progress -->
+      <div id="co-steps" style="display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:18px">
+        <div class="co-step-item active" id="cstep-1"><span class="co-step-num">1</span><span class="co-step-lbl">بياناتك</span></div>
+        <div class="co-step-line"></div>
+        <div class="co-step-item" id="cstep-2"><span class="co-step-num">2</span><span class="co-step-lbl">الدفع</span></div>
+        <div class="co-step-line"></div>
+        <div class="co-step-item" id="cstep-3"><span class="co-step-num">3</span><span class="co-step-lbl">تأكيد</span></div>
+      </div>
+      <div class="co-field"><label id="co-email-lbl">البريد الإلكتروني</label><input type="email" id="co-email" placeholder="example@email.com" aria-label="البريد الإلكتروني"></div>
+      <div class="co-field"><label id="co-phone-lbl">رقم الهاتف (اختياري)</label><input type="tel" id="co-phone" placeholder="+973 XXXX XXXX" aria-label="رقم الهاتف"></div>
+      <div id="co-pay-section">
+      <div class="co-field">
+        <label id="co-pay-lbl">طريقة الدفع</label>
+        <div class="pay-opts">
+          <div class="pay-opt benefit-opt" id="pay-benefit" onclick="selPay(this,'benefit')" style="order:-1"><span class="pay-icon-big">🇧🇭</span><span>Benefit Pay</span><span style="font-size:.6rem;color:var(--ac2);font-weight:700;display:block;margin-top:2px">⭐ الأسرع</span></div>
+          <div class="pay-opt" id="pay-visa" onclick="selPay(this,'visa')"><span class="pay-icon-big">💳</span><span>Visa / MC</span></div>
+          <div class="pay-opt paypal-opt" id="pay-paypal" onclick="selPay(this,'paypal')"><span class="pay-icon-big">🅿️</span><span>PayPal</span></div>
+          <div class="pay-opt" id="pay-bank" onclick="selPay(this,'bank')"><span class="pay-icon-big">🏛️</span><span>تحويل بنكي</span></div>
+        </div>
+      </div>
+      <!-- Benefit info box -->
+      <div class="benefit-info" id="benefit-info">
+        <p id="benefit-msg" style="margin-bottom:10px">ادفع مباشرةً عبر تطبيق Benefit البحريني:</p>
+        <!-- Benefit reference number -->
+        <div style="background:linear-gradient(135deg,rgba(168,85,247,.15),rgba(124,58,237,.1));border:2px solid rgba(168,85,247,.4);border-radius:12px;padding:12px 16px;margin-bottom:12px;text-align:center">
+          <div style="font-size:.72rem;color:var(--muted);margin-bottom:4px">🔖 رقم طلب Benefit الخاص بك</div>
+          <div id="benefit-ref-num" style="font-family:monospace;font-size:1.3rem;font-weight:900;color:var(--ac2);letter-spacing:3px;margin-bottom:6px">—</div>
+          <div style="font-size:.7rem;color:rgba(168,85,247,.8)">أذكر هذا الرقم عند التواصل لتأكيد طلبك</div>
+          <button onclick="copyBenefitRef()" style="margin-top:8px;background:rgba(168,85,247,.2);border:1px solid rgba(168,85,247,.4);color:var(--ac2);padding:4px 14px;border-radius:6px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s">📋 نسخ الرقم</button>
+        </div>
+        <button type="button" id="benefit-pay-btn" onclick="openBenefitPay()" style="width:100%;background:linear-gradient(135deg,#6B21A8,#4C1D95);color:#fff;border:none;padding:13px 20px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .2s;margin-bottom:10px" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+          <span style="font-size:1.4rem">🇧🇭</span> ادفع الآن عبر Benefit Pay
+        </button>
+        <div style="background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);border-radius:8px;padding:10px 14px;font-size:.78rem;color:var(--muted);line-height:1.8">
+          <div style="color:var(--txt);font-weight:700;margin-bottom:4px">📋 تعليمات Benefit Pay:</div>
+          <div>١. احفظ رقم طلبك أعلاه</div>
+          <div>٢. اضغط "ادفع الآن" لفتح التطبيق</div>
+          <div>٣. أكد المبلغ <span id="benefit-amount-display" style="color:var(--ac2);font-weight:700"></span></div>
+          <div>٤. أرسل لنا إشعار الدفع + رقم طلبك على الواتساب</div>
+        </div>
+        <a id="benefit-wa-link" href="https://wa.me/97333507769" target="_blank" style="display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--grn);font-weight:700;font-size:.84rem;text-decoration:none">📱 واتساب لتأكيد الطلب</a>
+      </div>
+            <!-- PayPal info -->
+      <div class="paypal-info" id="paypal-info">
+        <p id="paypal-msg">ادفع بأمان عبر PayPal بالضغط على الزر:</p>
+        <a href="https://paypal.me/a7med092" target="_blank" rel="noopener" style="display:block;margin-top:10px;margin-bottom:6px;text-decoration:none;">
+          <button type="button" style="width:100%;background:linear-gradient(135deg,#0070ba,#003087);color:#fff;border:none;padding:13px 20px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .2s;" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+            <span style="font-size:1.3rem">🅿️</span> ادفع الآن عبر PayPal
+          </button>
+        </a>
+        <p style="font-size:.76rem;color:var(--muted);margin-top:8px;line-height:1.6" id="paypal-note">بعد إتمام الدفع، أرسل لنا إيصال PayPal على الواتساب لتفعيل طلبك.</p>
+        <a href="https://wa.me/97333507769" target="_blank" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--grn);font-weight:700;font-size:.84rem;">📱 تواصل معنا على الواتساب</a>
+      </div>
+      <!-- Visa/MC info -->
+      <div id="visa-info" style="display:none;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.3);border-radius:10px;padding:14px;margin-bottom:14px;animation:fdUp .25s ease">
+        <p style="font-size:.84rem;color:var(--txt);line-height:1.7;margin-bottom:10px">💳 للدفع بالبطاقة البنكية (Visa / Mastercard)، تواصل معنا على الواتساب وسنرسل لك رابط الدفع الآمن:</p>
+        <a href="https://wa.me/97333507769?text=مرحباً، أريد الدفع بالبطاقة البنكية Visa/Mastercard" target="_blank" style="display:block;text-align:center;background:linear-gradient(135deg,#1a56db,#1e40af);color:#fff;padding:11px;border-radius:10px;font-weight:700;font-size:.88rem;text-decoration:none">💬 تواصل لرابط الدفع الآمن</a>
+      </div>
+      <!-- Bank transfer info -->
+      <div id="co-bank-wrap" style="display:none;background:var(--d3);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px;margin-bottom:14px;animation:fdUp .25s ease">
+        <p style="font-size:.84rem;color:var(--muted);line-height:1.7" id="co-bank-msg">للتحويل البنكي، تواصل معنا على الواتساب لاستلام تفاصيل الحساب:</p>
+        <a href="https://wa.me/97333507769" target="_blank" style="color:var(--grn);font-weight:700;font-size:.9rem;display:block;margin-top:6px">📱 +973 3350 7769</a>
+      </div>
+      </div><!-- /co-pay-section -->
+      <!-- Coupon Code -->
+      <div class="co-coupon-wrap" id="co-coupon-wrap">
+        <label style="display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px;font-weight:600" id="co-coupon-lbl">🎟️ كود الخصم (اختياري)</label>
+        <div class="co-coupon-row">
+          <input class="co-coupon-inp" id="co-coupon-inp" type="text" placeholder="أدخل كود الخصم..." autocomplete="off" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')applyCoupon()">
+          <button class="co-coupon-btn" onclick="applyCoupon()" id="co-coupon-btn">تطبيق</button>
+        </div>
+        <div class="co-coupon-msg" id="co-coupon-msg"></div>
+      </div>
+      <!-- Discount summary -->
+      <div id="co-discount-row" style="display:none" class="co-discount-row">
+        <span class="co-discount-lbl">🏷️ خصم: <span id="co-discount-code-lbl"></span></span>
+        <span class="co-discount-val">-<span id="co-discount-amount"></span></span>
+      </div>
+      <div id="co-price-final-row" style="display:none" class="co-price-final">
+        <span id="co-final-lbl">السعر النهائي</span>
+        <span id="co-final-price"></span>
+      </div>
+      <!-- reCAPTCHA v3 (غير مرئي — يعمل تلقائياً، لا حاجة لأي واجهة) -->
+      <div id="co-recaptcha-wrap" style="display:none">
+        <div id="co-recaptcha-widget"></div>
+      </div>
+      <div id="co-recaptcha-error" style="display:none;color:var(--red);font-size:.78rem;text-align:center;margin-bottom:8px">⚠️ تعذّر التحقق الأمني، حاول مجدداً</div>
+      <button class="btn-complete" id="btn-complete" onclick="completeOrder()">💳 إتمام الدفع</button>
+      <button class="btn-back-co" id="btn-back-co" onclick="closeCO()">العودة للمتجر</button>
+    </div>
+    <div id="co-success" style="display:none" class="co-success">
+      <div class="tick" id="co-ok-tick">🎉</div>
+      <h4 id="co-ok-title">تم الطلب بنجاح!</h4>
+      <p id="co-ok-msg" style="margin-bottom:14px">شكراً لك! سيتم تسليم منتجك خلال دقائق على بريدك الإلكتروني.</p>
+      <!-- Order details card -->
+      <div style="background:var(--d3);border:1px solid rgba(245,200,66,.2);border-radius:14px;padding:16px;margin:14px 0;text-align:right">
+        <div id="co-order-id-box" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)">
+          <button onclick="copyOrderId()" style="background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.3);color:var(--gold);padding:5px 10px;border-radius:7px;font-size:.72rem;cursor:pointer;font-family:'Cairo',sans-serif;white-space:nowrap">📋 نسخ</button>
+          <div style="text-align:left">
+            <div style="font-size:.7rem;color:var(--muted)">رقم الطلب</div>
+            <div id="co-order-id-val" style="font-family:monospace;font-size:1rem;font-weight:900;color:var(--gold);letter-spacing:1.5px">—</div>
+          </div>
+        </div>
+        <div id="co-success-details" style="display:flex;flex-direction:column;gap:7px;font-size:.82rem">
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--gold);font-weight:700" id="co-suc-prod-name"></span>
+            <span style="color:var(--muted)">المنتج</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--grn);font-weight:700" id="co-suc-amount"></span>
+            <span style="color:var(--muted)">المبلغ</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span id="co-suc-pay" style="color:var(--txt)"></span>
+            <span style="color:var(--muted)">طريقة الدفع</span>
+          </div>
+          <div style="display:flex;justify-content:space-between" id="co-suc-code-row" style="display:none">
+            <span id="co-suc-code" style="font-family:monospace;color:var(--ac2);font-weight:700;background:rgba(168,85,247,.1);padding:2px 8px;border-radius:5px"></span>
+            <span style="color:var(--muted)">كود الاسترداد</span>
+          </div>
+        </div>
+      </div>
+      <!-- Email notice -->
+      <div id="co-email-notice" style="background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.2);border-radius:10px;padding:10px 14px;font-size:.78rem;color:var(--muted);margin-bottom:16px">
+        ⏳ جاري إرسال تفاصيل الطلب على بريدك...
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-complete" style="flex:1;min-width:120px" onclick="closeCOandReview()">⭐ أضف تقييمك</button>
+        <button class="btn-complete" style="flex:1;min-width:120px;background:var(--d3);color:var(--txt);border:1px solid rgba(255,255,255,.1)" onclick="closeCO()">🛍️ متابعة التسوق</button>
+      </div>
+      <button id="btn-resend-email" onclick="resendConfirmEmail()" style="width:100%;margin-top:8px;background:transparent;border:1px solid rgba(245,200,66,.2);color:var(--muted);padding:9px;border-radius:10px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s" onmouseover="this.style.borderColor='rgba(245,200,66,.5)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='rgba(245,200,66,.2)';this.style.color='var(--muted)'">📧 إعادة إرسال الإيميل</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- CATEGORY PAGE (full screen overlay) -->
+<div class="cat-page" id="cat-page">
+  <div class="cat-page-header">
+    <button class="cat-page-back" onclick="closeCatPage()">← <span id="cat-back-lbl">رجوع</span></button>
+    <div class="cat-page-title" id="cat-page-title"></div>
+  </div>
+  <div class="cat-page-body">
+    <div class="prods-grid" id="cat-page-grid"></div>
+  </div>
+</div>
+
+
+<!-- SESSION TIMER -->
+<div class="timer-bar" id="timer-bar">
+  <span class="timer-label" id="timer-label">⏳ عرضك الخاص ينتهي خلال:</span>
+  <div class="timer-digits">
+    <div class="timer-block"><span class="timer-num" id="t-min">09</span><span class="timer-unit" id="t-min-lbl">دقيقة</span></div>
+    <span class="timer-sep">:</span>
+    <div class="timer-block"><span class="timer-num" id="t-sec">59</span><span class="timer-unit" id="t-sec-lbl">ثانية</span></div>
+  </div>
+  <span class="timer-msg" id="timer-msg" onclick="openDealsPage()" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(245,200,66,.4);">🔥 أسعار خاصة للزوار الجدد!</span>
+  <button class="timer-close" onclick="document.getElementById('timer-bar').classList.remove('show')" title="إغلاق">✕</button>
+</div>
+
+
+
+<!-- UPSELL MODAL -->
+<div id="upsell-bg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:650;align-items:center;justify-content:center;backdrop-filter:blur(6px);" onclick="closeUpsell(event)">
+  <div style="background:var(--d2);border:1px solid rgba(245,200,66,.25);border-radius:20px;padding:28px;max-width:420px;width:90%;position:relative;animation:pop .3s ease">
+    <button onclick="document.getElementById('upsell-bg').style.display='none'" style="position:absolute;top:12px;left:12px;background:rgba(255,255,255,.08);border:none;color:var(--muted);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.9rem">✕</button>
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:2rem;margin-bottom:6px">🎁</div>
+      <h3 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.2rem;margin-bottom:5px" id="upsell-title">قد يعجبك أيضاً</h3>
+      <p style="color:var(--muted);font-size:.8rem" id="upsell-sub">أضف هذا المنتج معه بخصم خاص</p>
+    </div>
+    <div id="upsell-items" style="display:flex;flex-direction:column;gap:10px;max-height:280px;overflow-y:auto"></div>
+    <button onclick="document.getElementById('upsell-bg').style.display='none'" style="width:100%;margin-top:14px;background:transparent;border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:9px;border-radius:9px;cursor:pointer;font-size:.82rem;font-family:'Cairo',sans-serif">لا شكراً، أكمل بدونه</button>
+  </div>
+</div>
+
+<!-- EXIT INTENT -->
+
+
+
+<!-- ORDER TRACKER MODAL -->
+<div id="order-tracker-bg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:700;align-items:center;justify-content:center;backdrop-filter:blur(8px)" onclick="if(event.target===this)closeOrderTracker()">
+  <div id="tracker-box" class="tracker-box-in" style="background:var(--d2);border:1px solid rgba(245,200,66,.25);border-radius:20px;padding:28px;max-width:460px;width:92%;position:relative;max-height:85vh;overflow-y:auto">
+    <button onclick="closeOrderTracker()" style="position:absolute;top:12px;left:12px;background:rgba(255,255,255,.08);border:none;color:var(--muted);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.9rem">✕</button>
+    <h3 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.2rem;margin-bottom:6px;text-align:center">🔍 تتبع طلبك</h3>
+    <!-- Tabs: رقم الطلب | البريد -->
+    <div style="display:flex;gap:6px;margin-bottom:16px;background:var(--d3);border-radius:10px;padding:4px">
+      <button id="tracker-tab-id" onclick="switchTrackerTab('id')" style="flex:1;padding:7px;border:none;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif;background:var(--gold);color:var(--d1);transition:all .2s">رقم الطلب / Benefit</button>
+      <button id="tracker-tab-email" onclick="switchTrackerTab('email')" style="flex:1;padding:7px;border:none;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif;background:transparent;color:var(--muted);transition:all .2s">البريد الإلكتروني</button>
+    </div>
+    <!-- By Order ID or Benefit Ref (unified) -->
+    <div id="tracker-panel-id">
+      <p style="color:var(--muted);font-size:.78rem;margin-bottom:10px">أدخل رقم الطلب <span style="color:var(--gold);font-family:monospace">NXT-...</span> أو رقم Benefit <span style="color:#a855f7;font-family:monospace">BNF-...</span></p>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input id="tracker-inp" type="text" placeholder="NXT-20260315-0001  أو  BNF-XXXXXX"
+          style="flex:1;background:var(--d4);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;color:var(--txt);font-size:1rem;outline:none;font-family:monospace;transition:border .2s"
+          onfocus="this.style.borderColor='rgba(245,200,66,.4)'" onblur="this.style.borderColor='rgba(255,255,255,.1)'"
+          oninput="this.value=this.value.toUpperCase()"
+          onkeydown="if(event.key==='Enter')trackWithCaptcha('id')">
+        <button onclick="trackWithCaptcha('id')" style="background:var(--gold);color:var(--d1);border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:'Cairo',sans-serif;white-space:nowrap">بحث</button>
+      </div>
+      <div style="font-size:.67rem;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:4px">🛡️ محمي بـ reCAPTCHA</div>
+    </div>
+    <!-- By Email -->
+    <div id="tracker-panel-email" style="display:none">
+      <p style="color:var(--muted);font-size:.79rem;margin-bottom:10px">أدخل بريدك الإلكتروني لاسترجاع جميع طلباتك</p>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input id="tracker-email-inp" type="email" placeholder="example@email.com"
+          style="flex:1;background:var(--d4);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;color:var(--txt);font-size:1rem;outline:none;font-family:'Cairo',sans-serif;transition:border .2s"
+          onfocus="this.style.borderColor='rgba(245,200,66,.4)'" onblur="this.style.borderColor='rgba(255,255,255,.1)'"
+          onkeydown="if(event.key==='Enter')trackWithCaptcha('email')">
+        <button onclick="trackWithCaptcha('email')" style="background:var(--gold);color:var(--d1);border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:'Cairo',sans-serif;white-space:nowrap">بحث</button>
+      </div>
+      <div style="font-size:.67rem;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:4px">🛡️ محمي بـ reCAPTCHA</div>
+    </div>
+    <div id="tracker-result" style="min-height:40px"></div>
+    <!-- My orders shortcut -->
+    <div id="tracker-my-orders" style="margin-top:14px;display:none">
+      <div style="font-size:.76rem;color:var(--muted);margin-bottom:8px;font-weight:700">طلباتك السابقة:</div>
+      <div id="tracker-my-list" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT PAGE -->
+<div id="about-page" style="display:none;position:fixed;inset:0;background:var(--d1);z-index:500;flex-direction:column;overflow-y:auto">
+  <div class="page-content" id="about-page-inner" style="display:flex;flex-direction:column;min-height:100%">
+    <div style="position:sticky;top:0;background:var(--d1);border-bottom:1px solid rgba(255,255,255,.08);padding:14px 5%;display:flex;align-items:center;gap:12px;z-index:10">
+      <button onclick="closeAboutPage()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--txt);padding:8px 16px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'Cairo',sans-serif;transition:all .2s" onmouseover="this.style.borderColor='rgba(245,200,66,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)'">← رجوع</button>
+      <h2 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.05rem;flex:1">ℹ️ من نحن</h2>
+    </div>
+    <div style="max-width:680px;margin:0 auto;padding:28px 5%;width:100%;box-sizing:border-box">
+      <!-- Hero -->
+      <div style="text-align:center;margin-bottom:32px">
+        <div style="font-size:3.5rem;margin-bottom:12px">🛍️</div>
+        <h1 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:2rem;color:var(--gold);margin-bottom:8px">نكستور</h1>
+        <p style="color:var(--muted);font-size:.95rem;line-height:1.8;max-width:480px;margin:0 auto">متجرك الرقمي الأول في البحرين والخليج — نوفر لك أفضل الاشتراكات والألعاب الرقمية بأسعار حصرية وتسليم فوري.</p>
+      </div>
+      <!-- Stats row -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:32px">
+        <div style="background:var(--d2);border:1px solid rgba(245,200,66,.15);border-radius:14px;padding:18px;text-align:center">
+          <div id="about-stat-customers" style="font-size:1.8rem;font-weight:900;color:var(--gold);font-family:'Tajawal',sans-serif">0</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:4px">عميل راضٍ</div>
+        </div>
+        <div style="background:var(--d2);border:1px solid rgba(34,197,94,.15);border-radius:14px;padding:18px;text-align:center">
+          <div style="font-size:1.8rem;font-weight:900;color:var(--grn);font-family:'Tajawal',sans-serif">&lt;60s</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:4px">متوسط التسليم</div>
+        </div>
+        <div style="background:var(--d2);border:1px solid rgba(124,58,237,.15);border-radius:14px;padding:18px;text-align:center">
+          <div style="font-size:1.8rem;font-weight:900;color:var(--ac2);font-family:'Tajawal',sans-serif">24/7</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:4px">دعم فني</div>
+        </div>
+      </div>
+      <!-- Story -->
+      <div style="background:var(--d2);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:22px;margin-bottom:20px">
+        <h3 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.1rem;color:var(--txt);margin-bottom:12px">🌟 قصتنا</h3>
+        <p style="color:var(--muted);font-size:.88rem;line-height:1.9">بدأت نكستور من فكرة بسيطة: <strong style="color:var(--txt)">كيف نجعل شراء الألعاب والاشتراكات الرقمية أسهل وأرخص وأسرع للمستخدم الخليجي؟</strong></p>
+        <p style="color:var(--muted);font-size:.88rem;line-height:1.9;margin-top:10px">اليوم، نكستور هو الوجهة الأولى لآلاف اللاعبين في البحرين والخليج الذين يثقون بنا للحصول على ألعاب PlayStation، اشتراكات PS Plus، ألعاب PC، وأدوات الذكاء الاصطناعي — كل ذلك بأسعار لا تُنافَس وتسليم فوري لا يتجاوز دقيقة واحدة.</p>
+      </div>
+      <!-- Values -->
+      <div style="background:var(--d2);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:22px;margin-bottom:20px">
+        <h3 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.1rem;color:var(--txt);margin-bottom:16px">💎 قيمنا</h3>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <span style="font-size:1.4rem;flex-shrink:0">⚡</span>
+            <div><strong style="color:var(--txt)">السرعة أولاً</strong><p style="color:var(--muted);font-size:.84rem;margin-top:3px">وقتك ثمين — لذلك معظم طلباتنا تُنجز في أقل من 60 ثانية دون أي تعقيد.</p></div>
+          </div>
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <span style="font-size:1.4rem;flex-shrink:0">🏆</span>
+            <div><strong style="color:var(--txt)">الجودة مضمونة</strong><p style="color:var(--muted);font-size:.84rem;margin-top:3px">كل منتج محمي بضماننا الذهبي — إذا لم يعمل، نستبدله أو نرد مبلغك كاملاً بدون جدال.</p></div>
+          </div>
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <span style="font-size:1.4rem;flex-shrink:0">💰</span>
+            <div><strong style="color:var(--txt)">أسعار حصرية</strong><p style="color:var(--muted);font-size:.84rem;margin-top:3px">نعمل مباشرةً مع الموردين لنضمن لك أفضل الأسعار في السوق الخليجي.</p></div>
+          </div>
+          <div style="display:flex;gap:14px;align-items:flex-start">
+            <span style="font-size:1.4rem;flex-shrink:0">🤝</span>
+            <div><strong style="color:var(--txt)">شفافية كاملة</strong><p style="color:var(--muted);font-size:.84rem;margin-top:3px">لا رسوم خفية، لا شروط معقدة. ما تراه هو ما تدفعه.</p></div>
+          </div>
+        </div>
+      </div>
+      <!-- Contact -->
+      <div style="background:linear-gradient(135deg,rgba(245,200,66,.08),rgba(245,200,66,.03));border:1.5px solid rgba(245,200,66,.2);border-radius:16px;padding:22px">
+        <h3 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.1rem;color:var(--gold);margin-bottom:14px">📞 تواصل معنا</h3>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <a href="https://wa.me/97333507769" target="_blank" style="display:flex;align-items:center;gap:12px;background:rgba(37,211,102,.1);border:1px solid rgba(37,211,102,.25);border-radius:10px;padding:12px 16px;text-decoration:none;color:var(--txt);transition:all .2s" onmouseover="this.style.background='rgba(37,211,102,.18)'" onmouseout="this.style.background='rgba(37,211,102,.1)'">
+            <span style="font-size:1.4rem">📱</span>
+            <div><div style="font-weight:700;font-size:.88rem">واتساب (الأسرع)</div><div style="color:var(--muted);font-size:.78rem">97333507769</div></div>
+          </a>
+          <a href="https://www.instagram.com/nextorsto" target="_blank" style="display:flex;align-items:center;gap:12px;background:rgba(225,48,108,.08);border:1px solid rgba(225,48,108,.2);border-radius:10px;padding:12px 16px;text-decoration:none;color:var(--txt);transition:all .2s" onmouseover="this.style.background='rgba(225,48,108,.16)'" onmouseout="this.style.background='rgba(225,48,108,.08)'">
+            <span style="font-size:1.4rem">📸</span>
+            <div><div style="font-weight:700;font-size:.88rem">انستغرام</div><div style="color:var(--muted);font-size:.78rem">@nextorsto</div></div>
+          </a>
+          <a href="https://nextorstore.netlify.app" target="_blank" style="display:flex;align-items:center;gap:12px;background:rgba(245,200,66,.07);border:1px solid rgba(245,200,66,.2);border-radius:10px;padding:12px 16px;text-decoration:none;color:var(--txt);transition:all .2s">
+            <span style="font-size:1.4rem">🌐</span>
+            <div><div style="font-weight:700;font-size:.88rem">الموقع الرسمي</div><div style="color:var(--muted);font-size:.78rem">nextorstore.netlify.app</div></div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WISHLIST PAGE -->
+<div id="wish-page" style="display:none;position:fixed;inset:0;background:var(--d1);z-index:500;flex-direction:column;overflow-y:auto">
+  <div class="page-content" id="wish-page-inner" style="display:flex;flex-direction:column;min-height:100%">
+    <div style="position:sticky;top:0;background:var(--d1);border-bottom:1px solid rgba(255,255,255,.08);padding:14px 5%;display:flex;align-items:center;gap:12px;z-index:10">
+      <button onclick="closeWishlistPage()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--txt);padding:8px 16px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'Cairo',sans-serif;transition:all .2s" onmouseover="this.style.borderColor='rgba(245,200,66,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)'">← رجوع</button>
+      <h2 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.05rem;flex:1">♥ المفضلة<span id="wish-page-count" style="color:var(--gold)"></span></h2>
+    </div>
+    <div id="wish-page-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:20px 5%"></div>
+  </div>
+</div>
+
+<!-- WAITLIST / NOTIFY ME MODAL -->
+<div id="wl-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:800;align-items:center;justify-content:center;backdrop-filter:blur(8px)" onclick="if(event.target===this)closeWaitlistModal()">
+  <div class="wl-box" style="background:var(--d2);border:1px solid rgba(245,200,66,.3);border-radius:20px;padding:28px 24px;max-width:400px;width:92%;position:relative">
+    <button onclick="closeWaitlistModal()" style="position:absolute;top:12px;left:12px;background:rgba(255,255,255,.08);border:none;color:var(--muted);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.9rem">✕</button>
+    <div style="text-align:center;margin-bottom:18px">
+      <div style="font-size:2rem;margin-bottom:8px">🔔</div>
+      <h3 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.15rem;margin-bottom:5px">أشعرني عند التوفر</h3>
+      <p style="color:var(--muted);font-size:.82rem" id="wl-prod-name">المنتج</p>
+    </div>
+    <p style="font-size:.82rem;color:var(--muted);margin-bottom:14px;text-align:center">سنُرسل لك إشعاراً فور عودة المنتج للمخزون</p>
+    <input id="wl-email-inp" type="email" placeholder="بريدك الإلكتروني" autocomplete="email"
+      style="width:100%;background:var(--d4);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:11px 14px;color:var(--txt);font-size:1rem;outline:none;font-family:'Cairo',sans-serif;box-sizing:border-box;margin-bottom:12px;transition:border .2s"
+      onfocus="this.style.borderColor='rgba(245,200,66,.4)'" onblur="this.style.borderColor='rgba(255,255,255,.12)'"
+      onkeydown="if(event.key==='Enter')subscribeWaitlist()">
+    <button id="wl-submit-btn" onclick="subscribeWaitlist()"
+      style="width:100%;background:var(--gold);color:var(--d1);border:none;padding:12px;border-radius:10px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s"
+      onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">🔔 أشعرني عند التوفر</button>
+    <p style="font-size:.72rem;color:var(--muted);text-align:center;margin-top:10px">لن نشارك بريدك مع أحد</p>
+  </div>
+</div>
+
+<!-- OUT-OF-STOCK PAGE -->
+<div id="oos-page" style="display:none;position:fixed;inset:0;background:var(--d1);z-index:500;flex-direction:column;overflow-y:auto">
+  <div class="page-content" id="oos-page-inner" style="display:flex;flex-direction:column;min-height:100%">
+    <div style="position:sticky;top:0;background:var(--d1);border-bottom:1px solid rgba(255,255,255,.08);padding:14px 5%;display:flex;align-items:center;gap:12px;z-index:10">
+      <button onclick="closeOutOfStockPage()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--txt);padding:8px 16px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:'Cairo',sans-serif;transition:all .2s" onmouseover="this.style.borderColor='rgba(245,200,66,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)'">← رجوع</button>
+      <h2 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.05rem;flex:1">⛔ المنتجات النافذة</h2>
+      <span style="font-size:.75rem;color:var(--muted)">سجّل بريدك لتُعلَم فور التوفر</span>
+    </div>
+    <div id="oos-page-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;padding:20px 5%"></div>
+  </div>
+</div>
+
+<!-- POLICIES FULL PAGE -->
+<div id="policies-page">
+  <div class="page-content" id="policies-page-inner" style="display:flex;flex-direction:column;min-height:100%">
+    <!-- Header -->
+    <div style="position:sticky;top:0;background:var(--d1);border-bottom:1px solid rgba(255,255,255,.08);padding:14px 5%;display:flex;align-items:center;gap:12px;z-index:10">
+      <button onclick="closePoliciesPage()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--txt);padding:8px 16px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s" onmouseover="this.style.borderColor='rgba(245,200,66,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)'">← رجوع</button>
+      <h2 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.05rem;flex:1" id="pol-page-title">📋 سياسات المتجر</h2>
+    </div>
+    <!-- Tab bar -->
+    <div class="pol-tab-bar">
+      <button class="pol-tab active" id="pol-tab-warranty" onclick="switchPolicyTab('warranty')">🏆 الضمان الذهبي</button>
+      <button class="pol-tab" id="pol-tab-refund" onclick="switchPolicyTab('refund')">💸 الاسترداد</button>
+      <button class="pol-tab" id="pol-tab-terms" onclick="switchPolicyTab('terms')">📋 الشروط</button>
+    </div>
+    <!-- Content -->
+    <div class="pol-body-wrap" id="pol-page-body"></div>
+  </div>
+</div>
+
+<!-- POLICY MODAL -->
+<div class="policy-bg" id="policy-bg" onclick="closePolicyOnBg(event)">
+  <div class="policy-box">
+    <div class="policy-header">
+      <div class="policy-title" id="policy-title"></div>
+      <button class="policy-close" onclick="closePolicy()">✕</button>
+    </div>
+    <div class="policy-body" id="policy-body"></div>
+  </div>
+</div>
+
+
+<div id="wa-backdrop" onclick="toggleWAChat()" style="display:none;position:fixed;inset:0;z-index:600;background:rgba(0,0,0,0);transition:background .35s ease;pointer-events:none"></div>
+<div id="wa-chat-popup" style="display:none;position:fixed;bottom:92px;left:24px;z-index:601;width:290px;background:var(--d2);border:1px solid rgba(37,211,102,.3);border-radius:20px;box-shadow:0 16px 48px rgba(0,0,0,.5);overflow:hidden;animation:fdUp .3s ease">
+  <div style="background:linear-gradient(135deg,#075E54,#128C7E);padding:16px;display:flex;align-items:center;gap:12px">
+    <div style="width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:1.5rem;flex-shrink:0">🛍️</div>
+    <div>
+      <div style="font-weight:800;font-size:.92rem;color:#fff">نكستور للدعم الفوري</div>
+      <div style="font-size:.72rem;color:rgba(255,255,255,.75);margin-top:2px">🟢 متاح الآن — يرد خلال دقائق</div>
+    </div>
+    <button onclick="toggleWAChat()" class="wa-close-x" style="background:rgba(255,255,255,.15);border:none;color:#fff;font-size:1.1rem;cursor:pointer;margin-right:auto;padding:0;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;font-weight:900" onmouseover="this.style.background='rgba(239,68,68,.4)';this.style.transform='scale(1.1)'" onmouseout="this.style.background='rgba(255,255,255,.15)';this.style.transform='scale(1)'">✕</button>
+  </div>
+  <div class="wa-body" style="padding:14px;background:url('data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"100\"><rect width=\"100\" height=\"100\" fill=\"%23111118\"/></svg>')">
+    <div style="background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.15);border-radius:12px 12px 12px 4px;padding:11px 14px;margin-bottom:10px;font-size:.83rem;color:var(--txt);line-height:1.6">
+      👋 مرحباً! كيف أقدر أساعدك اليوم؟<br>
+      <span style="color:var(--muted);font-size:.75rem">اضغط على سؤال أو ابدأ محادثة</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:12px">
+      <a href="https://wa.me/97333507769?text=مرحباً، أريد الاستفسار عن المنتجات المتاحة" target="_blank" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:8px 14px;font-size:.79rem;color:var(--txt);text-decoration:none;transition:all .2s;display:block" onmouseover="this.style.borderColor='rgba(37,211,102,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.09)'">🎮 ما المنتجات المتاحة؟</a>
+      <a href="https://wa.me/97333507769?text=مرحباً، لم أستلم طلبي بعد" target="_blank" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:8px 14px;font-size:.79rem;color:var(--txt);text-decoration:none;transition:all .2s;display:block" onmouseover="this.style.borderColor='rgba(37,211,102,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.09)'">📦 لم أستلم طلبي</a>
+      <a href="https://wa.me/97333507769?text=مرحباً، الكود الذي اشتريته لا يعمل" target="_blank" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:8px 14px;font-size:.79rem;color:var(--txt);text-decoration:none;transition:all .2s;display:block" onmouseover="this.style.borderColor='rgba(37,211,102,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.09)'">⚠️ الكود لا يعمل</a>
+      <a href="https://wa.me/97333507769?text=مرحباً، لدي سؤال عام" target="_blank" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:20px;padding:8px 14px;font-size:.79rem;color:var(--txt);text-decoration:none;transition:all .2s;display:block" onmouseover="this.style.borderColor='rgba(37,211,102,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.09)'">💬 سؤال آخر</a>
+    </div>
+    <a href="https://wa.me/97333507769" target="_blank" style="display:block;text-align:center;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;padding:11px;border-radius:12px;font-weight:700;font-size:.86rem;text-decoration:none">
+      ابدأ محادثة على واتساب 💬
+    </a>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ACCOUNTS MODAL
+════════════════════════════════════════════════════════════ -->
+<div id="account-modal-ov" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:800;align-items:center;justify-content:center;backdrop-filter:blur(10px)" onclick="if(event.target===this)closeAccountModal()">
+  <div id="account-modal-box" style="background:var(--d2);border:1px solid rgba(245,200,66,.2);border-radius:22px;padding:28px 24px;max-width:420px;width:94%;max-height:90vh;overflow-y:auto;position:relative;animation:pop .35s cubic-bezier(.34,1.2,.64,1)">
+    <button onclick="closeAccountModal()" style="position:absolute;top:14px;left:14px;background:rgba(255,255,255,.08);border:none;color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center">✕</button>
+
+    <!-- Login / Register view -->
+    <div id="acct-auth-view">
+      <div style="text-align:center;margin-bottom:20px">
+        <div style="font-size:2.5rem;margin-bottom:8px">👤</div>
+        <h3 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.2rem;margin:0">حسابي في نكستور</h3>
+        <p style="font-size:.8rem;color:var(--muted);margin:6px 0 0">سجّل دخولك أو أنشئ حساباً جديداً</p>
+      </div>
+      <!-- Tabs -->
+      <div style="display:flex;gap:0;background:var(--d3);border-radius:10px;padding:4px;margin-bottom:20px">
+        <button id="acct-tab-login" onclick="switchAcctTab('login')" style="flex:1;padding:8px;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:.85rem;font-family:'Cairo',sans-serif;background:var(--gold);color:var(--d1);transition:all .2s">تسجيل الدخول</button>
+        <button id="acct-tab-register" onclick="switchAcctTab('register')" style="flex:1;padding:8px;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:.85rem;font-family:'Cairo',sans-serif;background:transparent;color:var(--muted);transition:all .2s">إنشاء حساب</button>
+      </div>
+      <!-- Login form -->
+      <div id="acct-login-form">
+        <div style="margin-bottom:12px">
+          <label style="font-size:.8rem;color:var(--muted);display:block;margin-bottom:4px">البريد الإلكتروني</label>
+          <input id="acct-login-email" type="email" placeholder="example@email.com" dir="ltr"
+            style="width:100%;background:var(--d3);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 12px;color:var(--txt);font-size:1rem;box-sizing:border-box;outline:none;transition:border .2s"
+            onfocus="this.style.borderColor='rgba(245,200,66,.5)'" onblur="this.style.borderColor='rgba(255,255,255,.1)'"
+            onkeydown="if(event.key==='Enter')acctLogin()">
+        </div>
+        <div style="margin-bottom:16px">
+          <label style="font-size:.8rem;color:var(--muted);display:block;margin-bottom:4px">كلمة المرور</label>
+          <input id="acct-login-pw" type="password" placeholder="••••••••" dir="ltr"
+            style="width:100%;background:var(--d3);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 12px;color:var(--txt);font-size:1rem;box-sizing:border-box;outline:none;transition:border .2s"
+            onfocus="this.style.borderColor='rgba(245,200,66,.5)'" onblur="this.style.borderColor='rgba(255,255,255,.1)'"
+            onkeydown="if(event.key==='Enter')acctLogin()">
+        </div>
+        <div id="acct-login-err" style="display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:8px 12px;font-size:.8rem;color:var(--red);margin-bottom:12px"></div>
+        <button onclick="acctLogin()" style="width:100%;background:var(--gold);color:var(--d1);border:none;padding:12px;border-radius:10px;font-weight:800;font-size:.95rem;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s" onmouseover="this.style.background='var(--gold2)'" onmouseout="this.style.background='var(--gold)'">دخول ←</button>
+      <!-- Google Login -->
+      <div style="display:flex;align-items:center;gap:8px;margin:14px 0 10px">
+        <div style="flex:1;height:1px;background:rgba(255,255,255,.1)"></div>
+        <span style="font-size:.72rem;color:var(--muted);flex-shrink:0">أو تابع بـ</span>
+        <div style="flex:1;height:1px;background:rgba(255,255,255,.1)"></div>
+      </div>
+      <button onclick="acctGoogleSignIn()" id="acct-google-btn" style="width:100%;background:#fff;color:#333;border:none;border-radius:10px;padding:11px 16px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.2)" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='#fff'">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        متابعة بـ Google
+      </button>
+      </div>
+      <!-- Register form -->
+      <div id="acct-register-form" style="display:none">
+        <div style="margin-bottom:12px">
+          <label style="font-size:.8rem;color:var(--muted);display:block;margin-bottom:4px">الاسم</label>
+          <input id="acct-reg-name" type="text" placeholder="اسمك الكريم"
+            style="width:100%;background:var(--d3);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 12px;color:var(--txt);font-size:1rem;box-sizing:border-box;outline:none;transition:border .2s"
+            onfocus="this.style.borderColor='rgba(245,200,66,.5)'" onblur="this.style.borderColor='rgba(255,255,255,.1)'">
+        </div>
+        <div style="margin-bottom:12px">
+          <label style="font-size:.8rem;color:var(--muted);display:block;margin-bottom:4px">البريد الإلكتروني</label>
+          <input id="acct-reg-email" type="email" placeholder="example@email.com" dir="ltr"
+            style="width:100%;background:var(--d3);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 12px;color:var(--txt);font-size:1rem;box-sizing:border-box;outline:none;transition:border .2s"
+            onfocus="this.style.borderColor='rgba(245,200,66,.5)'" onblur="this.style.borderColor='rgba(255,255,255,.1)'">
+        </div>
+        <div style="margin-bottom:16px">
+          <label style="font-size:.8rem;color:var(--muted);display:block;margin-bottom:4px">كلمة المرور</label>
+          <input id="acct-reg-pw" type="password" placeholder="6 أحرف على الأقل" dir="ltr"
+            style="width:100%;background:var(--d3);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 12px;color:var(--txt);font-size:1rem;box-sizing:border-box;outline:none;transition:border .2s"
+            onfocus="this.style.borderColor='rgba(245,200,66,.5)'" onblur="this.style.borderColor='rgba(255,255,255,.1)'"
+            onkeydown="if(event.key==='Enter')acctRegister()">
+        </div>
+        <div id="acct-reg-err" style="display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);border-radius:8px;padding:8px 12px;font-size:.8rem;color:var(--red);margin-bottom:12px"></div>
+        <button onclick="acctRegister()" style="width:100%;background:var(--ac);color:#fff;border:none;padding:12px;border-radius:10px;font-weight:800;font-size:.95rem;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s" onmouseover="this.style.background='var(--ac2)'" onmouseout="this.style.background='var(--ac)'">إنشاء الحساب ←</button>
+      <!-- Google Login -->
+      <div style="display:flex;align-items:center;gap:8px;margin:14px 0 10px">
+        <div style="flex:1;height:1px;background:rgba(255,255,255,.1)"></div>
+        <span style="font-size:.72rem;color:var(--muted);flex-shrink:0">أو تابع بـ</span>
+        <div style="flex:1;height:1px;background:rgba(255,255,255,.1)"></div>
+      </div>
+      <button onclick="acctGoogleSignIn()" id="acct-google-btn-reg" style="width:100%;background:#fff;color:#333;border:none;border-radius:10px;padding:11px 16px;font-size:.88rem;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.2)" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='#fff'">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        متابعة بـ Google
+      </button>
+      </div>
+    </div>
+
+    <!-- Profile view (logged in) -->
+    <div id="acct-profile-view" style="display:none">
+      <!-- Header -->
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,.07)">
+        <div id="acct-avatar" style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--ac),var(--ac2));display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:900;color:#fff;font-family:'Tajawal',sans-serif;flex-shrink:0"></div>
+        <div>
+          <div id="acct-name-display" style="font-weight:800;font-size:1rem;font-family:'Tajawal',sans-serif"></div>
+          <div id="acct-email-display" style="font-size:.75rem;color:var(--muted);direction:ltr;margin-top:2px"></div>
+          <div id="acct-joined" style="font-size:.7rem;color:var(--muted);margin-top:2px"></div>
+        </div>
+      </div>
+      <!-- Stats -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px">
+        <div style="background:var(--d3);border-radius:12px;padding:14px;text-align:center">
+          <div id="acct-orders-count" style="font-size:1.6rem;font-weight:900;color:var(--gold);font-family:'Tajawal',sans-serif">0</div>
+          <div style="font-size:.72rem;color:var(--muted)">طلباتي</div>
+        </div>
+        <div style="background:var(--d3);border-radius:12px;padding:14px;text-align:center">
+          <div id="acct-total-spent" style="font-size:1.4rem;font-weight:900;color:var(--grn);font-family:'Tajawal',sans-serif">$0</div>
+          <div style="font-size:.72rem;color:var(--muted)">إجمالي الإنفاق</div>
+        </div>
+      </div>
+      <!-- Orders list -->
+      <div style="margin-bottom:16px">
+        <div style="font-weight:700;font-size:.85rem;margin-bottom:10px;color:var(--txt)">📋 آخر طلباتي</div>
+        <div id="acct-orders-list" style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto"></div>
+      </div>
+      <!-- Wishlist shortcut -->
+      <div style="margin-bottom:16px">
+        <button onclick="closeAccountModal();setTimeout(()=>document.getElementById('wishlist-panel')?.classList.add('open'),200)" style="width:100%;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.2);color:var(--gold);padding:10px;border-radius:10px;font-weight:700;font-size:.84rem;cursor:pointer;font-family:'Cairo',sans-serif;text-align:center">⭐ قائمة المفضلة</button>
+      </div>
+      <!-- Referral link -->
+      <div style="background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:12px;padding:14px;margin-bottom:16px">
+        <div style="font-weight:700;font-size:.84rem;margin-bottom:6px">🎁 رابط الإحالة الخاص بك</div>
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:10px">كل صديق يشتري عبر رابطك يحصل على خصم 5% حقيقي</div>
+        <button onclick="acctCopyReferral()" style="width:100%;background:var(--ac);color:#fff;border:none;padding:9px;border-radius:9px;font-weight:700;font-size:.82rem;cursor:pointer;font-family:'Cairo',sans-serif">📋 انسخ رابط الإحالة</button>
+      </div>
+      <!-- Logout -->
+      <button onclick="acctLogout()" style="width:100%;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);color:var(--red);padding:10px;border-radius:10px;font-weight:700;font-size:.84rem;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s" onmouseover="this.style.background='rgba(239,68,68,.15)'" onmouseout="this.style.background='rgba(239,68,68,.08)'">تسجيل الخروج 🚪</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+<!-- ══ THANK YOU PAGE ══ -->
+<div id="ty-page">
+  <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(34,197,94,.12),transparent 55%),var(--d1)">
+    <div style="max-width:460px;width:100%;text-align:center">
+      <!-- Icon -->
+      <div id="ty-icon" style="font-size:5rem;margin-bottom:20px;animation:tyIconBounce 1s ease infinite">🎉</div>
+      <!-- Title -->
+      <h1 id="ty-title" style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:2rem;color:var(--grn);margin-bottom:10px;animation:tySlideUp .5s .1s both">شكراً لطلبك!</h1>
+      <p id="ty-subtitle" style="color:var(--muted);font-size:.92rem;line-height:1.7;margin-bottom:28px;animation:tySlideUp .5s .2s both">طلبك قيد المعالجة — ستصلك تفاصيله على بريدك الإلكتروني خلال دقيقة</p>
+      <!-- Order card -->
+      <div id="ty-card" style="background:var(--d2);border:1px solid rgba(34,197,94,.25);border-radius:20px;padding:22px;margin-bottom:22px;animation:tySlideUp .5s .3s both;text-align:right">
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:.88rem">
+          <div style="display:flex;justify-content:space-between;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)">
+            <span id="ty-order-id" style="font-family:monospace;color:var(--gold);font-weight:900;font-size:1rem">—</span>
+            <span style="color:var(--muted)">رقم الطلب</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span id="ty-prod" style="color:var(--txt);font-weight:700">—</span>
+            <span style="color:var(--muted)">المنتج</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span id="ty-amount" style="color:var(--grn);font-weight:900">—</span>
+            <span style="color:var(--muted)">المبلغ</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span id="ty-pay" style="color:var(--txt)">—</span>
+            <span style="color:var(--muted)">طريقة الدفع</span>
+          </div>
+          <div id="ty-code-row" style="display:none;flex-direction:column;gap:4px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)">
+            <div style="font-size:.75rem;color:var(--muted);text-align:right">كود الاسترداد</div>
+            <div style="display:flex;align-items:center;gap:8px;justify-content:space-between">
+              <button onclick="navigator.clipboard.writeText(document.getElementById('ty-code').textContent);this.textContent='✅';setTimeout(()=>this.textContent='📋 نسخ',2000)"
+                style="background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.3);color:var(--ac2);padding:5px 12px;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;white-space:nowrap">📋 نسخ</button>
+              <span id="ty-code" style="font-family:monospace;font-size:1.1rem;font-weight:900;color:var(--ac2);background:rgba(168,85,247,.1);padding:6px 14px;border-radius:8px;letter-spacing:2px">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Benefit info -->
+      <div id="ty-benefit-row" style="display:none;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.25);border-radius:14px;padding:14px 18px;margin-bottom:20px;animation:tySlideUp .5s .35s both">
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:6px;text-align:right">رقم مرجع Benefit الخاص بك</div>
+        <div id="ty-benefit-ref" style="font-family:monospace;font-size:1.2rem;font-weight:900;color:#a855f7;letter-spacing:2px;text-align:center;margin-bottom:8px">—</div>
+        <div style="font-size:.75rem;color:var(--muted);text-align:center">احتفظ بهذا الرقم عند التواصل معنا</div>
+      </div>
+      <!-- Actions -->
+      <div style="display:flex;flex-direction:column;gap:10px;animation:tySlideUp .5s .4s both">
+        <a id="ty-wa-link" href="https://wa.me/97333507769" target="_blank"
+          style="display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;padding:14px;border-radius:14px;font-weight:700;font-size:.92rem;text-decoration:none">
+          📱 تواصل معنا على واتساب
+        </a>
+        <button onclick="closeTYPage()" 
+          style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--txt);padding:13px;border-radius:14px;font-weight:700;font-size:.9rem;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s"
+          onmouseover="this.style.borderColor='rgba(245,200,66,.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,.1)'">
+          🏪 العودة للمتجر
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- EXIT INTENT POPUP REMOVED -->
+
+<!-- ══ STICKY BOTTOM CTA ══ -->
+<div id="sticky-cta">
+  <div style="flex:1;min-width:0">
+    <div style="font-weight:700;font-size:.86rem;color:var(--txt)" id="sticky-prod-name">🛍️ تصفح منتجاتنا</div>
+    <div style="font-size:.74rem;color:var(--muted);margin-top:2px">⚡ تسليم فوري · 🛡️ ضمان 7 أيام</div>
+  </div>
+  <button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'});hideStickyCtaForever()"
+    style="background:var(--gold);color:var(--d1);border:none;padding:10px 20px;border-radius:10px;font-weight:700;font-size:.86rem;cursor:pointer;white-space:nowrap;font-family:'Cairo',sans-serif;flex-shrink:0">
+    تسوّق الآن ←
+  </button>
+  <button onclick="hideStickyCtaForever()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:.9rem;padding:4px;flex-shrink:0">✕</button>
+</div>
+
+<!-- ══ SOCIAL PROOF TOAST ══ -->
+
+
+
+
+<!-- ══ FIREBASE BACKEND ══ -->
+
+
+<!-- ══════════════════════════════════════
+     FIREBASE INTEGRATION — NEXTOR STORE
+     استبدل firebaseConfig بمعلومات مشروعك
+══════════════════════════════════════ -->
+
+
+<!-- ══════════════════════════════════════════════════════════ -->
+
+
+
+<!-- ══ FOOTER ══ -->
+<footer id="site-footer" style="background:var(--d2);border-top:1px solid rgba(255,255,255,.07);padding:16px 4%;text-align:center;margin-top:32px">
+  <div style="max-width:800px;margin:0 auto">
+    <!-- Payment Methods -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+      <!-- Mastercard -->
+      <div style="background:#fff;border-radius:8px;padding:5px 10px;display:flex;align-items:center;gap:4px">
+        <svg width="38" height="24" viewBox="0 0 38 24" xmlns="http://www.w3.org/2000/svg">
+          <rect width="38" height="24" rx="4" fill="#fff"/>
+          <circle cx="15" cy="12" r="7" fill="#EB001B"/>
+          <circle cx="23" cy="12" r="7" fill="#F79E1B"/>
+          <path d="M19 6.8a7 7 0 0 1 0 10.4A7 7 0 0 1 19 6.8z" fill="#FF5F00"/>
+        </svg>
+        <span style="font-size:.72rem;font-weight:700;color:#333">Mastercard</span>
+      </div>
+      <!-- PayPal -->
+      <div style="background:#fff;border-radius:8px;padding:5px 10px;display:flex;align-items:center;gap:4px">
+        <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7.5 19.5h-3l2-12h5c2.5 0 4 1.5 3.5 4-0.5 2.5-2.5 4-5 4H8L7.5 19.5z" fill="#003087"/>
+          <path d="M9.5 13.5h-2l1.5-9h5c2.5 0 3.5 1.5 3 3.5-0.5 2.5-2.5 3.5-5 3.5H10L9.5 13.5z" fill="#009cde"/>
+          <path d="M11.5 9.5h-2l1.5-7h4c2 0 3 1.5 2.5 3C17 7.5 15.5 9.5 13 9.5H12L11.5 9.5z" fill="#012169"/>
+        </svg>
+        <span style="font-size:.72rem;font-weight:700;color:#003087">PayPal</span>
+      </div>
+      <!-- BenefitPay -->
+      <div style="background:#fff;border-radius:8px;padding:5px 10px;display:flex;align-items:center;gap:4px">
+        <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <rect width="24" height="24" rx="4" fill="#D32F2F"/>
+          <text x="12" y="16" font-size="8" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial">Benefit</text>
+        </svg>
+        <span style="font-size:.72rem;font-weight:700;color:#D32F2F">Benefit</span>
+      </div>
+    </div>
+    <!-- Copyright -->
+    <div style="font-size:.8rem;color:var(--muted)">
+      جميع الحقوق محفوظة © نكستور 2026
+    </div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script src="xp-professional-system.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+<script type="module" src="firebase.js"></script>
+  <script src="navbar.js"></script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>من نحن | نكستور — المتجر الرقمي الأول في البحرين</title>
+<meta name="description" content="تعرّف على قصة نكستور، مهمتنا، وقيمنا. المتجر الرقمي الأول في البحرين لاشتراكات الألعاب والترفيه والذكاء الاصطناعي بأسعار حصرية وتسليم فوري.">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="من نحن | نكستور">
+<meta property="og:description" content="قصة نكستور — المتجر الرقمي الأول في البحرين. تسليم فوري، ضمان ذهبي 7 أيام، ودعم حقيقي 24/7.">
+<meta property="og:url" content="https://nextorstore.netlify.app/about.html">
+<meta name="theme-color" content="#f5c842">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+<style>
+  /* ═══════════════════════════════════════════════════════
+     صفحة "من نحن" — أُعيد بناؤها بالكامل من الصفر (٢٠٢٦)
+     الملف الأصلي كان تالفاً فعلياً (بيانات غير قابلة للاسترجاع)،
+     وقسم "من نحن" السابق المدمج بصفحة الأسئلة الشائعة كان يُعرض
+     بدون أي تنسيق إطلاقاً — كل الأصناف (about-card, stat-card,
+     values-grid...) غير معرّفة بأي ملف CSS بالمشروع كاملاً.
+     ═══════════════════════════════════════════════════════ */
+  body{background:var(--d1);}
+
+  .ab-hero{position:relative;overflow:hidden;padding:100px 5% 70px;text-align:center;background:
+    radial-gradient(circle at 15% 20%, rgba(245,200,66,.10), transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(124,58,237,.10), transparent 45%);}
+  .ab-hero::before{content:'';position:absolute;inset:0;background-image:
+    linear-gradient(rgba(255,255,255,.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.02) 1px, transparent 1px);
+    background-size:42px 42px;mask-image:radial-gradient(circle at 50% 30%, black, transparent 70%);pointer-events:none;}
+  .ab-eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.25);color:var(--gold);font-size:.78rem;font-weight:800;padding:8px 18px;border-radius:999px;margin-bottom:22px;position:relative;animation:abFadeUp .6s ease both;}
+  .ab-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:abPulse 1.8s infinite;}
+  .ab-hero h1{font-family:'Tajawal',sans-serif;font-weight:900;font-size:clamp(2.1rem,5vw,3.4rem);line-height:1.2;margin:0 0 16px;position:relative;animation:abFadeUp .6s ease .08s both;}
+  .ab-hero h1 span{color:var(--gold);}
+  .ab-hero p{color:var(--muted);font-size:1.05rem;max-width:560px;margin:0 auto;position:relative;animation:abFadeUp .6s ease .16s both;}
+
+  .ab-wrap{max-width:1080px;margin:0 auto;padding:0 5% 80px;}
+  .ab-breadcrumb{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.85rem;margin:24px 0;}
+  .ab-breadcrumb a{color:var(--muted);text-decoration:none;transition:color .2s;}
+  .ab-breadcrumb a:hover{color:var(--gold);}
+  .ab-breadcrumb .cur{color:var(--txt);}
+
+  .ab-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:36px 0 56px;}
+  .ab-stat{background:var(--d2);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:24px 12px;text-align:center;opacity:0;animation:abFadeUp .5s ease forwards;transition:transform .25s ease,border-color .25s ease;}
+  .ab-stat:hover{transform:translateY(-4px);border-color:rgba(245,200,66,.3);}
+  .ab-stat b{display:block;font-family:'Tajawal',sans-serif;font-size:1.9rem;font-weight:900;color:var(--gold);margin-bottom:4px;}
+  .ab-stat span{color:var(--muted);font-size:.82rem;}
+
+  .ab-section{margin-bottom:44px;}
+  .ab-card{background:linear-gradient(135deg,rgba(245,200,66,.05),rgba(124,58,237,.04));border:1px solid rgba(255,255,255,.08);border-right:4px solid var(--gold);border-radius:20px;padding:30px 28px;}
+  .ab-card h2{font-family:'Tajawal',sans-serif;font-size:1.4rem;font-weight:900;margin:0 0 14px;display:flex;align-items:center;gap:10px;}
+  .ab-card p{color:#dcdce6;line-height:1.95;font-size:.98rem;margin:0;}
+
+  .ab-values{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:20px 0;}
+  .ab-value{background:var(--d2);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:24px 18px;text-align:center;transition:all .25s ease;opacity:0;animation:abFadeUp .5s ease forwards;}
+  .ab-value:hover{border-color:rgba(245,200,66,.3);transform:translateY(-5px);box-shadow:0 16px 40px rgba(0,0,0,.25);}
+  .ab-value-icon{font-size:2.1rem;margin-bottom:12px;display:block;animation:abFloat 4s ease-in-out infinite;}
+  .ab-value h3{font-size:1rem;font-weight:800;margin:0 0 8px;}
+  .ab-value p{color:var(--muted);font-size:.84rem;line-height:1.7;margin:0;}
+
+  .ab-timeline{position:relative;padding-right:28px;border-right:2px solid rgba(245,200,66,.25);margin:24px 0;}
+  .ab-tl-item{position:relative;padding-bottom:26px;}
+  .ab-tl-item:last-child{padding-bottom:0;}
+  .ab-tl-item::before{content:'';position:absolute;right:-34px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(245,200,66,.15);}
+  .ab-tl-item b{color:var(--gold);font-size:.82rem;display:block;margin-bottom:4px;}
+  .ab-tl-item span{color:#dcdce6;font-size:.92rem;line-height:1.7;}
+
+  .ab-cta{text-align:center;background:linear-gradient(135deg,rgba(245,200,66,.08),rgba(124,58,237,.06));border:1px solid rgba(245,200,66,.2);border-radius:24px;padding:44px 24px;}
+  .ab-cta h2{font-family:'Tajawal',sans-serif;font-size:1.5rem;font-weight:900;margin:0 0 10px;}
+  .ab-cta p{color:var(--muted);margin:0 0 22px;}
+  .ab-cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+  .ab-btn{display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:14px;font-weight:800;font-size:.92rem;text-decoration:none;transition:all .2s ease;}
+  .ab-btn-primary{background:var(--gold);color:var(--d1);}
+  .ab-btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(245,200,66,.25);}
+  .ab-btn-outline{background:rgba(255,255,255,.05);color:var(--txt);border:1px solid rgba(255,255,255,.14);}
+  .ab-btn-outline:hover{border-color:rgba(245,200,66,.4);background:rgba(245,200,66,.08);}
+
+  @keyframes abFadeUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes abPulse{0%,100%{box-shadow:0 0 0 0 rgba(245,200,66,.5);}50%{box-shadow:0 0 0 5px rgba(245,200,66,0);}}
+  @keyframes abFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+
+  @media (max-width:860px){
+    .ab-stats{grid-template-columns:repeat(2,1fr);}
+    .ab-values{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:520px){
+    .ab-hero{padding:80px 5% 50px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .ab-eyebrow,.ab-hero h1,.ab-hero p,.ab-stat,.ab-value,.ab-value-icon,.ab-eyebrow .dot{animation:none!important;opacity:1!important;}
+  }
+</style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+
+<section class="ab-hero">
+  <span class="ab-eyebrow"><span class="dot"></span> منذ 2026 — البحرين 🇧🇭</span>
+  <h1>من <span>نكستور</span>؟</h1>
+  <p>المتجر الرقمي الأول في البحرين لاشتراكات الألعاب، الترفيه، والذكاء الاصطناعي — بأسعار حصرية وتسليم فوري.</p>
+</section>
+
+<div class="ab-wrap">
+  <div class="ab-breadcrumb">
+    <a href="index.html">الرئيسية</a> ← <span class="cur">من نحن</span>
+  </div>
+
+  <div class="ab-stats">
+    <div class="ab-stat" style="animation-delay:.05s"><b>+12,000</b><span>عميل راضٍ</span></div>
+    <div class="ab-stat" style="animation-delay:.12s"><b>+50</b><span>منتج رقمي</span></div>
+    <div class="ab-stat" style="animation-delay:.19s"><b>7 أيام</b><span>ضمان ذهبي</span></div>
+    <div class="ab-stat" style="animation-delay:.26s"><b>24/7</b><span>دعم فني</span></div>
+  </div>
+
+  <div class="ab-section ab-card">
+    <h2>🏪 قصتنا</h2>
+    <p>نكستور بدأ من فكرة بسيطة: لماذا يدفع أهل البحرين أكثر من غيرهم للحصول على نفس الاشتراكات الرقمية؟ أسسنا نكستور ليكون المتجر الرقمي الأول الذي يوفر أفضل الأسعار مع تسليم فوري وضمان حقيقي. اليوم نخدم أكثر من 12,000 عميل في البحرين والمنطقة، ونفخر بأن كل طلب يصل في أقل من دقيقة.</p>
+  </div>
+
+  <div class="ab-section ab-card" style="border-right-color:#7c3aed;background:linear-gradient(135deg,rgba(124,58,237,.06),rgba(245,200,66,.03))">
+    <h2>🎯 مهمتنا</h2>
+    <p>نؤمن بأن الترفيه الرقمي حق للجميع. مهمتنا توفير أفضل الاشتراكات والألعاب — من ChatGPT Plus إلى PS Plus إلى Steam إلى باقات IPTV الرياضية — بأسعار في متناول الجميع، مع تسليم فوري وضمان لا مثيل له في السوق.</p>
+  </div>
+
+  <div class="ab-section">
+    <h2 style="font-family:'Tajawal',sans-serif;font-size:1.3rem;font-weight:900;margin-bottom:18px;text-align:center">لماذا يثق بنا آلاف العملاء</h2>
+    <div class="ab-values">
+      <div class="ab-value" style="animation-delay:.05s"><span class="ab-value-icon">⚡</span><h3>تسليم فوري</h3><p>كل منتج يصلك في أقل من دقيقة فور إتمام الدفع. بدون انتظار.</p></div>
+      <div class="ab-value" style="animation-delay:.12s"><span class="ab-value-icon">🛡️</span><h3>ضمان ذهبي</h3><p>7 أيام ضمان كامل على جميع المنتجات. إذا في مشكلة نحلها.</p></div>
+      <div class="ab-value" style="animation-delay:.19s"><span class="ab-value-icon">💰</span><h3>أسعار لا تُنافَس</h3><p>نقارن الأسعار باستمرار لنضمن لك أفضل سعر في السوق دائماً.</p></div>
+      <div class="ab-value" style="animation-delay:.26s"><span class="ab-value-icon">🤝</span><h3>دعم حقيقي</h3><p>فريق دعم بشري متاح 24/7 عبر واتساب والبريد الإلكتروني.</p></div>
+    </div>
+  </div>
+
+  <div class="ab-section">
+    <h2 style="font-family:'Tajawal',sans-serif;font-size:1.3rem;font-weight:900;margin-bottom:18px;text-align:center">رحلتنا</h2>
+    <div class="ab-timeline">
+      <div class="ab-tl-item"><b>البداية</b><span>انطلق نكستور بفكرة بسيطة: اشتراكات رقمية أصلية بأسعار عادلة لأهل البحرين، بدون تعقيد وبدون انتظار.</span></div>
+      <div class="ab-tl-item"><b>التوسع</b><span>أضفنا عشرات المنتجات — من الألعاب والستريمنج إلى أدوات الذكاء الاصطناعي وباقات IPTV الرياضية — مع نظام تسليم آلي فوري على مدار الساعة.</span></div>
+      <div class="ab-tl-item"><b>اليوم</b><span>أكثر من 12,000 عميل يثقون بنا، مع نظام دعم ومتابعة حقيقي، وضمان ذهبي يحمي كل عملية شراء.</span></div>
+    </div>
+  </div>
+
+  <div class="ab-cta">
+    <h2>جاهز تبدأ؟</h2>
+    <p>تصفّح مئات العروض واحصل على منتجك خلال دقائق.</p>
+    <div class="ab-cta-row">
+      <a href="products.html" class="ab-btn ab-btn-primary">🛍️ تسوّق الآن</a>
+      <a href="https://wa.me/97333507769" target="_blank" class="ab-btn ab-btn-outline">💬 تواصل معنا</a>
+    </div>
+  </div>
+</div>
+
+<footer style="border-top:1px solid rgba(255,255,255,.07);padding:34px 5%;">
+  <div style="max-width:1080px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-bottom:20px">
+      <div>
+        <div style="color:var(--gold);font-weight:900;font-size:1.15rem;margin-bottom:6px">نكستور</div>
+        <div style="color:var(--muted);font-size:.82rem">المتجر الرقمي الأول في البحرين</div>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap">
+        <a href="https://wa.me/97333507769" target="_blank" style="color:var(--muted);text-decoration:none;font-size:.82rem" onmouseover="this.style.color='#25D366'" onmouseout="this.style.color='var(--muted)'">💬 واتساب</a>
+        <a href="https://www.instagram.com/nextorsto" target="_blank" style="color:var(--muted);text-decoration:none;font-size:.82rem" onmouseover="this.style.color='#E1306C'" onmouseout="this.style.color='var(--muted)'">📷 إنستغرام</a>
+        <a href="https://www.tiktok.com/@nextor.store" target="_blank" style="color:var(--muted);text-decoration:none;font-size:.82rem" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--muted)'">🎵 تيك توك</a>
+        <a href="contact.html" style="color:var(--muted);text-decoration:none;font-size:.82rem" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--muted)'">✉️ تواصل معنا</a>
+        <a href="privacy.html" style="color:var(--muted);text-decoration:none;font-size:.82rem" onmouseover="this.style.color='var(--gold)'" onmouseout="this.style.color='var(--muted)'">🔒 الخصوصية</a>
+      </div>
+    </div>
+    <div style="border-top:1px solid rgba(255,255,255,.07);padding-top:16px;text-align:center;font-size:.76rem;color:var(--muted)">
+      © نكستور للتجارة الرقمية — البحرين 2026 — جميع الحقوق محفوظة
+    </div>
+  </div>
+</footer>
+
+<script src="navbar.js" defer></script>
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script src="xp-professional-system.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+<script type="module" src="firebase.js"></script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>

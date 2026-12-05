@@ -1,0 +1,242 @@
+/* Global branding and critical page styles */
+/* ⚠️ متغيرات --brand-* انتقلت لـ tokens.css (يُحمَّل قبل هذا الملف بكل
+   الصفحات) — أزلنا التعريف المكرر هنا لأنه كان يحمل قيماً مختلفة قليلاً
+   عن باقي الموقع (--brand-accent:#8b5cf6 هنا مقابل --ac:#7c3aed بمعظم
+   الصفحات) وهذا الانحراف الصامت بالضبط سبب عدم الاتساق. لا تعيد إضافة
+   :root هنا — عدّل tokens.css بدلاً من ذلك. */
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  min-height: 100%;
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  font-family: 'Cairo', sans-serif;
+  /* overflow-x is set on html only below — setting it on body too
+     forces the browser to auto-compute body's overflow-y, creating
+     a second (nested) scrollbar. See fix note further down. */
+}
+
+html {
+  overflow-x: hidden;
+}
+
+body {
+  background: var(--brand-bg);
+  color: var(--brand-text);
+  /* padding-top is set by navbar.css based on nav height */
+}
+
+/* nav base — navbar.css overrides with full styles */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+}
+
+#nx-loader {
+  position: fixed;
+  inset: 0;
+  background: var(--brand-bg);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.orb-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#search-open-btn {
+  min-width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.1);
+  background: rgba(255,255,255,.06);
+  color: #fff;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+#search-open-btn:hover {
+  background: rgba(245,200,66,.12);
+  border-color: rgba(245,200,66,.25);
+}
+
+.btn-primary,
+.btn-sm,
+button,
+a {
+  font-family: 'Cairo', sans-serif;
+}
+
+/* Mobile-friendly page sizing */
+html {
+  font-size: 15px;
+}
+
+body {
+  min-width: 320px;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+img,
+picture,
+video,
+iframe,
+embed,
+object {
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea,
+label {
+  font-size: 1rem;
+}
+
+section,
+article,
+.main,
+.container,
+.page-hero,
+.page-content,
+.page-wrapper,
+.content-wrapper,
+.acard,
+.section-card,
+.wl-box,
+.tracker-box,
+.mp-modal,
+.buy-modal,
+.search-wrap .search-overlay-inner,
+.side-drawer {
+  width: 100%;
+  max-width: 100%;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+table,
+.table,
+.wysiwyg table,
+.cart-table {
+  width: 100% !important;
+  min-width: 0 !important;
+  border-collapse: collapse;
+}
+
+table td,
+table th,
+.cart-table td,
+.cart-table th {
+  word-break: break-word;
+}
+
+@media (max-width: 900px) {
+  html { font-size: 14px; }
+  body { padding-left: 10px; padding-right: 10px; }
+  .cats-grid,
+  .footer-grid,
+  .stats-grid,
+  .values-grid,
+  .page-grid,
+  .pd-grid,
+  .co-pay-grid,
+  .co-layout,
+  .mp-layout,
+  .acct-body,
+  .settings-grid,
+  .messenger-grid,
+  .search-inner,
+  .search-wrap .search-overlay-inner {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  .flex-row,
+  .row,
+  .content-row,
+  .form-section,
+  .nav-right-wrap,
+  .page-hero,
+  .page-content,
+  .section-card,
+  .acard,
+  .wl-box,
+  .tracker-box,
+  .mp-modal,
+  .buy-modal {
+    flex-wrap: wrap !important;
+  }
+
+  .section-title,
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+  }
+
+  .section-sub,
+  p,
+  .text,
+  .muted {
+    line-height: 1.6;
+  }
+
+  .search-wrap .search-overlay-inner {
+    padding: 18px 16px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  html { font-size: 13px; }
+  body { padding-left: 8px; padding-right: 8px; }
+  nav { padding: 0 3%; }
+  nav.scrolled { padding: 0 3%; }
+  .nav-center { max-width: 100%; }
+  .btn,
+  button,
+  input,
+  select,
+  textarea {
+    font-size: .95rem;
+  }
+  .search-wrap .search-overlay-inner {
+    padding: 16px 14px 14px;
+  }
+  .prods-grid,
+  .cats-grid,
+  .footer-grid,
+  .stats-grid,
+  .values-grid,
+  .page-grid,
+  .pd-grid,
+  .co-pay-grid,
+  .co-layout,
+  .mp-layout,
+  .acct-body,
+  .settings-grid,
+  .messenger-grid {
+    gap: 10px !important;
+  }
+  .side-drawer {
+    width: 100%;
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,397 @@
+rules_version = '2';
+// ═══════════════════════════════════════════════════════════════════════
+// قواعد Firestore — الإصدار 13 (تحصين شامل)
+//   • البريد غير الموثَّق لا يمنح أي صلاحية: كان التسجيل بكلمة مرور (بلا تأكيد بريد) يتيح لأي
+//     أحد التسجيل ببريد مشرف/عميل والحصول على صلاحياته (isAdmin / قراءة الطلبات).
+//   • مستندات settings التي كانت مقروءة للعامة وتحوي بيانات عملاء (stats: كل الطلبات بإيميلاتها،
+//     xp: user_<email>، moderators/admin_*: إيميلات وصلاحيات المشرفين) صارت للأدمن فقط —
+//     القائمة البيضاء للمستندات العامة أدناه.
+//   • user_xp لم يعد مقروءاً لأي مستخدم مُصادَق (مجهول يكفي): كان يكشف إيميلات وإنفاق كل العملاء.
+//   • مجموعات بلا أي استخدام من المتصفح (referrals, xp_data, reviews/qa العليا) أُغلقت.
+//   • السيرفر (Admin SDK) يتجاوز كل هذه القواعد — لا شيء منها يمسّ تدفقات الدفع/التسليم.
+// ═══════════════════════════════════════════════════════════════════════
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ═══════════════════════════════════════════
+    // Helper Functions
+    // ═══════════════════════════════════════════
+    function isSuperAdmin() {
+      return request.auth != null &&
+             request.auth.token.super_admin == true;
+    }
+
+    // بريد موثَّق فعلياً (Google أو بعد رابط التأكيد). التسجيل بكلمة مرور ينشئ حساباً بأي بريد
+    // يكتبه المسجِّل بدون إثبات ملكيته — لذلك لا تُبنى أي صلاحية على البريد دون هذا الشرط.
+    function verifiedEmail() {
+      return request.auth != null && request.auth.token.get('email_verified', false) == true;
+    }
+
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.super_admin == true ||
+        (verifiedEmail() &&
+         exists(/databases/$(database)/documents/settings/moderators) &&
+         get(/databases/$(database)/documents/settings/moderators).data.list is list &&
+         get(/databases/$(database)/documents/settings/moderators).data.list.hasAny([request.auth.token.email]))
+      );
+    }
+
+    // Netlify Functions تكتب بدون auth (server-side trusted)
+    // NOTE: Server-side trusted operations MUST use the Admin SDK
+    // which bypasses security rules. Do NOT rely on `request.auth==null`
+    // to identify server requests — unauthenticated requests from clients
+    // should NOT be treated as trusted.
+    function isServer() {
+      return false;
+    }
+
+    function isOwner(field) {
+      return request.auth != null &&
+             resource.data[field] == request.auth.token.email;
+    }
+
+    // ═══════════════════════════════════════════
+    // Products — الكل يقرأ، الأدمن يعدّل
+    // ═══════════════════════════════════════════
+    match /products/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin() || isSuperAdmin();
+    }
+
+    // ═══════════════════════════════════════════
+    // Meta — بيانات تعريفية عامة (مثل: قائمة المنتجات المحذوفة)
+    // الكل يقرأ (يحتاجها كل جهاز لمنع رجوع المنتجات المحذوفة)
+    // فقط الأدمن يكتب
+    // ═══════════════════════════════════════════
+    match /meta/{doc} {
+      allow read:  if true;
+      allow write: if isAdmin() || isSuperAdmin();
+    }
+
+    // ═══════════════════════════════════════════
+    // Orders — السيرفر ينشئ حصراً، الأدمن يدير
+    // ═══════════════════════════════════════════
+    // 🚨 (فحص أمني 1 أغسطس 2026) — كانت القاعدة تسمح لأي مستخدم مُصادق
+    // (حتى anonymous auth، يعني أي زائر تلقائياً) بإنشاء مستند طلب مباشرة
+    // من المتصفح بأي بيانات يختارها (بريد، سعر، حالة) بدون أي تحقق. الإنشاء
+    // الحقيقي للطلبات يصير حصراً عبر paypal-create-order.js/record-manual-
+    // order.js باستخدام Admin SDK، والذي أصلاً **يتجاوز قواعد Firestore
+    // بالكامل** — يعني منع الإنشاء من العميل هنا لا يكسر أي تدفق شراء حقيقي.
+    // تحققنا: fb_saveCartOrder (الكتابة المباشرة الوحيدة المستخدمة فعلياً،
+    // بـ checkout.html) مُغلَّفة بـ .catch() صامت أصلاً — كتابة احتياطية
+    // غير حرجة، والحفظ الموثوق الحقيقي يتم بعدها مباشرة عبر السيرفر.
+    match /orders/{orderId} {
+      allow create: if isAdmin();
+      // صاحب الطلب = بريد حسابه *موثَّق* ويطابق بريد الطلب (سيرفر الدفع يحفظه بحروف صغيرة)
+      allow read:   if isAdmin() || isSuperAdmin() ||
+                    (verifiedEmail() && resource.data.email == request.auth.token.email);
+      allow update: if isAdmin();
+      allow delete: if isSuperAdmin();
+    }
+
+    // ═══════════════════════════════════════════
+    // Codes — أكواد المنتجات
+    // ═══════════════════════════════════════════
+    match /codes/{id} {
+      // Codes are sensitive — only admins (or server via Admin SDK) should access.
+      allow read:   if isAdmin();
+      allow write:  if isAdmin();
+    }
+
+    // ═══════════════════════════════════════════
+    // Settings — إعدادات المتجر
+    // ═══════════════════════════════════════════
+
+    // مستندات حساسة تتحكم بمن هو أدمن أصلاً — السوبر أدمن فقط يكتبها،
+    // وإلا أي مشرف عادي يقدر يرفّع صلاحياته لنفسه (privilege escalation)
+    // قائمة المشرفين كانت مقروءة للعامة (تسريب إيميلاتهم وهدف تصيّد) — للأدمن فقط الآن.
+    // الواجهة لم تعد تحتاجها قبل الدخول: التحقق من هوية المشرف يتم بالسيرفر (admin-login.js).
+    match /settings/moderators {
+      allow read:  if isAdmin();
+      allow write: if isSuperAdmin();
+    }
+
+    match /settings/admin_permissions {
+      allow read:  if isAdmin();
+      allow write: if isSuperAdmin();
+    }
+
+    // باقي إعدادات المتجر العامة (غير حساسة) — أي أدمن يقدر يكتبها
+    // ⚠️ Firestore يجمع كل match statements المتطابقة بمنطق OR — لازم نستثني
+    // صراحة moderators و admin_permissions هنا وإلا هذا الـ wildcard يفتحهم
+    // من جديد رغم القواعد المخصصة فوق (نفس ثغرة الترقية اللي صلحناها للتو)
+    //
+    // 🔒 القراءة: قائمة بيضاء بالمستندات التي تعرضها الواجهة للزوار فعلاً. كل ما عداها للأدمن فقط:
+    //   stats (كل الطلبات + إيميلات العملاء)، xp (مفاتيح user_<email>)، admin_*، owner_notifs،
+    //   bnf_sessions، admin_audit_log... — كانت كلها مقروءة لأي زائر بسبب `read: if true`.
+    // ⚠️ لا تضع أسراراً أو بيانات عملاء بأي مستند من القائمة البيضاء: عامّة بحكم التصميم.
+    match /settings/{doc} {
+      allow read:  if isAdmin() || isSuperAdmin() ||
+                      doc in ['store', 'store_config', 'payment_methods', 'bundles', 'flash_sales',
+                              'promo_codes', 'ai_replies', 'reviews', 'qa'];
+      allow write: if (isAdmin() || isSuperAdmin()) &&
+                      doc != 'moderators' && doc != 'admin_permissions';
+    }
+
+    // ═══════════════════════════════════════════
+    // Coupons — كوبونات الخصم
+    // ═══════════════════════════════════════════
+    // الأكواد نفسها عامة بحكم التصميم (تُعرض للعميل). ⚠️ ممنوع تخزين أي بيانات عملاء داخلها —
+    // عدّادات الاستخدام لكل عميل تُحفظ بالسيرفر فقط في coupon_usage (انظر أدناه).
+    match /coupons/{doc} {
+      allow read:  if true;
+      allow write: if isAdmin() || isSuperAdmin();
+    }
+
+    // عدّادات استخدام الكوبون لكل عميل (مفاتيحها هاش بريد) — Admin SDK فقط.
+    match /coupon_usage/{doc} {
+      allow read, write: if false;
+    }
+
+    // ═══════════════════════════════════════════
+    // Users / XP — بيانات المستخدمين
+    // ═══════════════════════════════════════════
+    match /users/{userId} {
+      allow read:  if isAdmin() ||
+                   (request.auth != null && request.auth.uid == userId);
+      // حقل email (إن كُتب) يجب أن يطابق بريد حساب صاحب المستند: السيرفر يبحث عن uid بالبريد
+      // لإرسال الإشعارات، وكان بإمكان أي مستخدم كتابة بريد شخص آخر لاستلام إشعاراته.
+      allow write: if isAdmin() ||
+                   (request.auth != null && request.auth.uid == userId &&
+                    (!('email' in request.resource.data) ||
+                     request.resource.data.email == request.auth.token.email));
+    }
+
+    // لا يستخدمه المتصفح إطلاقاً (لا قراءة ولا كتابة) — كان مقروءاً للعامة بلا داعٍ.
+    match /xp_data/{doc} {
+      allow read, write: if isAdmin();
+    }
+
+    // ═══════════════════════════════════════════
+    // Phone Verifications — توثيق الهاتف عبر واتساب (يدوي، بدون SMS مدفوع)
+    // العميل ينشئ طلب "pending" فقط بمعرّف = uid حسابه. ما يقدر يحوّله لـ
+    // "confirmed" بنفسه أبداً — التأكيد حصراً من الأدمن بعد ما يتحقق يدوياً
+    // من واتساب المتجر إن الكود وصل فعلاً من نفس الرقم.
+    // ═══════════════════════════════════════════
+    match /phone_verifications/{userId} {
+      allow read:   if isAdmin() || isSuperAdmin() ||
+                    (request.auth != null && request.auth.uid == userId);
+      allow create: if request.auth != null && request.auth.uid == userId &&
+                    request.resource.data.status == 'pending';
+      allow update: if isAdmin() || isSuperAdmin() ||
+                    (request.auth != null && request.auth.uid == userId &&
+                     resource.data.status != 'confirmed' &&
+                     request.resource.data.status == 'pending');
+      allow delete: if isAdmin() || isSuperAdmin() ||
+                    (request.auth != null && request.auth.uid == userId);
+    }
+
+    // ═══════════════════════════════════════════
+    // User XP — بيانات نقاط ومستويات كل مستخدم (نظام XP)
+    // ⚠️ الاسم الفعلي المستخدم من firebase.js هو 'user_xp' (مو xp_data أعلاه) —
+    // بدون هذه القاعدة، كل كتابة من fb_saveUserXPData كانت تُرفض بصمت
+    // (Firestore يرفض أي مسار غير مذكور صراحة بشكل افتراضي)، فتبقى بيانات
+    // XP محصورة بجهاز العميل فقط (localStorage) بدون أي مزامنة حقيقية.
+    //
+    // 🚨 (فحص أمني 1 أغسطس 2026) — ثغرة مالية حقيقية ومؤكدة: القاعدة القديمة
+    // كانت تتحقق فقط من حقل userId *داخل* بيانات المستند، وما تتحقق أبداً
+    // من معرّف المستند (userKey) نفسه. يعني أي مستخدم (حتى anonymous auth)
+    // يقدر يكتب مستند بمعرّف = بريد شخص ثاني (أو حتى بريده هو اللي بينوي
+    // يدخله بصفحة الدفع) بقيمة xp ضخمة مفبركة، طالما حقل userId بالداخل
+    // يطابق uid حسابه هو — والقاعدة القديمة ما تربط معرّف المستند بشي.
+    // والأخطر: getUserXPTotal(email) بجانب السيرفر (تُستخدم فعلياً لحساب
+    // خصم XP الحقيقي وقت الدفع بـ paypal-create-order.js) تقرأ قيمة xp من
+    // *نفس هذا المستند* مباشرة بدون أي تحقق إضافي — يعني الكتابة المزوَّرة
+    // كانت تتحول لخصم حقيقي فعلي عند الدفع.
+    // الإصلاح: نربط معرّف المستند (userKey) صراحة بـ request.auth.uid —
+    // فحص fb_saveUserXPData بجانب العميل يؤكد إنه دايماً يكتب على مفتاح
+    // مطابق لـ uid المستخدم نفسه (ميزة الدخول اليومي بـ xp.html تستمر تشتغل
+    // بدون أي تغيير)، بينما تصبح الكتابة على مفتاح بريد/uid شخص ثاني مرفوضة
+    // تماماً. القراءة (والخصم الفعلي) تبقى دائماً عبر Admin SDK بالسيرفر،
+    // اللي يتجاوز هذي القاعدة أصلاً.
+    // ✅ التصحيح (v13): السجلات هنا نوعان —
+    //   (1) مستند العميل: معرّفه = uid بالضبط (كان firebase.js يحوّله لحروف صغيرة فيفشل مطابقة
+    //       الـ uid ويُرفض كل حفظ XP من العميل بصمت — صُحِّح بالواجهة).
+    //   (2) مستند السيرفر (مكافآت الشراء): معرّفه بريد معقَّم، يكتبه Admin SDK فقط، وحقل userId = البريد.
+    // القراءة: الأدمن، أو صاحب المستند (بالـ uid أو ببريد موثَّق مطابق). كانت مفتوحة لأي مستخدم
+    // مصادَق (حتى مجهول) فتكشف إيميلات وإنفاق كل العملاء (totalSpent/purchaseCount).
+    // خصم XP الحقيقي يُقرأ بالسيرفر (Admin SDK) من مستند البريد، لا من مستند العميل.
+    match /user_xp/{userKey} {
+      allow read:  if isAdmin() || isSuperAdmin() ||
+                      (request.auth != null &&
+                       (userKey == request.auth.uid ||
+                        (verifiedEmail() && resource.data.userId == request.auth.token.email)));
+      allow write: if request.auth != null &&
+                      userKey == request.auth.uid &&
+                      (request.resource.data.userId == request.auth.token.email ||
+                       request.resource.data.userId == request.auth.uid);
+    }
+
+    // ═══════════════════════════════════════════
+    // Reviews & QA — تقييمات وأسئلة
+    // ═══════════════════════════════════════════
+    // المتصفح لا يقرأ/يكتب هذه المجموعة إطلاقاً (التقييمات تُحفظ بـ settings/reviews). كانت تسمح
+    // لأي زائر (جلسة مجهولة تلقائية) بإنشاء مستندات بلا حدود: سبام وتضخيم فاتورة التخزين.
+    match /reviews/{doc} {
+      allow read, create, update, delete: if isAdmin() || isSuperAdmin();
+    }
+
+    match /qa/{doc} {
+      allow read, create, update, delete: if isAdmin() || isSuperAdmin();
+    }
+
+    // ═══════════════════════════════════════════
+    // Referrals — نظام الإحالة
+    // ⚠️ (فحص أمني 1 أغسطس 2026) — تحققنا: لا يوجد أي كود بالموقع يكتب
+    // مباشرة لهذي المجموعة من المتصفح (الإنشاء الحقيقي يمر عبر
+    // marketing.js بـ Admin SDK فقط، يتجاوز هذي القاعدة أصلاً). القاعدة
+    // القديمة كانت تسمح لأي مستخدم مُصادَق (حتى anonymous) بإنشاء سجل
+    // إحالة مزيف مباشرة بدون أي تحقق.
+    // ═══════════════════════════════════════════
+    // (v13) القراءة صارت للأدمن فقط: المستند يحوي ownerEmail وكانت القراءة عامة (تسريب بريد
+    // صاحب كل كود). التحقق من كود الإحالة يتم عبر marketing.js (referral_check) بدون إرجاع البريد.
+    match /referrals/{code} {
+      allow read, create, update, delete: if isAdmin();
+    }
+
+    // ═══════════════════════════════════════════
+    // Marketing — التسويق
+    // ═══════════════════════════════════════════
+    match /marketing/{doc} {
+      allow read, write: if isAdmin();
+    }
+
+    // الأحداث تُكتب عبر marketing.js (action: track) بـ Admin SDK بعد تحقق وحد معدّل.
+    // كانت `create: if true` — أي شخص يكتب بلا حدود مباشرة (تضخيم فاتورة Firestore/DoS).
+    match /analytics_events/{doc} {
+      allow create: if false;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /flash_sales/{doc} {
+      allow read:  if true;
+      allow write: if isServer() || isAdmin();
+    }
+
+    // ═══════════════════════════════════════════
+    // Campaigns — سجل الحملات التسويقية المُرسَلة
+    // ═══════════════════════════════════════════
+    match /campaigns/{doc} {
+      allow read:  if isAdmin();
+      allow write: if false; // تُكتب عبر marketing.js (Admin SDK) فقط
+    }
+
+    // ═══════════════════════════════════════════
+    // Customers — بيانات العملاء
+    // ═══════════════════════════════════════════
+    match /customers/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // ═══════════════════════════════════════════
+    // Admin — لوحة الإدارة
+    // ═══════════════════════════════════════════
+    match /admin_notifs/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    match /admin_roles/{id} {
+      allow read:  if isAdmin();
+      allow write: if isSuperAdmin();
+    }
+
+    match /inventory_alerts/{doc} {
+      allow read, write: if isAdmin();
+    }
+
+    // ═══════════════════════════════════════════
+    // Refunds — سجلات الاسترداد (تُنشأ عبر Admin SDK فقط من الخادم)
+    // ═══════════════════════════════════════════
+    match /refunds/{refundId} {
+      allow read:   if isAdmin() || isSuperAdmin();
+      allow write:  if false; // كتابة عبر Netlify Functions (Admin SDK) فقط
+    }
+
+    // ═══════════════════════════════════════════
+    // Activity Log — سجل نشاط الأدمن (للقراءة فقط من لوحة الإدارة)
+    // ═══════════════════════════════════════════
+    match /activity_log/{id} {
+      allow read:   if isAdmin() || isSuperAdmin();
+      allow write:  if false;
+    }
+
+    // ═══════════════════════════════════════════
+    // Audit Log — سجل تدقيق دائم، لا يُحذف ولا يُعدَّل من العميل
+    // ═══════════════════════════════════════════
+    match /audit_log/{id} {
+      allow read:   if isSuperAdmin();
+      allow write:  if false;
+    }
+
+    // ═══════════════════════════════════════════
+    // Admins — رموز وصول المشرفين (RBAC) — Super Admin فقط، عبر Netlify Functions
+    // ═══════════════════════════════════════════
+    match /admins/{id} {
+      allow read, write: if false; // لا وصول مباشر من العميل إطلاقاً — عبر admin-manage.js فقط
+    }
+
+    // ═══════════════════════════════════════════
+    // Device States — بديل NxStore عن localStorage
+    // كل جهاز (مصادقة مجهولة أو مسجّلة) يقرأ/يكتب مستنده فقط
+    // ═══════════════════════════════════════════
+    match /device_states/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // ═══════════════════════════════════════════
+    // Refund Requests — طلبات استرداد العملاء الذاتية
+    // ═══════════════════════════════════════════
+    match /refund_requests/{id} {
+      allow read:   if isAdmin() || isSuperAdmin();
+      allow write:  if false; // إنشاء/تعديل عبر Netlify Functions (Admin SDK) فقط
+    }
+
+    // ═══════════════════════════════════════════
+    // Support Tickets — نظام تذاكر دعم عام (يعمّم نمط refund_requests
+    // ليشمل كل أنواع الاستفسارات: عام/طلب/تقني، مو الاسترداد بس)
+    // ═══════════════════════════════════════════
+    match /support_tickets/{id} {
+      allow read:   if isAdmin() || isSuperAdmin();
+      allow write:  if false; // إنشاء/تعديل عبر Netlify Functions (Admin SDK) فقط
+    }
+
+    // ═══════════════════════════════════════════
+    // IPTV Subscriptions — تُنشأ فقط من Netlify Functions (Admin SDK)
+    // عند اكتمال دفع حقيقي أو تأكيد أدمن لطلب تحويل بنكي. القراءة تمر
+    // عبر iptv-status.js (بحث مقيّد بالبريد + rate limit)، مو قراءة مباشرة.
+    // ═══════════════════════════════════════════
+    match /iptv_subscriptions/{orderId} {
+      allow read:  if isAdmin() || isSuperAdmin();
+      allow write: if false;
+    }
+
+    // ═══════════════════════════════════════════
+    // Push Subscriptions — اشتراكات إشعارات Push الحقيقية (VAPID)
+    // ⚠️ write:false عمداً — التسجيل يمر عبر push-subscribe.js (Admin SDK)
+    // بدل كتابة مباشرة من العميل، لتفادي أي عبث ببيانات اشتراك جهاز آخر.
+    // القراءة محصورة بالأدمن فقط (لا حاجة للعميل يقرأ اشتراكات Push إطلاقاً).
+    // ═══════════════════════════════════════════
+    match /push_subscriptions/{uid} {
+      allow read:  if isAdmin() || isSuperAdmin();
+      allow write: if false;
+    }
+
+    // ═══════════════════════════════════════════
+    // Rate Limits — عدادات fb.checkRateLimit() الداخلية (auth-helper /
+    // firebase-admin-helper). ⚠️ ما كانت هذي المجموعة مذكورة هنا إطلاقاً
+    // قبل هذا التعديل — كانت آمنة فعلياً بحكم رفض Firestore الافتراضي لأي
+    // مجموعة بلا قاعدة، لكن هذا يوثّقها صراحة ويضمن يشتغل المسار الاحتياطي
+    // (REST API) صح لو تعطّل Admin SDK يوماً، بدل فشل صامت يفعّل وضع
+    // "fail-open" أكثر من المقصود.
+    // ═══════════════════════════════════════════
+    match /rate_limits/{id} {
+      allow read, write: if false; // Admin SDK فقط دائماً — لا وصول عميل مباشر بأي حال
+    }
+  }
+}

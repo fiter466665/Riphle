@@ -1,0 +1,2608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="root">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تفاصيل المنتج | نكستور</title>
+<meta name="description" content="اختيارك الأفضل لمنتجات رقمية سريعة وموثوقة من نكستور." id="meta-desc">
+<meta name="keywords" content="اشتراكات رقمية, Netflix, Spotify, ChatGPT, PS Plus, VPN, ألعاب, سريع, رخيص, مضمون" id="meta-keywords">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#f5c842">
+<!-- Open Graph / Social -->
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="نكستور">
+<meta property="og:title" content="تفاصيل المنتج | نكستور" id="og-title">
+<meta property="og:description" content="اختيارك الأفضل لمنتجات رقمية سريعة وموثوقة من نكستور." id="og-desc">
+<meta property="og:image" content="" id="og-image">
+<meta property="og:image:width" content="1200" id="og-image-w">
+<meta property="og:image:height" content="630" id="og-image-h">
+<meta property="og:url" content="" id="og-url">
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="تفاصيل المنتج | نكستور" id="tw-title">
+<meta name="twitter:description" content="اختيارك الأفضل لمنتجات رقمية سريعة وموثوقة من نكستور." id="tw-desc">
+<meta name="twitter:image" content="" id="tw-image">
+<!-- Canonical -->
+<link rel="canonical" href="" id="link-canonical">
+<!-- JSON-LD Schema (يُحدَّث ديناميكياً) -->
+<script type="application/ld+json" id="jsonld-schema">{}</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+<style>
+/* ══ PRODUCT DETAIL ══ */
+.pd-wrap{max-width:1100px;margin:0 auto;padding:28px 5% 40px;animation:pageSlideIn .35s cubic-bezier(.34,1.1,.64,1) both}
+.pd-bc{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted);margin-bottom:22px}
+.pd-bc a{color:var(--muted);transition:color .2s}.pd-bc a:hover{color:var(--gold)}.pd-bc .cur{color:var(--txt)}
+.pd-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:40px}
+@media(max-width:860px){.pd-grid{grid-template-columns:1fr;gap:20px}}
+/* Image panel */
+.pd-img{background:linear-gradient(180deg, rgba(18,18,21,.98), rgba(38,34,55,.96));border:1px solid rgba(245,200,66,.18);box-shadow:0 28px 96px rgba(0,0,0,.34), inset 0 0 0 1px rgba(255,255,255,.06);border-radius:28px;display:flex;align-items:center;justify-content:center;padding:0;position:relative;overflow:hidden;aspect-ratio:1/1;max-height:none;width:100%;transition:border-color .35s,box-shadow .35s,transform .25s,filter .25s}
+.pd-img.ratio-11{aspect-ratio:1/1;}
+.pd-img.ratio-45{aspect-ratio:4/5;}
+.pd-img:hover{border-color:rgba(245,200,66,.75);box-shadow:0 34px 130px rgba(0,0,0,.45), inset 0 0 0 1px rgba(245,200,66,.14);transform:translateY(-4px);filter:brightness(1.03)}
+.pd-img::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 40%,rgba(124,58,237,.12),transparent 70%);z-index:1;pointer-events:none}
+.pd-img:hover::before{background-position:-200% 0}
+@property --pdi-a{syntax:'<angle>';initial-value:0deg;inherits:false;}
+@keyframes pdiRotateBorder{0%{--pdi-a:0deg;}100%{--pdi-a:360deg;}}
+.pd-img-glow{position:absolute;inset:-2px;border-radius:22px;background:conic-gradient(from var(--pdi-a,0deg),transparent 60%,var(--gold) 75%,rgba(255,232,122,.9) 82%,var(--gold) 90%,transparent 100%);opacity:0;z-index:0;transition:opacity .3s;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;padding:2px;pointer-events:none}
+.pd-img:hover .pd-img-glow{opacity:1;animation:pdiRotateBorder 2.5s linear infinite}
+.pd-icon-el{font-size:110px;line-height:1;filter:drop-shadow(0 8px 24px rgba(245,200,66,.22));animation:nxFloat 4s ease-in-out infinite;position:relative;z-index:3}
+.pd-img .pd-img-real{position:relative;width:100%;height:100%;object-fit:cover;border-radius:0;z-index:2;display:block;}
+.pd-img-badge{position:absolute;top:14px;right:14px;background:var(--red);color:#fff;font-size:.72rem;font-weight:700;padding:4px 10px;border-radius:8px;z-index:4}
+/* Info panel */
+.pd-info{display:flex;flex-direction:column;gap:16px}
+.pd-img-col{display:flex;flex-direction:column;gap:18px}
+.pd-right-panel{display:flex;flex-direction:column;gap:18px}
+.pd-cat{color:var(--gold);font-size:.72rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+.pd-title{font-family:'Tajawal',sans-serif;font-weight:900;font-size:clamp(1.4rem,3vw,2rem);line-height:1.2;color:var(--txt);margin:0}
+.pd-meta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:.82rem;background:var(--d3);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:10px 14px}
+.pd-stars-el{color:var(--gold);letter-spacing:2px}
+.pd-rev-count{color:var(--muted)}
+.pd-avail{display:flex;align-items:center;gap:5px}
+.avail-dot{width:7px;height:7px;border-radius:50%;background:var(--grn);display:inline-block}
+.avail-dot.off{background:var(--red)}
+.avail-txt{color:var(--grn);font-weight:700}.avail-txt.off{color:var(--red)}
+.pd-sold-el{color:#f59e0b;font-weight:700}
+.pd-price-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pd-price-el{font-family:'Tajawal',sans-serif;font-weight:900;font-size:2.2rem;color:var(--gold)}
+.pd-oldprice-el{font-family:'Tajawal',sans-serif;font-size:1rem;color:var(--muted);text-decoration:line-through}
+.pd-desc-el{background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(245,200,66,.04));border-right:3px solid var(--gold);border-radius:10px;padding:14px 16px;color:var(--txt);font-size:.88rem;line-height:1.8}
+/* Tabs (product info) */
+.pd-highlight-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;margin-bottom:14px;align-items:center}
+.pd-save-badge{background:rgba(245,200,66,.12);color:var(--gold);padding:8px 12px;border-radius:12px;font-weight:700;font-size:.82rem;white-space:nowrap}
+.pd-stock-urgency{color:var(--grn);font-weight:700;font-size:.86rem}
+.pd-countdown-banner{background:linear-gradient(90deg,rgba(245,200,66,.15),rgba(245,200,66,.06));border:1px solid rgba(245,200,66,.2);border-radius:14px;padding:12px 14px;color:var(--txt);font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.pd-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:12px;margin-bottom:18px}
+.pd-quick-card{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;display:flex;flex-direction:column;justify-content:center;min-height:78px}
+.pd-quick-card div{color:var(--muted);font-size:.78rem;margin-bottom:6px}
+.pd-quick-card strong{font-size:.95rem;color:var(--txt)}
+.pd-why-buy{background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:16px;padding:18px;margin-bottom:20px}
+.pd-why-buy h3{font-size:1rem;margin:0 0 10px;color:var(--txt)}
+.pd-why-buy ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.pd-why-buy li{position:relative;padding-left:20px;color:var(--muted);line-height:1.7}
+.pd-why-buy li:before{content:'✓';position:absolute;left:0;top:0;color:var(--gold);font-size:.85rem}
+.pd-btn-wish{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);color:var(--txt);padding:13px 0;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;flex:1;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.pd-btn-wish:hover{background:rgba(245,200,66,.08);color:var(--gold);transform:translateY(-1px)}
+.pd-btn-wish.active{background:var(--gold);color:var(--d1);border-color:var(--gold)}
+.pd-tabs{display:flex;gap:8px;border-bottom:1px solid rgba(255,255,255,.07)}
+.pd-tab{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:'Cairo',sans-serif;font-weight:700;font-size:.84rem;padding:8px 16px;cursor:pointer;transition:all .2s;margin-bottom:-1px}
+.pd-tab.on{color:var(--gold);border-bottom-color:var(--gold)}.pd-tab:hover{color:var(--txt)}
+.pd-tabpanel{background:var(--d3);border:1px solid rgba(245,200,66,.12);border-radius:0 12px 12px 12px;padding:16px;color:var(--txt);font-size:.86rem;line-height:1.8;transition:opacity .25s,transform .25s}
+.pd-tabpanel.fading{opacity:0;transform:translateY(8px)}
+.pd-tabpanel ul{margin:8px 0 0;padding-right:18px}.pd-tabpanel li{margin-bottom:5px;color:var(--muted)}
+.pd-tabpanel strong{color:var(--txt)}
+/* Steps box */
+.pd-steps{background:var(--d2);border:1px solid rgba(245,200,66,.18);border-radius:14px;padding:18px 20px;transition:border-color .3s}
+.pd-steps:hover{border-color:rgba(245,200,66,.4)}
+.pd-steps-title{font-weight:700;font-size:.88rem;color:var(--gold);margin-bottom:12px}
+.pd-steps-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.pd-step{display:flex;align-items:flex-start;gap:12px;font-size:.84rem;color:var(--muted);line-height:1.6}
+.pd-step-n{background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.3);color:var(--gold);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900;flex-shrink:0;margin-top:2px;transition:all .25s}
+.pd-step:hover .pd-step-n{background:var(--gold);color:var(--d1);transform:scale(1.1)}
+/* Qty */
+.pd-qty-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pd-qty-lbl{font-size:.8rem;color:var(--muted);font-weight:600}
+.pd-qty-ctrl{display:flex;align-items:center;gap:8px;background:var(--d3);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:4px 6px}
+.pd-qty-ctrl button{background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.25);color:var(--gold);width:30px;height:30px;border-radius:7px;cursor:pointer;font-size:1rem;font-weight:700;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.pd-qty-ctrl button:hover{background:rgba(245,200,66,.25);border-color:var(--gold)}
+.pd-qty-ctrl span{min-width:28px;text-align:center;font-weight:700;font-family:'Tajawal',sans-serif;font-size:1rem;color:var(--txt)}
+/* Action buttons */
+.pd-actions{display:flex;gap:10px;flex-wrap:wrap}
+.pd-btn-buy{background:var(--gold);color:var(--d1);border:none;padding:13px 0;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;flex:1;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.pd-btn-buy:hover{background:var(--gold2,#ffe87a);transform:translateY(-2px);box-shadow:0 8px 24px rgba(245,200,66,.3)}
+.pd-btn-cart{background:transparent;border:2px solid var(--gold);color:var(--gold);padding:13px 0;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;flex:1;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.pd-btn-cart:hover{background:rgba(245,200,66,.1);transform:translateY(-2px)}
+/* Share row */
+.pd-share-row{display:flex;gap:10px;align-items:center;margin-top:2px}
+.pd-share-lbl{font-size:.78rem;color:var(--muted);font-weight:600;white-space:nowrap}
+.pd-share-btns{display:flex;gap:8px;flex-wrap:wrap}
+.pd-share-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9px;font-size:.8rem;font-weight:700;font-family:'Cairo',sans-serif;cursor:pointer;border:none;text-decoration:none;transition:all .2s}
+.pd-share-wa{background:rgba(37,211,102,.15);color:#25d366;border:1px solid rgba(37,211,102,.3)}
+.pd-share-wa:hover{background:#25d366;color:#fff;transform:translateY(-1px)}
+.pd-share-link{background:rgba(245,200,66,.1);color:var(--gold);border:1px solid rgba(245,200,66,.3)}
+.pd-share-link:hover{background:rgba(245,200,66,.25);transform:translateY(-1px)}
+.pd-share-copy-msg{font-size:.75rem;color:var(--grn,#4ade80);display:none;align-items:center;gap:4px}
+/* ══ REVIEWS SECTION ══ */
+.pd-rev-sec{margin-top:48px;background:var(--d2);border:1px solid rgba(245,200,66,.12);border-radius:20px;overflow:hidden;transition:border-color .3s,box-shadow .3s}
+.pd-rev-sec:hover{border-color:rgba(245,200,66,.28);box-shadow:0 0 24px rgba(245,200,66,.07)}
+.pdrev-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,.07);background:var(--d3)}
+.pdrev-tab{flex:1;background:none;border:none;color:var(--muted);font-family:'Cairo',sans-serif;font-weight:700;font-size:.88rem;padding:16px;cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.pdrev-tab.on{color:var(--gold);border-bottom-color:var(--gold);background:var(--d2)}
+.pdrev-badge{background:rgba(245,200,66,.15);color:var(--gold);border-radius:20px;padding:2px 8px;font-size:.72rem;font-weight:700}
+/* Rating summary */
+.pdrev-summary{display:flex;align-items:center;gap:20px;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.06);flex-wrap:wrap}
+.pdrev-score{font-family:'Tajawal',sans-serif;font-weight:900;font-size:3rem;color:var(--gold);line-height:1}
+.pdrev-score-stars{color:var(--gold);font-size:1.1rem;letter-spacing:3px;margin-top:4px}
+.pdrev-score-tot{color:var(--muted);font-size:.78rem;margin-top:4px}
+.pdrev-bars{flex:1;display:flex;flex-direction:column;gap:5px;min-width:160px}
+.pdrev-bar-row{display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted)}
+.pdrev-bar-track{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.pdrev-bar-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .6s ease}
+.pdrev-bar-pct{width:28px;text-align:left;color:var(--muted);font-size:.72rem}
+/* Review list */
+.pdrev-list{padding:16px 24px;display:flex;flex-direction:column;gap:14px;max-height:480px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--ac) transparent}
+.pdrev-list::-webkit-scrollbar{width:4px}.pdrev-list::-webkit-scrollbar-thumb{background:var(--ac);border-radius:2px}
+.pdrev-item{background:var(--d3);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:14px 16px;animation:fdUp .3s ease both;position:relative;overflow:hidden;}
+/* Admin reply */
+.pdrev-admin-reply{display:flex;gap:10px;margin-top:10px;padding:10px 12px;background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.2);border-radius:10px;border-right:3px solid var(--gold);}
+.pdrev-admin-badge{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:800;color:var(--gold);white-space:nowrap;flex-shrink:0;flex-direction:column;align-items:flex-start;}
+.pdrev-admin-verified{display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,var(--gold),#ffe87a);color:var(--d1);font-size:.65rem;font-weight:900;padding:3px 8px;border-radius:12px;box-shadow:0 2px 8px rgba(245,200,66,.3);}
+.pdrev-admin-store-name{font-size:.8rem;font-weight:900;color:var(--gold);}
+.pdrev-admin-reply-txt{font-size:.83rem;color:var(--muted);line-height:1.65;flex:1;}
+.pdrev-hdr{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px;flex-direction:row-reverse}
+.pdrev-av{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.1rem;color:#fff;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.pdrev-meta{display:flex;flex-direction:column;gap:4px;flex:1}
+.pdrev-name{font-weight:700;font-size:.86rem;color:var(--txt)}
+.pdrev-date{font-size:.72rem;color:var(--muted);margin-top:2px}
+.pdrev-stars-el{color:var(--gold);font-size:.82rem;letter-spacing:1px}
+.pdrev-txt-el{font-size:.85rem;color:var(--muted);line-height:1.7}
+.pdrev-verified-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);color:var(--grn);font-size:.68rem;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:6px}
+.pdrev-sort-row{display:flex;align-items:center;gap:12px;padding:10px 24px;border-bottom:1px solid rgba(255,255,255,.05);font-size:.78rem;color:var(--muted);flex-wrap:wrap}
+.pdrev-sort{background:var(--d4);border:1px solid rgba(255,255,255,.1);border-radius:7px;padding:5px 10px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:.78rem;outline:none;cursor:pointer}
+.pdrev-empty{text-align:center;padding:40px 20px;color:var(--muted);font-size:.88rem}
+/* Add review */
+.pdrev-add-btn{display:flex;align-items:center;gap:10px;background:rgba(245,200,66,.06);border:1.5px dashed rgba(245,200,66,.3);color:var(--gold);padding:14px 24px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:all .25s;width:100%;border-radius:0}
+.pdrev-add-btn:hover{background:rgba(245,200,66,.12);border-color:var(--gold)}
+.pdrev-lock{margin-right:auto;font-size:.7rem;color:var(--muted);font-weight:400}
+.pdrev-form{padding:20px 24px;background:var(--d3);border-top:1px solid rgba(245,200,66,.1);animation:fdUp .3s ease both}
+.pdrev-flabel{display:block;font-size:.78rem;color:var(--muted);font-weight:600;margin-bottom:5px}
+.pdrev-finput{width:100%;background:var(--d4);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px 12px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:.86rem;outline:none;transition:border .2s;box-sizing:border-box}
+.pdrev-finput:focus{border-color:var(--gold)}
+.pdrev-fstars{display:flex;gap:8px}
+.pdrev-fstar{font-size:1.6rem;cursor:pointer;color:var(--muted);transition:all .2s;user-select:none}
+.pdrev-fstar.on{color:var(--gold)}
+.pdrev-fstar:hover{transform:scale(1.2)}
+.pdrev-fbtns{display:flex;gap:10px;margin-top:16px}
+.pdrev-submit{background:var(--gold);color:var(--d1);border:none;padding:10px 22px;border-radius:8px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.86rem;cursor:pointer;transition:all .2s}
+.pdrev-submit:hover{background:var(--gold2,#ffe87a)}
+.pdrev-submit.disabled{opacity:.55;cursor:not-allowed;}
+.pdrev-cancel{background:transparent;border:1px solid rgba(255,255,255,.12);color:var(--muted);padding:10px 16px;border-radius:8px;font-family:'Cairo',sans-serif;font-weight:600;font-size:.84rem;cursor:pointer;transition:all .2s}
+.pdrev-cancel:hover{border-color:var(--red);color:var(--red)}
+/* ══ Q&A ══ */
+.pdqa-sec{padding:16px 24px 24px}
+.pdqa-ask{display:flex;gap:10px;margin-bottom:20px;background:var(--d3);border-radius:12px;padding:14px;align-items:center}
+.pdqa-inp{flex:1;background:var(--d4);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:9px 12px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:.86rem;outline:none;transition:border .2s}
+.pdqa-inp:focus{border-color:var(--gold)}.pdqa-inp::placeholder{color:var(--muted)}
+.pdqa-send{background:var(--gold);color:var(--d1);border:none;padding:9px 18px;border-radius:8px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.84rem;cursor:pointer;transition:all .2s;white-space:nowrap}
+.pdqa-send:hover{background:var(--gold2,#ffe87a)}
+.pdqa-stats{display:flex;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:16px;font-size:.82rem;color:var(--muted)}
+.pdqa-rec{font-family:'Tajawal',sans-serif;font-weight:900;font-size:2rem;color:var(--grn)}
+.pdqa-list{display:flex;flex-direction:column;gap:12px}
+.pdqa-item{background:var(--d3);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:14px 16px;animation:fdUp .3s ease both}
+.pdqa-qrow{display:flex;gap:10px;margin-bottom:8px}
+.pdqa-qbadge{background:rgba(124,58,237,.2);border:1px solid rgba(168,85,247,.3);color:var(--ac2);font-size:.7rem;font-weight:900;padding:3px 8px;border-radius:6px;flex-shrink:0;height:fit-content;margin-top:2px}
+.pdqa-qtext{font-size:.86rem;color:var(--txt);font-weight:600}
+.pdqa-qmeta{font-size:.72rem;color:var(--muted);margin-top:3px}
+.pdqa-arow{display:flex;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.05)}
+.pdqa-abadge{background:rgba(245,200,66,.15);border:1px solid rgba(245,200,66,.3);color:var(--gold);font-size:.7rem;font-weight:900;padding:3px 8px;border-radius:6px;flex-shrink:0;height:fit-content;margin-top:2px}
+.pdqa-atext{font-size:.84rem;color:var(--muted);line-height:1.6}
+.pdqa-empty{text-align:center;padding:30px 20px;color:var(--muted);font-size:.86rem}
+/* ══ RELATED ══ */
+.pd-related{margin-top:48px}
+.pd-rel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.pd-rel-title{font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.5rem;display:flex;align-items:center;gap:10px}
+.pd-rel-title .dot{width:8px;height:8px;background:var(--gold);border-radius:50%}
+@media(max-width:768px){
+.pd-related #pd-related-grid,.pd-related #pd-related-skeleton{
+  display:flex!important;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;gap:12px;padding-bottom:6px;
+}
+.pd-related #pd-related-grid::-webkit-scrollbar,.pd-related #pd-related-skeleton::-webkit-scrollbar{height:0}
+.pd-related #pd-related-grid>*,.pd-related #pd-related-skeleton>*{flex:0 0 46%;scroll-snap-align:start}
+}
+/* ✅ بطاقات "قد يعجبك" الجديدة */
+@keyframes relCardIn{0%{opacity:0;transform:translateY(40px) scale(.85);}60%{opacity:1;transform:translateY(-4px) scale(1.02);}100%{opacity:1;transform:translateY(0) scale(1);}}
+.pd-rel-card{
+  background:linear-gradient(160deg,rgba(255,255,255,.045) 0%,rgba(255,255,255,.015) 100%);
+  border:1px solid rgba(245,200,66,.15);
+  border-radius:18px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:all .28s cubic-bezier(.34,1.25,.64,1);
+  animation:relCardIn .55s both;
+  position:relative;
+}
+.pd-rel-card:hover{border-color:rgba(245,200,66,.5);transform:translateY(-8px) scale(1.02);box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 30px rgba(245,200,66,.08);}
+.pd-rel-img-wrap{height:130px;position:relative;background:var(--d3);overflow:hidden;}
+.pd-rel-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 50%,rgba(0,0,0,.4));pointer-events:none;}
+.pd-rel-badge{position:absolute;top:8px;right:8px;background:linear-gradient(135deg,var(--gold),#e8a800);color:#0a0a0f;font-size:.65rem;font-weight:900;padding:3px 8px;border-radius:20px;}
+.pd-rel-body{padding:14px 12px;}
+.pd-rel-name{font-weight:800;font-size:.9rem;color:var(--txt);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pd-rel-desc{font-size:.75rem;color:var(--muted);margin-bottom:10px;line-height:1.5;}
+.pd-rel-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.pd-rel-price{font-size:1rem;font-weight:900;color:var(--gold);font-family:'Tajawal',sans-serif;}
+.pd-rel-actions{display:flex;gap:6px;}
+.pd-rel-btn-cart{background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.3);color:var(--gold);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.pd-rel-btn-cart:hover{background:rgba(245,200,66,.25);}
+.pd-rel-btn-view{background:var(--gold);color:#0a0a0f;border:none;padding:6px 14px;border-radius:8px;font-size:.75rem;font-weight:800;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s;}
+.pd-rel-btn-view:hover{background:var(--gold2);}
+/* Cat-ripple on prod-card */
+.prod-ripple{position:absolute;width:20px;height:20px;border-radius:50%;background:rgba(245,200,66,.2);pointer-events:none;transform:scale(0);animation:rippleOut .65s ease-out forwards}
+@keyframes rippleOut{0%{transform:scale(0);opacity:.5;}100%{transform:scale(5);opacity:0;}}
+/* ══ STICKY BAR ══ */
+/* ══ SKELETON LOADING ══ */
+@keyframes skeletonShimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.pd-skeleton-card{pointer-events:none;cursor:default}
+.pd-skel-img{height:130px;border-radius:14px 14px 0 0;background:linear-gradient(90deg,var(--d3) 25%,rgba(255,255,255,.06) 50%,var(--d3) 75%);background-size:200% 100%;animation:skeletonShimmer 1.5s infinite}
+.pd-skel-body{padding:12px;display:flex;flex-direction:column;gap:8px}
+.pd-skel-line{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--d3) 25%,rgba(255,255,255,.06) 50%,var(--d3) 75%);background-size:200% 100%;animation:skeletonShimmer 1.5s infinite}
+.pd-skel-w80{width:80%}.pd-skel-w60{width:60%}.pd-skel-w40{width:40%}
+.pd-skeleton-card:nth-child(2) .pd-skel-img,.pd-skeleton-card:nth-child(2) .pd-skel-line{animation-delay:.15s}
+.pd-skeleton-card:nth-child(3) .pd-skel-img,.pd-skeleton-card:nth-child(3) .pd-skel-line{animation-delay:.3s}
+.pd-skeleton-card:nth-child(4) .pd-skel-img,.pd-skeleton-card:nth-child(4) .pd-skel-line{animation-delay:.45s}
+.pd-bar{position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(10,10,15,.97);backdrop-filter:blur(16px);border-top:1px solid rgba(245,200,66,.2);padding:10px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 -8px 32px rgba(0,0,0,.5)}
+/* الشريط السفلي الثابت — للجوال فقط، بما إن الديسكتوب عنده أزرار الشراء ثابتة بجانب المنتج */
+@media(min-width:769px){.pd-bar{display:none}}
+.pd-bar-wa{background:rgba(37,211,102,.14);border:1px solid rgba(37,211,102,.35);color:#25D366;width:38px;height:38px;min-width:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;text-decoration:none}
+.pd-bar-wa:hover{background:rgba(37,211,102,.25)}
+.pd-trust-mobile{display:none}
+@media(max-width:768px){
+.pd-trust-mobile{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.pd-trust-badges{display:flex;gap:8px;flex-wrap:wrap}
+.pd-trust-badge{flex:1;min-width:0;background:var(--d3);border:1px solid rgba(245,200,66,.15);border-radius:10px;padding:8px 6px;text-align:center;font-size:.68rem;font-weight:700;color:var(--muted);line-height:1.4}
+.pd-trust-badge b{display:block;color:var(--gold);font-size:.78rem;margin-bottom:2px}
+.pd-pay-icons{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--d3);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:8px 10px;flex-wrap:wrap}
+.pd-pay-icons svg{height:16px;width:auto;opacity:.85}
+}
+.pd-bar-prod{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.pd-bar-name{font-weight:700;font-size:.86rem;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd-bar-price{font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.05rem;color:var(--gold)}
+.pd-bar-qty{display:flex;align-items:center;gap:7px;background:var(--d3);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:5px 8px}
+.pd-bar-qty button{background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.2);color:var(--gold);width:28px;height:28px;border-radius:6px;cursor:pointer;font-size:.9rem;font-weight:700;transition:all .15s;display:flex;align-items:center;justify-content:center}
+.pd-bar-qty button:hover{background:rgba(245,200,66,.25)}
+.pd-bar-qty span{min-width:22px;text-align:center;font-weight:700;color:var(--txt);font-size:.9rem}
+.pd-bar-btns{display:flex;gap:8px}
+.pd-bar-cart{background:var(--d3);border:1px solid rgba(245,200,66,.35);color:var(--gold);padding:9px 18px;border-radius:9px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s;white-space:nowrap}
+.pd-bar-cart:hover{background:rgba(245,200,66,.12)}
+.pd-bar-buy{background:var(--gold);border:none;color:var(--d1);padding:9px 22px;border-radius:9px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer;transition:all .2s;white-space:nowrap}
+.pd-bar-buy:hover{background:var(--gold2,#ffe87a);transform:translateY(-1px);box-shadow:0 4px 16px rgba(245,200,66,.3)}
+.pd-btn-buy:disabled, .pd-bar-buy:disabled, .pd-btn-cart:disabled, .pd-bar-cart:disabled, .pd-btn-wish:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+.pd-btn-cart:disabled, .pd-bar-cart:disabled {
+  border-color:rgba(255,255,255,.1);
+}
+/* ══ FOOTER ══ */
+.pd-footer{margin-top:60px;background:var(--d2);border-top:1px solid rgba(255,255,255,.06)}
+.pd-footer-top{text-align:center;padding:18px;border-bottom:1px solid rgba(255,255,255,.05)}
+.pd-footer-top a{color:var(--muted);font-size:.88rem;transition:color .2s}.pd-footer-top a:hover{color:var(--gold)}
+.pd-footer-social{display:flex;justify-content:center;gap:12px;padding:18px;border-bottom:1px solid rgba(255,255,255,.05)}
+.pd-soc{width:42px;height:42px;border-radius:50%;background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;transition:all .2s;text-decoration:none}
+.pd-soc:hover{background:rgba(245,200,66,.12);border-color:var(--gold);color:var(--gold)}
+.pd-footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px;padding:32px 5%}
+@media(max-width:860px){.pd-footer-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.pd-footer-grid{grid-template-columns:1fr}}
+.pd-footer-brand p{color:var(--muted);font-size:.82rem;line-height:1.7;margin-top:10px;max-width:260px}
+.pd-footer-col h4{font-weight:700;font-size:.9rem;margin-bottom:12px}
+.pd-footer-col ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.pd-footer-col a{color:var(--muted);font-size:.82rem;transition:color .2s}.pd-footer-col a:hover{color:var(--gold)}
+.pd-footer-btm{border-top:1px solid rgba(255,255,255,.06);padding:16px 5%;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.pd-footer-btm p{color:var(--muted);font-size:.76rem}
+.pd-admin-lock{display:flex;align-items:center;gap:8px;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:10px;padding:8px 12px;cursor:pointer;transition:all .25s;margin-top:12px}
+.pd-admin-lock:hover{background:rgba(124,58,237,.18);border-color:rgba(168,85,247,.5)}
+.pd-admin-lock .lock-text{font-size:.78rem;font-weight:700;color:var(--ac2)}.pd-admin-lock .lock-sub{font-size:.68rem;color:var(--muted);display:block;margin-top:1px}
+/* ══ SHINE EFFECT على المنتجات ══ */
+.prod-card{position:relative;overflow:hidden}
+/* ── Shimmer sweep on hover (مثل cat-card) ── */
+.prod-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.06) 50%,transparent 60%);
+  background-size:200% 100%;background-position:200% 0;
+  transition:background-position .5s ease;
+  pointer-events:none;z-index:5;
+}
+.prod-card:hover::before{background-position:-200% 0;}
+.prod-card::after{
+  content:'';position:absolute;top:-60%;left:-60%;width:40%;height:200%;
+  background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.18) 50%,transparent 60%);
+  transform:skewX(-10deg);
+  animation:shineMove 3.5s ease-in-out infinite;
+  pointer-events:none;z-index:10;
+}
+@keyframes shineMove{
+  0%{left:-60%;opacity:0}
+  10%{opacity:1}
+  40%{left:130%;opacity:1}
+  41%,100%{left:130%;opacity:0}
+}
+/* Rotating border glow on hover (مثل cat-card) */
+@property --pd-a{syntax:'<angle>';initial-value:0deg;inherits:false;}
+@keyframes pdRotateBorder{0%{--pd-a:0deg;}100%{--pd-a:360deg;}}
+.prod-card .prod-card-glow{
+  content:'';
+  position:absolute;
+  inset:-2px;
+  border-radius:18px;
+  background:conic-gradient(from var(--pd-a,0deg),transparent 60%,var(--gold) 75%,rgba(255,232,122,.9) 82%,var(--gold) 90%,transparent 100%);
+  opacity:0;
+  z-index:0;
+  transition:opacity .3s;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  mask-composite:exclude;
+  padding:2px;
+  pointer-events:none;
+}
+.prod-card:hover .prod-card-glow{
+  opacity:1;
+  animation:pdRotateBorder 2s linear infinite;
+}
+/* ══ شكل المنتج مثل الصورة (بطاقة عمودية احترافية) ══ */
+.prods-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+.prod-card{
+  background:var(--d2);
+  border:1px solid rgba(255,255,255,.07);
+  border-radius:16px;
+  overflow:hidden;
+  cursor:pointer;
+  transition:transform .22s,box-shadow .22s,border-color .22s;
+  display:flex;flex-direction:column;
+}
+.prod-card:hover{
+  transform:translateY(-8px) scale(1.03);
+  box-shadow:0 20px 45px rgba(0,0,0,.55),0 0 28px rgba(245,200,66,.18),inset 0 1px 0 rgba(245,200,66,.1);
+  border-color:rgba(245,200,66,.55);
+  background:linear-gradient(145deg,var(--d3),rgba(245,200,66,.04));
+}
+.prod-card:active{transform:translateY(-2px) scale(.98);}
+.prod-img{
+  background:linear-gradient(135deg,var(--d3),var(--d4));
+  display:flex;align-items:center;justify-content:center;
+  min-height:130px;position:relative;overflow:hidden;
+  border-radius:14px 14px 0 0;
+}
+.prod-img img{width:100%;height:130px;object-fit:cover;border-radius:14px 14px 0 0}
+.prod-img span{font-size:3.2rem;filter:drop-shadow(0 4px 12px rgba(245,200,66,.25))}
+.prod-badge{
+  position:absolute;top:8px;right:8px;
+  background:var(--red);color:#fff;
+  font-size:.62rem;font-weight:700;padding:3px 8px;border-radius:6px;z-index:2;
+}
+.wish-btn{
+  position:absolute;top:8px;left:8px;
+  background:rgba(0,0,0,.4);border:none;color:#fff;
+  width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.9rem;
+  display:flex;align-items:center;justify-content:center;transition:all .2s;z-index:2;
+}
+.wish-btn:hover{background:rgba(245,200,66,.8);color:var(--d1)}
+.prod-info{padding:12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.prod-name{font-weight:700;font-size:.86rem;color:var(--txt);line-height:1.3}
+.prod-desc{font-size:.73rem;color:var(--muted);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.prod-price{font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.1rem;color:var(--gold)}
+.prod-btns{display:flex;gap:6px;margin-top:auto}
+.btn-buy{
+  background:var(--gold);color:var(--d1);border:none;
+  padding:7px 10px;border-radius:8px;font-family:'Cairo',sans-serif;
+  font-weight:700;font-size:.75rem;cursor:pointer;flex:1;transition:all .2s;
+}
+.btn-buy:hover{background:var(--gold2,#ffe87a)}
+.btn-to-cart{
+  background:transparent;border:1.5px solid rgba(245,200,66,.4);color:var(--gold);
+  padding:7px 10px;border-radius:8px;font-family:'Cairo',sans-serif;
+  font-weight:700;font-size:.75rem;cursor:pointer;transition:all .2s;
+}
+.btn-to-cart:hover{background:rgba(245,200,66,.1)}
+/* زر حذف السؤال */
+.pdqa-del-btn{
+  background:none;border:none;color:var(--red);cursor:pointer;
+  font-size:.72rem;padding:2px 6px;border-radius:4px;margin-top:6px;
+  opacity:.6;transition:opacity .2s;display:inline-flex;align-items:center;gap:3px;
+}
+.pdqa-del-btn:hover{opacity:1;background:rgba(239,68,68,.1)}
+
+@media(max-width:768px){
+.pd-wrap{padding:18px 4% 140px}.pd-icon-el{font-size:80px}.pd-title{font-size:1.35rem}.pd-price-el{font-size:1.75rem}
+.pd-actions{flex-direction:column;gap:8px}
+.pd-bar{flex-wrap:wrap;padding:10px 4%;justify-content:center;left:8px;right:8px;border-radius:16px 16px 0 0;max-width:calc(100% - 16px)}
+.pd-bar-prod{width:100%;text-align:center}
+.pd-bar-qty{justify-content:center}
+.pd-bar-btns{width:100%;justify-content:center}
+.pdrev-summary{padding:16px}.pdrev-list{padding:12px 16px;max-height:calc(100vh - 420px)}.pdrev-add-btn{padding:12px 16px}.pdrev-form{padding:16px}.pdqa-sec{padding:12px 16px 20px}
+}
+@media(max-width:480px){
+.pd-icon-el{font-size:64px}.pd-bar-cart,.pd-bar-buy{flex:1;text-align:center}.pdrev-tab{font-size:.78rem;padding:12px 8px}
+.pdrev-add-btn{flex-direction:column;align-items:flex-start;gap:10px}
+.pdrev-fbtns{flex-direction:column}
+.pdrev-fbtns button{width:100%}
+.pdrev-form{padding:18px 16px}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ✦ ترقية التصميم — طبقة عرض عالمية فوق الأساس الحالي
+   لا تكسر أي id/دالة جافاسكربت، فقط ترفع مستوى العرض البصري.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* -- إيقاع مسافات أوسع بين الأقسام الرئيسية -- */
+.pd-wrap{padding-top:36px}
+.pd-grid{gap:44px;margin-bottom:56px}
+@media(max-width:860px){.pd-grid{gap:28px;margin-bottom:36px}}
+.pd-rev-sec{margin-top:64px}
+.pd-related{margin-top:64px}
+#pd-device-checker{margin-top:40px!important}
+
+/* -- الشريط العلوي: نص أدق وحرف متباعد أنيق -- */
+.pd-bc{font-size:.76rem;letter-spacing:.2px;margin-bottom:28px}
+
+/* -- مسرح الصورة: عمق حقيقي بدل خلفية مسطحة -- */
+.pd-img{
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(245,200,66,.09), transparent 60%),
+    radial-gradient(90% 70% at 15% 100%, rgba(124,58,237,.14), transparent 65%),
+    linear-gradient(180deg, #0d0d13 0%, #16151f 55%, #100f16 100%);
+  box-shadow:0 40px 100px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.04), inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.pd-img::after{
+  /* نسيج حبيبي خفيف — يكسر التسطح الرقمي البحت */
+  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+}
+.pd-icon-el{
+  font-size:132px;
+  filter:drop-shadow(0 18px 34px rgba(0,0,0,.55)) drop-shadow(0 0 46px rgba(245,200,66,.16));
+}
+/* ظل "منصة عرض" أسفل الأيقونة مباشرة — إحساس بثقل وحضور حقيقي */
+.pd-img::before{background:radial-gradient(ellipse 55% 60% at 50% 46%,rgba(124,58,237,.16),transparent 72%)}
+#pd-img-panel::after{
+  content:'';position:absolute;left:50%;bottom:9%;width:34%;height:14px;
+  background:radial-gradient(ellipse closest-side, rgba(0,0,0,.5), transparent 75%);
+  transform:translateX(-50%) scaleX(1.4);z-index:2;pointer-events:none;
+  filter:blur(2px);
+}
+
+/* -- الفئة (eyebrow) + العنوان: حضور أقوى بلا ثقل زائد -- */
+.pd-cat{
+  display:inline-flex;align-items:center;gap:8px;font-size:.7rem;letter-spacing:2.2px;
+}
+.pd-cat::before{content:'';width:16px;height:2px;background:var(--gold);display:inline-block;border-radius:2px}
+.pd-title{
+  font-size:clamp(1.65rem,3.4vw,2.35rem);
+  letter-spacing:-.01em;
+  text-wrap:balance;
+}
+
+/* -- صف السعر: رقم البطل بدل نص عادي -- */
+.pd-price-row{gap:14px;margin-top:2px}
+.pd-price-el{
+  font-size:clamp(2.1rem,4vw,2.7rem);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.015em;
+  background:linear-gradient(180deg,var(--gold2,#ffe87a),var(--gold));
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 18px rgba(245,200,66,.18));
+}
+.pd-oldprice-el{font-size:1.05rem;align-self:center}
+.pd-meta{
+  background:rgba(255,255,255,.025);backdrop-filter:blur(6px);
+  border-radius:12px;
+}
+
+/* -- الوصف: أقرب لبطاقة اقتباس أنيقة -- */
+.pd-desc-el{
+  background:linear-gradient(135deg,rgba(124,58,237,.09),rgba(245,200,66,.03));
+  border-radius:4px 14px 14px 4px;
+  font-size:.92rem;
+}
+
+/* -- شبكة الحقائق السريعة: بطاقات بحافة علوية مميّزة -- */
+.pd-quick-card{
+  position:relative;border-radius:16px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  transition:transform .25s ease,border-color .25s ease;
+}
+.pd-quick-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  opacity:.7;
+}
+.pd-quick-card:hover{transform:translateY(-3px);border-color:rgba(245,200,66,.3)}
+.pd-quick-card div{font-size:.72rem;letter-spacing:.3px}
+.pd-quick-card strong{font-size:1rem;font-family:'Tajawal',sans-serif}
+
+/* -- "ليش تشتري من نكستور؟" → شريط ثقة بالأيقونات بدل قائمة نقطية عامة -- */
+.pd-why-buy{
+  background:linear-gradient(160deg,rgba(124,58,237,.1),rgba(124,58,237,.03));
+  border-radius:18px;padding:6px;
+}
+.pd-why-buy h3{
+  font-family:'Tajawal',sans-serif;font-weight:900;font-size:.95rem;
+  padding:12px 14px 4px;margin:0;
+}
+.pd-why-buy ul{display:flex;flex-direction:column;gap:2px;padding:6px}
+.pd-why-buy li{
+  display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;
+  transition:background .2s ease;padding-left:0;
+}
+.pd-why-buy li:hover{background:rgba(255,255,255,.035)}
+.pd-why-buy li::before{
+  content:'✓';position:static;
+  width:26px;height:26px;flex-shrink:0;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:900;
+  background:rgba(245,200,66,.14);color:var(--gold);
+}
+
+/* -- التبويبات وخطوات الشراء: عمق أهدأ، حدود أوضح -- */
+.pd-tabpanel{border-radius:4px 16px 16px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
+.pd-steps{border-radius:18px}
+
+/* -- أزرار الفعل: وزن وثقل أكبر -- */
+.pd-btn-buy,.pd-btn-cart,.pd-btn-wish{border-radius:13px;font-size:.95rem;padding:15px 0;letter-spacing:.2px}
+.pd-btn-buy{box-shadow:0 10px 28px -8px rgba(245,200,66,.35)}
+.pd-btn-buy:hover{box-shadow:0 14px 36px -6px rgba(245,200,66,.45)}
+
+/* -- قسم التقييمات: رأس أكثر ثقة -- */
+.pdrev-score{font-size:3.4rem;letter-spacing:-.02em}
+.pdrev-summary{padding:26px 28px}
+
+/* -- الأسئلة الشائعة: أكورديون سلس بدل قطع فوري -- */
+.pd-faq-item{transition:border-color .25s ease}
+.pd-faq-item:hover{border-color:rgba(245,200,66,.22)!important}
+.pd-faq-q{transition:color .2s ease}
+.pd-faq-q:hover{color:var(--gold)!important}
+.pd-faq-icon{transition:transform .3s cubic-bezier(.34,1.3,.64,1)!important}
+.pd-faq-item.open .pd-faq-icon{transform:rotate(135deg)}
+.pd-faq-a{
+  display:grid!important;grid-template-rows:0fr;
+  transition:grid-template-rows .32s cubic-bezier(.4,0,.2,1),opacity .25s ease,padding .32s ease;
+  opacity:0;overflow:hidden;padding-top:0!important;padding-bottom:0!important;
+}
+.pd-faq-a>*{min-height:0;overflow:hidden}
+.pd-faq-item.open .pd-faq-a{grid-template-rows:1fr;opacity:1;padding-bottom:14px!important}
+
+/* -- عنوان قسم "قد يعجبك أيضاً" بحضور أقوى -- */
+.pd-rel-title{font-size:clamp(1.3rem,2.4vw,1.7rem);letter-spacing:-.01em}
+
+@media(max-width:768px){
+  .pd-wrap{padding-top:20px}
+  .pd-price-el{font-size:2.1rem}
+  #pd-img-panel::after{display:none}
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   ✦ لمسات عالمية إضافية — تفاعل دقيق، لا يكسر أي دالة موجودة
+   ═══════════════════════════════════════════════════════════════ */
+
+/* -- حلقة تركيز واضحة لكل عنصر تفاعلي (إتاحة + احترافية) -- */
+.pd-btn-buy:focus-visible,.pd-btn-cart:focus-visible,.pd-btn-wish:focus-visible,
+.pd-tab:focus-visible,.pd-faq-q:focus-visible,.pd-bar-buy:focus-visible,.pd-bar-cart:focus-visible{
+  outline:2px solid var(--gold);outline-offset:3px;border-radius:8px;
+}
+
+/* -- ضغط الأزرار: تجاوب لمسي حقيقي بدل تحوّل لون فقط -- */
+.pd-btn-buy:active,.pd-bar-buy:active{transform:scale(.97)}
+.pd-btn-cart:active,.pd-bar-cart:active{transform:scale(.97)}
+.pd-btn-wish:active{transform:scale(.94)}
+
+/* -- المفضلة: نبضة قلب قصيرة لحظة الإضافة (احتفالية خفيفة، بلا إزعاج) -- */
+.pd-btn-wish.pop{animation:wishPop .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes wishPop{
+  0%{transform:scale(1)}
+  35%{transform:scale(1.14)}
+  60%{transform:scale(.96)}
+  100%{transform:scale(1)}
+}
+
+/* -- التبويبات: مؤشر منزلق بدل خط ثابت تحت الزر النشط -- */
+.pd-tabs{position:relative}
+.pd-tab-indicator{
+  position:absolute;bottom:-1px;height:2px;background:var(--gold);
+  border-radius:2px;transition:left .32s cubic-bezier(.4,0,.2,1),width .32s cubic-bezier(.4,0,.2,1);
+  box-shadow:0 0 10px rgba(245,200,66,.5);
+}
+.pd-tab{border-bottom-color:transparent!important}
+
+/* -- خطوات الشراء: خط ربط عمودي يوحّد التسلسل بصرياً -- */
+.pd-steps-list{position:relative;padding-inline-start:0}
+.pd-step{position:relative}
+.pd-step-n{position:relative;z-index:1}
+.pd-step:not(:last-child)::after{
+  content:'';position:absolute;top:26px;right:12.5px;width:1px;height:calc(100% + 4px);
+  background:linear-gradient(180deg,rgba(245,200,66,.35),rgba(245,200,66,.05));
+}
+
+/* -- الصور الرمزية بالتقييمات: مربّع ناعم بدل دائرة كاملة (أقل عمومية) -- */
+.pdrev-av{border-radius:30% 70% 65% 35%/40% 35% 65% 60%}
+
+/* -- شارة التوفير: تنبيه صفقة حقيقي بدل حبة لون ثابتة -- */
+.pd-save-badge{
+  background:linear-gradient(135deg,rgba(239,68,68,.16),rgba(245,200,66,.16));
+  border:1px solid rgba(245,200,66,.3);
+  position:relative;overflow:hidden;
+}
+.pd-save-badge::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);
+  animation:saveSheen 2.6s ease-in-out infinite;
+}
+@keyframes saveSheen{0%,100%{transform:translateX(-120%)}50%{transform:translateX(120%)}}
+
+/* -- ظهور تدريجي عند الوصول بالتمرير — الأقسام الرئيسية -- */
+.pd-reveal{opacity:0;transform:translateY(22px);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1)}
+.pd-reveal.in{opacity:1;transform:translateY(0)}
+
+/* -- إضاءة تتبع الفأرة فوق مسرح الصورة (لمسة تفاعلية فاخرة) -- */
+#pd-img-panel{--mx:50%;--my:50%}
+#pd-img-panel::before{
+  content:'';position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;
+  background:radial-gradient(320px circle at var(--mx) var(--my),rgba(245,200,66,.14),transparent 70%);
+  transition:opacity .3s ease;
+}
+#pd-img-panel:hover::before{opacity:1}
+
+@media(max-width:768px){
+  .pd-step:not(:last-child)::after{display:none}
+  #pd-img-panel::before{display:none}
+}
+</style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-right-wrap">
+    <button class="hamburger" id="hamburger" onclick="toggleDrawer()"><span></span><span></span><span></span></button>
+    <button class="btn-cart" id="cart-btn" onclick="openCart()">🛒 <span class="cart-count" id="cart-count">0</span></button>
+    <button class="btn-sm" id="cur-btn" onclick="toggleCurrency()">BHD</button>
+    <button class="btn-sm" id="account-nav-btn" onclick="handleAccountBtn()" title="حسابي">👤</button>
+  </div>
+  <div class="nav-center"></div>
+  <div class="nav-left">
+    <div class="logo"><a href="index.html"></a></div>
+    <ul class="nav-links">
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="products.html">المنتجات</a></li>
+      <li><a href="products.html#categories">الأقسام</a></li>
+      <li><a href="products.html#reviews">التقييمات</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="nav-placeholder"></div>
+
+<div class="drawer-ov" id="drawer-ov" onclick="closeDrawer()"></div>
+<div class="side-drawer" id="side-drawer">
+  <div class="drawer-header">
+    <div style="flex:1"></div>
+    <button class="drawer-close-btn" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-nav">
+    <div class="drawer-section-lbl" id="dr-main-lbl">القائمة الرئيسية</div>
+    <a href="index.html" onclick="closeDrawer()"><span class="di">🏠</span><span>الرئيسية</span></a>
+    <a href="products.html" onclick="closeDrawer()"><span class="di">🛍️</span><span>المنتجات</span></a>
+    <a href="products.html#categories" onclick="closeDrawer()"><span class="di">🗂️</span><span>الأقسام</span></a>
+    <a href="products.html#reviews" onclick="closeDrawer()"><span class="di">⭐</span><span>التقييمات</span></a>
+    <div class="drawer-divider"></div>
+    <a href="faq.html" onclick="closeDrawer()"><span class="di">❓</span><span>الأسئلة الشائعة</span></a>
+    <a href="contact.html" onclick="closeDrawer()"><span class="di">✉️</span><span>اتصل بنا</span></a>
+  </div>
+</div>
+
+<div class="cart-ov" id="cart-ov" onclick="closeCart()"></div>
+
+<!-- LOADER -->
+<div id="nx-loader" style="position:fixed;inset:0;background:var(--d1);z-index:9999;display:flex;align-items:center;justify-content:center;">
+  <div class="nx-loader-ring"></div>
+</div>
+
+<div class="orb-bg"><div class="orb3"></div></div>
+
+<!-- NAVBAR removed from this page per user request -->
+
+<!-- Admin panel من shared.js (يحمله تلقائياً) -->
+<div class="admin-ov" id="admin-ov"></div>
+
+<!-- hidden qty input -->
+<input type="hidden" id="quantity-input" value="1">
+
+<!-- ══ PRODUCT DETAIL ══ -->
+<div class="pd-wrap" id="pd-wrap">
+
+  <div class="pd-bc" id="pd-bc">
+    <a href="index.html">🏠 الرئيسية</a><span>›</span>
+    <a href="products.html" id="pd-bc-cat-link">المنتجات</a><span id="pd-bc-cat-sep" style="display:none">›</span>
+    <span id="pd-bc-cat" style="display:none"></span>
+    <span>›</span>
+    <span class="cur" id="pd-bc-name">تفاصيل المنتج</span>
+  </div>
+
+  <div class="pd-grid">
+
+    <div class="pd-img-col">
+      <!-- IMAGE -->
+      <div class="pd-img" id="pd-img-panel">
+        <div class="pd-img-glow"></div>
+        <div class="pd-icon-el" id="pd-icon">🛍️</div>
+        <div class="pd-img-badge" id="pd-badge" style="display:none"></div>
+      </div>
+
+      <!-- شارات الثقة + طرق الدفع — تظهر بالجوال فقط -->
+      <div class="pd-trust-mobile">
+        <div class="pd-trust-badges">
+          <div class="pd-trust-badge"><b>⚡ توصيل سريع</b>خلال دقيقة</div>
+          <div class="pd-trust-badge"><b>✅ متوفر دائماً</b>مخزون جاهز</div>
+          <div class="pd-trust-badge"><b>🛡️ ضمان</b>استبدال ٧ أيام</div>
+        </div>
+        <div class="pd-pay-icons" aria-label="طرق الدفع المتاحة">
+          <svg viewBox="0 0 48 16" aria-label="Visa"><text x="0" y="13" font-family="Arial,sans-serif" font-weight="700" font-size="14" fill="#60a5fa">VISA</text></svg>
+          <svg viewBox="0 0 32 20" aria-label="Mastercard"><circle cx="12" cy="10" r="8" fill="#eb001b" opacity=".85"/><circle cx="20" cy="10" r="8" fill="#f79e1b" opacity=".85"/></svg>
+          <svg viewBox="0 0 70 16" aria-label="PayPal"><text x="0" y="13" font-family="Arial,sans-serif" font-weight="700" font-size="13" fill="#60a5fa">PayPal</text></svg>
+          <svg viewBox="0 0 40 16" aria-label="Apple Pay"><text x="0" y="13" font-family="Arial,sans-serif" font-weight="700" font-size="12" fill="#e5e7eb"> Pay</text></svg>
+        </div>
+      </div>
+
+      <div class="pd-right-panel">
+        <div class="pd-quick-grid">
+          <div class="pd-quick-card"><div>النوع</div><strong id="pd-type">منتج مجاني</strong></div>
+          <div class="pd-quick-card"><div>التوصيل</div><strong id="pd-delivery">توصيل رقمي فوري</strong></div>
+          <div class="pd-quick-card"><div>المنصة</div><strong id="pd-platform">ذكاء اصطناعي</strong></div>
+          <div class="pd-quick-card"><div>الوقت المتوقع</div><strong id="pd-delivery-time">خلال دقيقة</strong></div>
+        </div>
+        <div class="pd-why-buy">
+          <h3>ليش تشتري من نكستور؟</h3>
+          <ul>
+            <li>تسليم فوري بعد الطلب بدون انتظار طويل</li>
+            <li>دعم واتساب مباشر ٢٤/٧ لأي سؤال أو مساعدة</li>
+            <li>ضمان استبدال أو استرداد ٧ أيام بدون أسئلة</li>
+            <li>منتجاتنا موثوقة ومجربة من آلاف العملاء</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- INFO -->
+    <div class="pd-info">
+      <div class="pd-cat" id="pd-cat"></div>
+      <h1 class="pd-title" id="pd-name">المنتج</h1>
+
+      <div class="pd-meta" id="pd-meta">
+        <span class="pd-stars-el" id="pd-stars">☆☆☆☆☆</span>
+        <span class="pd-rev-count" id="pd-revcount">(0 تقييم)</span>
+        <span class="pd-avail">
+          <span class="avail-dot" id="pd-avdot"></span>
+          <span class="avail-txt" id="pd-avail">متوفر</span>
+        </span>
+        <span class="pd-sold-el" id="pd-sold"></span>
+      </div>
+
+      <!-- Product Verification Badge -->
+      <div style="margin-top:6px;margin-bottom:12px">
+        <span id="pd-verify-badge" style="display:none;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.3);color:var(--grn);font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:6px;display:inline-flex;align-items:center;gap:4px">✓ منتج موثوق</span>
+      </div>
+
+      <div class="pd-price-row">
+        <span class="pd-price-el" id="pd-price">$0.00</span>
+        <span class="pd-oldprice-el" id="pd-oldprice" style="display:none"></span>
+      </div>
+      <div class="pd-highlight-row">
+        <span class="pd-save-badge" id="pd-save-badge" style="display:none"></span>
+        <span class="pd-stock-urgency" id="pd-stock-urgency">متوفر الآن - تسليم فوري</span>
+      </div>
+      <div class="pd-countdown-banner" id="pd-countdown" style="display:none">
+        <strong>عرض محدود:</strong> ينتهي خلال <span id="pd-countdown-time">00:00:00</span>
+      </div>
+
+      <div class="pd-desc-el" id="pd-desc">وصف المنتج سيظهر هنا</div>
+
+      <!-- Info Tabs -->
+      <div>
+        <div class="pd-tabs">
+          <button class="pd-tab on" data-tab="details" onclick="pdTab('details',this)">تفاصيل</button>
+          <button class="pd-tab" data-tab="features" onclick="pdTab('features',this)">مزايا</button>
+          <button class="pd-tab" data-tab="how" onclick="pdTab('how',this)">كيفية الاستخدام</button>
+          <button class="pd-tab" data-tab="guarantee" onclick="pdTab('guarantee',this)">الضمان</button>
+          <span class="pd-tab-indicator" id="pd-tab-indicator"></span>
+        </div>
+        <div class="pd-tabpanel" id="pd-tabpanel">...</div>
+      </div>
+
+      <!-- Steps -->
+      <div class="pd-steps">
+        <div class="pd-steps-title">🛒 خطوات الشراء</div>
+        <ol class="pd-steps-list" id="pd-steps-list">
+          <li class="pd-step"><span class="pd-step-n">1</span><span>اختر المنتج وادفع</span></li>
+          <li class="pd-step"><span class="pd-step-n">2</span><span>استلم الكود فوراً على بريدك</span></li>
+          <li class="pd-step"><span class="pd-step-n">3</span><span>فعّل واستمتع!</span></li>
+        </ol>
+      </div>
+
+      <!-- Qty -->
+      <div class="pd-qty-row">
+        <span class="pd-qty-lbl">الكمية:</span>
+        <div class="pd-qty-ctrl">
+          <button type="button" onclick="pdQty(-1)">−</button>
+          <span id="pd-qty">1</span>
+          <button type="button" onclick="pdQty(1)">+</button>
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="pd-actions">
+        <button type="button" class="pd-btn-buy" onclick="pdBuyNow()">⚡ اشتري الآن</button>
+        <button type="button" class="pd-btn-cart" onclick="pdAddCart();setTimeout(pdOpenCart,150)">السلة</button>
+        <button type="button" class="pd-btn-wish" id="pd-wish-btn" onclick="pdToggleWishlist()">♡ أضف للمفضلة</button>
+      </div>
+
+      <!-- Share Row -->
+      <div class="pd-share-row">
+        <span class="pd-share-lbl">شارك:</span>
+        <div class="pd-share-btns">
+          <button class="pd-share-btn pd-share-wa" onclick="pdShareWhatsApp()" title="مشاركة عبر واتساب">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            واتساب
+          </button>
+          <button type="button" class="pd-share-btn pd-share-link" onclick="pdShareCopyLink(this)" title="نسخ الرابط">
+            🔗 نسخ الرابط
+          </button>
+        </div>
+        <span class="pd-share-copy-msg" id="share-copy-msg" role="status" aria-live="polite">✅ تم النسخ!</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ REVIEWS & Q&A ══ -->
+  <div class="pd-rev-sec" id="pd-rev-sec">
+
+    <div class="pdrev-tabs">
+      <button type="button" class="pdrev-tab on" id="rtab-rev" onclick="pdRevTab('rev')">
+        ⭐ التقييمات <span class="pdrev-badge" id="rev-cnt">0</span>
+      </button>
+      <button type="button" class="pdrev-tab" id="rtab-qa" onclick="pdRevTab('qa')">
+        💬 الأسئلة والأجوبة <span class="pdrev-badge" id="qa-cnt">0</span>
+      </button>
+    </div>
+
+    <!-- REVIEWS PANEL -->
+    <div id="panel-rev">
+      <div class="pdrev-summary">
+        <div>
+          <div class="pdrev-score" id="rev-avg">—</div>
+          <div class="pdrev-score-stars" id="rev-avg-stars">☆☆☆☆☆</div>
+          <div class="pdrev-score-tot" id="rev-tot">0 تقييم</div>
+          <div class="pdrev-verified" id="rev-verified-info">🔒 فقط المشترين الموثوقين يمكنهم إضافة تقييم</div>
+        </div>
+        <div class="pdrev-bars">
+          <div class="pdrev-bar-row"><span>5★</span><div class="pdrev-bar-track"><div class="pdrev-bar-fill" id="pb5" style="width:0%"></div></div><span class="pdrev-bar-pct" id="pp5">0%</span></div>
+          <div class="pdrev-bar-row"><span>4★</span><div class="pdrev-bar-track"><div class="pdrev-bar-fill" id="pb4" style="width:0%;background:var(--ac2)"></div></div><span class="pdrev-bar-pct" id="pp4">0%</span></div>
+          <div class="pdrev-bar-row"><span>3★</span><div class="pdrev-bar-track"><div class="pdrev-bar-fill" id="pb3" style="width:0%;background:#a0a0a0"></div></div><span class="pdrev-bar-pct" id="pp3">0%</span></div>
+          <div class="pdrev-bar-row"><span>2★</span><div class="pdrev-bar-track"><div class="pdrev-bar-fill" id="pb2" style="width:0%;background:#f59e0b"></div></div><span class="pdrev-bar-pct" id="pp2">0%</span></div>
+          <div class="pdrev-bar-row"><span>1★</span><div class="pdrev-bar-track"><div class="pdrev-bar-fill" id="pb1" style="width:0%;background:var(--red)"></div></div><span class="pdrev-bar-pct" id="pp1">0%</span></div>
+        </div>
+      </div>
+      <div class="pdrev-sort-row">
+        <span>ترتيب حسب:</span>
+        <select class="pdrev-sort" id="rev-sort" onchange="pdRenderRevs()">
+          <option value="newest">الأحدث</option>
+          <option value="highest">الأعلى تقييماً</option>
+          <option value="lowest">الأقل تقييماً</option>
+        </select>
+        <span id="rev-sort-lbl" style="margin-right:auto"></span>
+      </div>
+      <div class="pdrev-list" id="rev-list">
+        <div class="pdrev-empty">لا توجد تقييمات لهذا المنتج بعد</div>
+      </div>
+      <button type="button" class="pdrev-add-btn" onclick="pdToggleRevForm()" id="rev-add-btn">
+        <span style="font-size:1.2rem">✍️</span>
+        <span id="rev-add-lbl">أضف تقييمك</span>
+        <span class="pdrev-lock" id="rev-lock">🔒 للمشترين فقط</span>
+      </button>
+      <div id="rev-verify-msg" style="margin-top:10px;font-size:.82rem;color:var(--muted);line-height:1.5;">أدخل بريدك الإلكتروني للتحقق من الشراء.</div>
+      <div class="pdrev-form" id="rev-form" style="display:none">
+        <div style="margin-bottom:12px"><label class="pdrev-flabel">اسمك</label><input class="pdrev-finput" id="rf-name" placeholder="أدخل اسمك"></div>
+        <div style="margin-bottom:12px"><label class="pdrev-flabel">بريدك الإلكتروني (للتحقق من الشراء)</label><input class="pdrev-finput" type="email" id="rf-email" placeholder="example@email.com" oninput="pdUpdateReviewEmail()"></div>
+        <div style="margin-bottom:12px"><label class="pdrev-flabel">تقييمك</label><textarea class="pdrev-finput" id="rf-txt" rows="3" placeholder="اكتب تجربتك مع هذا المنتج..."></textarea></div>
+        <div style="margin-bottom:12px">
+          <label class="pdrev-flabel">التقييم بالنجوم</label>
+          <div class="pdrev-fstars">
+            <span class="pdrev-fstar" onclick="pdStar(1)" id="prs1">★</span>
+            <span class="pdrev-fstar" onclick="pdStar(2)" id="prs2">★</span>
+            <span class="pdrev-fstar" onclick="pdStar(3)" id="prs3">★</span>
+            <span class="pdrev-fstar" onclick="pdStar(4)" id="prs4">★</span>
+            <span class="pdrev-fstar" onclick="pdStar(5)" id="prs5">★</span>
+          </div>
+        </div>
+        <div class="pdrev-fbtns">
+          <button type="button" class="pdrev-submit" onclick="pdSubmitRev()">نشر التقييم</button>
+          <button type="button" class="pdrev-cancel" onclick="pdToggleRevForm()">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Q&A PANEL -->
+    <div id="panel-qa" style="display:none">
+      <div class="pdqa-sec">
+        <div class="pdqa-stats">
+          <div><div class="pdqa-rec" id="qa-rec">100%</div><div style="font-size:.75rem;margin-top:2px">أوصوا بالمنتج</div></div>
+          <div style="font-size:.78rem"><strong id="qa-total">0</strong> سؤال</div>
+        </div>
+        <div class="pdqa-ask">
+          <input class="pdqa-inp" id="qa-inp" placeholder="اكتب سؤالك هنا...">
+          <button type="button" class="pdqa-send" onclick="pdSubmitQ()">إرسال</button>
+        </div>
+        <div class="pdqa-list" id="qa-list">
+          <div class="pdqa-empty">لا توجد أسئلة بعد. كن أول من يسأل!</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FAQ SECTION -->
+  <div class="pd-faq-sec" id="pd-faq-sec" style="margin-top:48px;background:var(--d2);border:1px solid rgba(245,200,66,.12);border-radius:20px;overflow:hidden;">
+    <div class="pd-faq-hdr" style="padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.07);background:var(--d3);">
+      <h3 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.3rem;color:var(--txt);margin:0;display:flex;align-items:center;gap:10px;">
+        <span style="color:#f5c842;">❓</span> الأسئلة الشائعة
+      </h3>
+    </div>
+    <div class="pd-faq-list" style="padding:16px 24px;">
+      <div class="pd-faq-item" style="background:var(--d3);border:1px solid rgba(255,255,255,.05);border-radius:12px;margin-bottom:12px;overflow:hidden;">
+        <button class="pd-faq-q" onclick="pdToggleFaq(this)" style="width:100%;background:none;border:none;text-align:right;padding:14px 16px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.9rem;color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+          <span>هل الكود يصل فوراً؟</span>
+          <span class="pd-faq-icon" style="color:var(--gold);font-size:1.2rem;">+</span>
+        </button>
+        <div class="pd-faq-a" style="display:none;padding:0 16px 14px;color:var(--muted);font-size:.85rem;line-height:1.6;">
+          نعم، يصل الكود خلال أقل من دقيقة بعد الدفع. في حالات نادرة جداً، قد يصل خلال 5-10 دقائق بسبب ازدحام الخادم.
+        </div>
+      </div>
+      <div class="pd-faq-item" style="background:var(--d3);border:1px solid rgba(255,255,255,.05);border-radius:12px;margin-bottom:12px;overflow:hidden;">
+        <button class="pd-faq-q" onclick="pdToggleFaq(this)" style="width:100%;background:none;border:none;text-align:right;padding:14px 16px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.9rem;color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+          <span>ماذا أفعل إذا لم يعمل الكود؟</span>
+          <span class="pd-faq-icon" style="color:var(--gold);font-size:1.2rem;">+</span>
+        </button>
+        <div class="pd-faq-a" style="display:none;padding:0 16px 14px;color:var(--muted);font-size:.85rem;line-height:1.6;">
+          إذا لم يعمل الكود، تواصل معنا فوراً عبر الواتساب أو البريد الإلكتروني. سنقوم باستبداله أو إعادة المبلغ كاملاً خلال 7 أيام من الشراء.
+        </div>
+      </div>
+      <div class="pd-faq-item" style="background:var(--d3);border:1px solid rgba(255,255,255,.05);border-radius:12px;margin-bottom:12px;overflow:hidden;">
+        <button class="pd-faq-q" onclick="pdToggleFaq(this)" style="width:100%;background:none;border:none;text-align:right;padding:14px 16px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.9rem;color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+          <span>هل الدفع آمن؟</span>
+          <span class="pd-faq-icon" style="color:var(--gold);font-size:1.2rem;">+</span>
+        </button>
+        <div class="pd-faq-a" style="display:none;padding:0 16px 14px;color:var(--muted);font-size:.85rem;line-height:1.6;">
+          نعم، جميع المعاملات مشفرة بأعلى مستويات الأمان. نستخدم بوابات دفع موثوقة ولا نحتفظ ببيانات بطاقتك الائتمانية.
+        </div>
+      </div>
+      <div class="pd-faq-item" style="background:var(--d3);border:1px solid rgba(255,255,255,.05);border-radius:12px;margin-bottom:12px;overflow:hidden;">
+        <button class="pd-faq-q" onclick="pdToggleFaq(this)" style="width:100%;background:none;border:none;text-align:right;padding:14px 16px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.9rem;color:var(--txt);cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+          <span>هل يمكنني استخدام الكود على أكثر من جهاز؟</span>
+          <span class="pd-faq-icon" style="color:var(--gold);font-size:1.2rem;">+</span>
+        </button>
+        <div class="pd-faq-a" style="display:none;padding:0 16px 14px;color:var(--muted);font-size:.85rem;line-height:1.6;">
+          يعتمد ذلك على سياسة المنصة. معظم المنتجات تسمح باستخدام واحد، لكن بعضها يدعم عدة أجهزة. تحقق من تفاصيل المنتج.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RELATED -->
+  <div class="pd-related" id="pd-related-sec">
+    <div class="pd-rel-hdr">
+      <div class="pd-rel-title"><span class="dot"></span> قد يعجبك أيضاً</div>
+    </div>
+    <div class="hcar-wrap">
+    <!-- Skeleton placeholders -->
+    <div class="prods-grid" id="pd-related-skeleton" aria-hidden="true">
+      <div class="prod-card pd-skeleton-card"><div class="pd-skel-img"></div><div class="pd-skel-body"><div class="pd-skel-line pd-skel-w80"></div><div class="pd-skel-line pd-skel-w60"></div><div class="pd-skel-line pd-skel-w40"></div></div></div>
+      <div class="prod-card pd-skeleton-card"><div class="pd-skel-img"></div><div class="pd-skel-body"><div class="pd-skel-line pd-skel-w80"></div><div class="pd-skel-line pd-skel-w60"></div><div class="pd-skel-line pd-skel-w40"></div></div></div>
+      <div class="prod-card pd-skeleton-card"><div class="pd-skel-img"></div><div class="pd-skel-body"><div class="pd-skel-line pd-skel-w80"></div><div class="pd-skel-line pd-skel-w60"></div><div class="pd-skel-line pd-skel-w40"></div></div></div>
+      <div class="prod-card pd-skeleton-card"><div class="pd-skel-img"></div><div class="pd-skel-body"><div class="pd-skel-line pd-skel-w80"></div><div class="pd-skel-line pd-skel-w60"></div><div class="pd-skel-line pd-skel-w40"></div></div></div>
+    </div>
+    <div class="prods-grid" id="pd-related-grid" style="display:none;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px"></div>
+    </div>
+
+  <!-- 🤖 AI Recommendations -->
+  <div id="pd-ai-recs" class="nx-recs-widget" style="margin-top:24px"></div>
+
+<!-- ✅ زر السلة العائم في صفحة تفاصيل المنتج -->
+
+
+<!-- ✅ فاحص الجهاز في صفحة المنتج -->
+<div id="pd-device-checker" style="margin-top:32px;background:linear-gradient(135deg,rgba(124,58,237,.08),rgba(168,85,247,.05));border:1px solid rgba(168,85,247,.2);border-radius:16px;padding:18px 16px">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+    <span style="font-size:1.3rem">🎮</span>
+    <strong style="font-family:'Tajawal',sans-serif;font-size:.95rem">هل جهازك يشغّل هذه اللعبة؟</strong>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center">
+    <select id="pd-dc-device" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:.87rem;outline:none;width:100%" onchange="pdCheckDevice()">
+      <option value="">— اختر نوع جهازك —</option>
+      <option value="ps5">PlayStation 5</option>
+      <option value="ps4">PlayStation 4</option>
+      <option value="ps4pro">PlayStation 4 Pro</option>
+      <option value="pc">PC / Windows</option>
+      <option value="mobile">Mobile / موبايل</option>
+      <option value="xbox_x">Xbox Series X/S</option>
+      <option value="xbox_one">Xbox One</option>
+    </select>
+    <div id="pd-dc-badge" style="display:none;min-width:80px;padding:10px 14px;border-radius:10px;text-align:center;font-weight:800;font-size:.85rem"></div>
+  </div>
+  <div id="pd-dc-msg" style="display:none;margin-top:10px;font-size:.82rem;color:var(--muted);line-height:1.6"></div>
+</div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="pd-footer">
+  <div class="pd-footer-top">
+    <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">العودة إلى أعلى ↑</a>
+  </div>
+  <div class="pd-footer-social">
+    <a href="https://www.tiktok.com/@nextor.store" target="_blank" class="pd-soc" title="تيك توك">♪</a>
+    <a href="https://twitter.com/nextorstore" target="_blank" class="pd-soc" title="تويتر/X">𝕏</a>
+    <a href="https://www.instagram.com/nextorsto" target="_blank" class="pd-soc" title="انستغرام">📸</a>
+  </div>
+  <div class="pd-footer-grid">
+    <div class="pd-footer-brand">
+      <a href="index.html" class="logo" style="font-size:1.6rem">🛍️</a>
+      <p>نكستور — متجرك الرقمي الأول في البحرين. نوفر لك أفضل الاشتراكات الرقمية والألعاب بأسعار لا تُنافس وتسليم فوري.</p>
+    </div>
+    <div class="pd-footer-col">
+      <h4>روابط تهمك</h4>
+      <ul>
+        <li><a href="warranty.html">الضمان الذهبي</a></li>
+        <li><a href="about.html">من نحن</a></li>
+        <li><a href="refund.html">سياسة الاسترداد</a></li>
+        <li><a href="terms.html">الشروط والأحكام</a></li>
+      </ul>
+    </div>
+    <div class="pd-footer-col">
+      <h4>خدمة العملاء</h4>
+      <ul>
+        <li><a href="https://wa.me/97333507769" target="_blank">📱 واتساب</a></li>
+        <li><a href="#" onclick="if(typeof openOrderTracker==='function')openOrderTracker();return false;">🔍 تتبع طلبك</a></li>
+        <li><a href="#" onclick="if(typeof openMyOrders==='function')openMyOrders();return false;">📦 طلباتي</a></li>
+        <li><a href="https://www.instagram.com/nextorsto" target="_blank">📸 انستغرام</a></li>
+      </ul>
+    </div>
+
+  </div>
+  <div class="pd-footer-btm">
+    <p>جميع الحقوق محفوظة © نكستور ٢٠٢٥</p>
+    <div class="pay-icons">
+      <span class="pay-ic">VISA</span><span class="pay-ic">Mastercard</span>
+      <span class="pay-ic">PayPal</span><span class="pay-ic">Benefit</span>
+    </div>
+  </div>
+</div>
+
+<!-- STICKY BAR -->
+<div class="pd-bar">
+  <a class="pd-bar-wa" href="https://wa.me/97333507769" target="_blank" title="تواصل معنا عبر واتساب" aria-label="تواصل معنا عبر واتساب">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+  <div class="pd-bar-prod">
+    <div class="pd-bar-name" id="bar-name">اسم المنتج</div>
+    <div class="pd-bar-price" id="bar-price">$0.00</div>
+  </div>
+  <div class="pd-bar-qty">
+    <button type="button" onclick="pdQty(-1)">−</button>
+    <span id="bar-qty">1</span>
+    <button type="button" onclick="pdQty(1)">+</button>
+  </div>
+  <div class="pd-bar-btns">
+    <button class="pd-bar-cart" onclick="pdAddCart();setTimeout(pdOpenCart,150)">🛒 السلة</button>
+    <button class="pd-bar-buy" onclick="pdBuyNow()">⚡ اشتري الآن</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ <span data-t="added_cart">تمت الإضافة إلى السلة!</span></div>
+
+
+<!-- ══ CART PANEL (injected from index) ══ -->
+<div class="cart-panel" id="cart-panel">
+  <div class="cart-hdr"><h3 id="cart-title">🛒 السلة</h3><button class="cart-close" onclick="closeCart()">✕</button></div>
+  <!-- PROGRESS BAR -->
+  <div class="checkout-progress" id="cart-progress">
+    <div class="cp-step done" id="cp-1"><div class="cp-num">✓</div><span>السلة</span></div>
+    <div class="cp-line done"><div class="cp-line-fill"></div></div>
+    <div class="cp-step active" id="cp-2"><div class="cp-num">2</div><span>الدفع</span></div>
+    <div class="cp-line" id="cp-line-2"><div class="cp-line-fill"></div></div>
+    <div class="cp-step" id="cp-3"><div class="cp-num">3</div><span>التأكيد</span></div>
+    <div class="cp-line" id="cp-line-3"><div class="cp-line-fill"></div></div>
+    <div class="cp-step" id="cp-4"><div class="cp-num">4</div><span>✅ استلام</span></div>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty" id="cart-empty"><span class="cart-empty-icon">🛒</span><div style="font-weight:700;margin-bottom:5px" id="ce-title">السلة فارغة</div><div style="font-size:.8rem" id="ce-sub">أضف منتجات للبدء</div></div>
+  </div>
+  <div class="cart-ftr" id="cart-ftr" style="display:none">
+    <div class="cart-total"><span class="cart-total-lbl" id="cart-total-lbl">المجموع</span><span class="cart-total-p" id="cart-total-p">$0.00</span></div>
+    <button class="btn-checkout" id="btn-checkout" onclick="checkoutFromCart()">💳 إتمام الطلب</button>
+    <button class="btn-clear" id="btn-clear" onclick="clearCart()">🗑️ تفريغ السلة</button>
+  </div>
+</div>
+
+<!-- CHECKOUT -->
+<div class="co-bg" id="co-bg" onclick="closeCoOnBg(event)">
+  <div class="co-box">
+    <div id="co-main">
+      <h3 id="co-title">إتمام الطلب</h3>
+      <p id="co-sub">أكمل بياناتك لإتمام عملية الشراء</p>
+      <div class="co-prod"><div class="co-prod-icon" id="co-icon"></div><div><div class="co-prod-name" id="co-name"></div><div class="co-prod-price" id="co-price"></div></div></div>
+      <!-- Checkout progress -->
+      <div id="co-steps" style="display:flex;align-items:center;justify-content:center;gap:0;margin-bottom:18px">
+        <div class="co-step-item active" id="cstep-1"><span class="co-step-num">1</span><span class="co-step-lbl">بياناتك</span></div>
+        <div class="co-step-line"></div>
+        <div class="co-step-item" id="cstep-2"><span class="co-step-num">2</span><span class="co-step-lbl">الدفع</span></div>
+        <div class="co-step-line"></div>
+        <div class="co-step-item" id="cstep-3"><span class="co-step-num">3</span><span class="co-step-lbl">تأكيد</span></div>
+      </div>
+      <div class="co-field"><label id="co-email-lbl">البريد الإلكتروني</label><input type="email" id="co-email" placeholder="example@email.com" aria-label="البريد الإلكتروني"></div>
+      <div class="co-field"><label id="co-phone-lbl">رقم الهاتف (اختياري)</label><input type="tel" id="co-phone" placeholder="+973 XXXX XXXX" aria-label="رقم الهاتف"></div>
+      <div id="co-pay-section">
+      <div class="co-field">
+        <label id="co-pay-lbl">طريقة الدفع</label>
+        <div class="pay-opts">
+          <div class="pay-opt benefit-opt" id="pay-benefit" onclick="selPay(this,'benefit')" style="order:-1"><span class="pay-icon-big">🇧🇭</span><span>Benefit Pay</span><span style="font-size:.6rem;color:var(--ac2);font-weight:700;display:block;margin-top:2px">⭐ الأسرع</span></div>
+          <div class="pay-opt" id="pay-visa" onclick="selPay(this,'visa')"><span class="pay-icon-big">💳</span><span>Visa / MC</span></div>
+          <div class="pay-opt paypal-opt" id="pay-paypal" onclick="selPay(this,'paypal')"><span class="pay-icon-big">🅿️</span><span>PayPal</span></div>
+          <div class="pay-opt" id="pay-bank" onclick="selPay(this,'bank')"><span class="pay-icon-big">🏛️</span><span>تحويل بنكي</span></div>
+        </div>
+      </div>
+      <!-- Benefit info box -->
+      <div class="benefit-info" id="benefit-info">
+        <p id="benefit-msg" style="margin-bottom:10px">ادفع مباشرةً عبر تطبيق Benefit البحريني:</p>
+        <!-- Benefit reference number -->
+        <div style="background:linear-gradient(135deg,rgba(168,85,247,.15),rgba(124,58,237,.1));border:2px solid rgba(168,85,247,.4);border-radius:12px;padding:12px 16px;margin-bottom:12px;text-align:center">
+          <div style="font-size:.72rem;color:var(--muted);margin-bottom:4px">🔖 رقم طلب Benefit الخاص بك</div>
+          <div id="benefit-ref-num" style="font-family:monospace;font-size:1.3rem;font-weight:900;color:var(--ac2);letter-spacing:3px;margin-bottom:6px">—</div>
+          <div style="font-size:.7rem;color:rgba(168,85,247,.8)">أذكر هذا الرقم عند التواصل لتأكيد طلبك</div>
+          <button onclick="copyBenefitRef()" style="margin-top:8px;background:rgba(168,85,247,.2);border:1px solid rgba(168,85,247,.4);color:var(--ac2);padding:4px 14px;border-radius:6px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s">📋 نسخ الرقم</button>
+        </div>
+        <button type="button" id="benefit-pay-btn" onclick="openBenefitPay()" style="width:100%;background:linear-gradient(135deg,#6B21A8,#4C1D95);color:#fff;border:none;padding:13px 20px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .2s;margin-bottom:10px" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+          <span style="font-size:1.4rem">🇧🇭</span> ادفع الآن عبر Benefit Pay
+        </button>
+        <div style="background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.2);border-radius:8px;padding:10px 14px;font-size:.78rem;color:var(--muted);line-height:1.8">
+          <div style="color:var(--txt);font-weight:700;margin-bottom:4px">📋 تعليمات Benefit Pay:</div>
+          <div>١. احفظ رقم طلبك أعلاه</div>
+          <div>٢. اضغط "ادفع الآن" لفتح التطبيق</div>
+          <div>٣. أكد المبلغ <span id="benefit-amount-display" style="color:var(--ac2);font-weight:700"></span></div>
+          <div>٤. أرسل لنا إشعار الدفع + رقم طلبك على الواتساب</div>
+        </div>
+        <a id="benefit-wa-link" href="https://wa.me/97333507769" target="_blank" style="display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--grn);font-weight:700;font-size:.84rem;text-decoration:none">📱 واتساب لتأكيد الطلب</a>
+      </div>
+            <!-- PayPal info -->
+      <div class="paypal-info" id="paypal-info">
+        <p id="paypal-msg">ادفع بأمان عبر PayPal بالضغط على الزر:</p>
+        <a href="https://paypal.me/a7med092" target="_blank" rel="noopener" style="display:block;margin-top:10px;margin-bottom:6px;text-decoration:none;">
+          <button type="button" style="width:100%;background:linear-gradient(135deg,#0070ba,#003087);color:#fff;border:none;padding:13px 20px;border-radius:10px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:opacity .2s;" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">
+            <span style="font-size:1.3rem">🅿️</span> ادفع الآن عبر PayPal
+          </button>
+        </a>
+        <p style="font-size:.76rem;color:var(--muted);margin-top:8px;line-height:1.6" id="paypal-note">بعد إتمام الدفع، أرسل لنا إيصال PayPal على الواتساب لتفعيل طلبك.</p>
+        <a href="https://wa.me/97333507769" target="_blank" style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;color:var(--grn);font-weight:700;font-size:.84rem;">📱 تواصل معنا على الواتساب</a>
+      </div>
+      <!-- Visa/MC info -->
+      <div id="visa-info" style="display:none;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.3);border-radius:10px;padding:14px;margin-bottom:14px;animation:fdUp .25s ease">
+        <p style="font-size:.84rem;color:var(--txt);line-height:1.7;margin-bottom:10px">💳 للدفع بالبطاقة البنكية (Visa / Mastercard)، تواصل معنا على الواتساب وسنرسل لك رابط الدفع الآمن:</p>
+        <a href="https://wa.me/97333507769?text=مرحباً، أريد الدفع بالبطاقة البنكية Visa/Mastercard" target="_blank" style="display:block;text-align:center;background:linear-gradient(135deg,#1a56db,#1e40af);color:#fff;padding:11px;border-radius:10px;font-weight:700;font-size:.88rem;text-decoration:none">💬 تواصل لرابط الدفع الآمن</a>
+      </div>
+      <!-- Bank transfer info -->
+      <div id="co-bank-wrap" style="display:none;background:var(--d3);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:14px;margin-bottom:14px;animation:fdUp .25s ease">
+        <p style="font-size:.84rem;color:var(--muted);line-height:1.7" id="co-bank-msg">للتحويل البنكي، تواصل معنا على الواتساب لاستلام تفاصيل الحساب:</p>
+        <a href="https://wa.me/97333507769" target="_blank" style="color:var(--grn);font-weight:700;font-size:.9rem;display:block;margin-top:6px">📱 +973 3350 7769</a>
+      </div>
+      </div><!-- /co-pay-section -->
+      <!-- Coupon Code -->
+      <div class="co-coupon-wrap" id="co-coupon-wrap">
+        <label style="display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px;font-weight:600" id="co-coupon-lbl">🎟️ كود الخصم (اختياري)</label>
+        <div class="co-coupon-row">
+          <input class="co-coupon-inp" id="co-coupon-inp" type="text" placeholder="أدخل كود الخصم..." autocomplete="off" oninput="this.value=this.value.toUpperCase()" onkeydown="if(event.key==='Enter')applyCoupon()">
+          <button class="co-coupon-btn" onclick="applyCoupon()" id="co-coupon-btn">تطبيق</button>
+        </div>
+        <div class="co-coupon-msg" id="co-coupon-msg"></div>
+      </div>
+      <!-- Discount summary -->
+      <div id="co-discount-row" style="display:none" class="co-discount-row">
+        <span class="co-discount-lbl">🏷️ خصم: <span id="co-discount-code-lbl"></span></span>
+        <span class="co-discount-val">-<span id="co-discount-amount"></span></span>
+      </div>
+      <div id="co-price-final-row" style="display:none" class="co-price-final">
+        <span id="co-final-lbl">السعر النهائي</span>
+        <span id="co-final-price"></span>
+      </div>
+      <!-- reCAPTCHA v3 (غير مرئي — يعمل تلقائياً، لا حاجة لأي واجهة) -->
+      <div id="co-recaptcha-wrap" style="display:none">
+        <div id="co-recaptcha-widget"></div>
+      </div>
+      <div id="co-recaptcha-error" style="display:none;color:var(--red);font-size:.78rem;text-align:center;margin-bottom:8px">⚠️ تعذّر التحقق الأمني، حاول مجدداً</div>
+      <button class="btn-complete" id="btn-complete" onclick="completeOrder()">💳 إتمام الدفع</button>
+      <button class="btn-back-co" id="btn-back-co" onclick="closeCO()">العودة للمتجر</button>
+    </div>
+    <div id="co-success" style="display:none" class="co-success">
+      <div class="tick" id="co-ok-tick">🎉</div>
+      <h4 id="co-ok-title">تم الطلب بنجاح!</h4>
+      <p id="co-ok-msg" style="margin-bottom:14px">شكراً لك! سيتم تسليم منتجك خلال دقائق على بريدك الإلكتروني.</p>
+      <!-- Order details card -->
+      <div style="background:var(--d3);border:1px solid rgba(245,200,66,.2);border-radius:14px;padding:16px;margin:14px 0;text-align:right">
+        <div id="co-order-id-box" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,.07)">
+          <button onclick="copyOrderId()" style="background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.3);color:var(--gold);padding:5px 10px;border-radius:7px;font-size:.72rem;cursor:pointer;font-family:'Cairo',sans-serif;white-space:nowrap">📋 نسخ</button>
+          <div style="text-align:left">
+            <div style="font-size:.7rem;color:var(--muted)">رقم الطلب</div>
+            <div id="co-order-id-val" style="font-family:monospace;font-size:1rem;font-weight:900;color:var(--gold);letter-spacing:1.5px">—</div>
+          </div>
+        </div>
+        <div id="co-success-details" style="display:flex;flex-direction:column;gap:7px;font-size:.82rem">
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--gold);font-weight:700" id="co-suc-prod-name"></span>
+            <span style="color:var(--muted)">المنتج</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span style="color:var(--grn);font-weight:700" id="co-suc-amount"></span>
+            <span style="color:var(--muted)">المبلغ</span>
+          </div>
+          <div style="display:flex;justify-content:space-between">
+            <span id="co-suc-pay" style="color:var(--txt)"></span>
+            <span style="color:var(--muted)">طريقة الدفع</span>
+          </div>
+          <div style="display:flex;justify-content:space-between" id="co-suc-code-row" style="display:none">
+            <span id="co-suc-code" style="font-family:monospace;color:var(--ac2);font-weight:700;background:rgba(168,85,247,.1);padding:2px 8px;border-radius:5px"></span>
+            <span style="color:var(--muted)">كود الاسترداد</span>
+          </div>
+        </div>
+      </div>
+      <!-- Email notice -->
+      <div id="co-email-notice" style="background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.2);border-radius:10px;padding:10px 14px;font-size:.78rem;color:var(--muted);margin-bottom:16px">
+        ⏳ جاري إرسال تفاصيل الطلب على بريدك...
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-complete" style="flex:1;min-width:120px" onclick="closeCOandReview()">⭐ أضف تقييمك</button>
+        <button class="btn-complete" style="flex:1;min-width:120px;background:var(--d3);color:var(--txt);border:1px solid rgba(255,255,255,.1)" onclick="closeCO()">🛍️ متابعة التسوق</button>
+      </div>
+      <button id="btn-resend-email" onclick="resendConfirmEmail()" style="width:100%;margin-top:8px;background:transparent;border:1px solid rgba(245,200,66,.2);color:var(--muted);padding:9px;border-radius:10px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s" onmouseover="this.style.borderColor='rgba(245,200,66,.5)';this.style.color='var(--gold)'" onmouseout="this.style.borderColor='rgba(245,200,66,.2)';this.style.color='var(--muted)'">📧 إعادة إرسال الإيميل</button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ADMIN -->
+
+<!-- ══ SCRIPTS ══ -->
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script src="xp-professional-system.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+<script type="module" src="firebase.js"></script>
+<script>
+// ═══════════════════════════════════════════════════
+// ── صفحة تفاصيل المنتج — product-detail2.html ──
+// ── مرتبطة بـ shared.js + firebase.js + data.js ──
+// ═══════════════════════════════════════════════════
+
+var _pdP   = null;   // المنتج الحالي
+var _pdQty = 1;      // الكمية
+var _pdStar= 0;      // نجوم التقييم
+var _pdRevTab = 'rev'; // التبويب الحالي
+
+// مفاتيح localStorage للتقييمات والأسئلة (مرتبطة بـ id المنتج)
+var _PD_REV_KEY = function(){ return 'pd_reviews_' + (_pdP ? _pdP.id : 'x'); };
+var _PD_QA_KEY  = function(){ return 'pd_qa_'      + (_pdP ? _pdP.id : 'x'); };
+
+// ─── تحميل الصفحة ───
+var _pdTargetId = null; // نحتفظ بمعرّف المنتج المطلوب عشان _pdReload يقدر يحاول من جديد حتى لو فشل أول تحميل
+window.addEventListener('load', function(){
+  var rawId = (new URLSearchParams(window.location.search).get('id') || '').trim();
+  if(!rawId){ _pdErr('المنتج غير محدد'); return; }
+  var pid = rawId;
+  var numericId = parseInt(rawId, 10);
+  if(!isNaN(numericId) && String(numericId) === rawId) pid = numericId;
+  _pdTargetId = pid;
+
+  // انتظر products جاهزة (تحمّلها firebase.js بعد data.js + shared.js)
+  // ⚠️ window.products يتعبّى فوراً من DEFAULT_PRODUCTS الثابتة (shared.js) قبل ما
+  // firebase.js يخلّص جلب/دمج منتجات Firestore (async) — فمنتج مُضاف حديثاً بلوحة
+  // الإدارة ما يكون موجود بعد بـwindow.products وقت أول فحص. فبدل ما نعرض
+  // "غير موجود" فوراً، نجرّب كذا مرة (لين ٦ ثواني) قبل ما نستسلم، وبعدين
+  // _pdReload برضو يقدر يلقاه أول ما Firestore يخلّص حتى لو وصلنا لحالة الخطأ.
+  var tries = 0;
+  var MAX_TRIES = 40; // 40 × 150ms ≈ 6 ثواني
+  function tryLoad(){
+    // حاول تحميل من localStorage أولاً (للمنتجات المضافة حديثاً بنفس الجهاز)
+    var storedProduct = null;
+    try {
+      var stored = NxStore.getItem('nx_product_' + pid);
+      if(stored) storedProduct = JSON.parse(stored);
+    } catch(e) {}
+    
+    if(storedProduct){
+      _pdP = storedProduct;
+      _pdBuild();
+      return;
+    }
+    
+    var src = (window.products && window.products.length) ? window.products : (typeof DEFAULT_PRODUCTS !== 'undefined' ? DEFAULT_PRODUCTS : []);
+    var p = (src && src.length) ? src.find(function(x){ return String(x.id) === String(pid); }) : null;
+    if(p){
+      _pdP = p;
+      _pdBuild();
+      return;
+    }
+    if(tries++ < MAX_TRIES){
+      setTimeout(tryLoad, 150);
+    } else {
+      _pdErr('المنتج غير موجود');
+    }
+  }
+  tryLoad();
+});
+
+// بعد firebase.js يحدّث products (بعد جلب/دمج Firestore) — يعيد المحاولة سواء
+// كان المنتج ظاهر أصلاً (نحدّث بياناته) أو كانت الصفحة عرضت "غير موجود" (نحاول نلقاه من جديد)
+window._pdReload = function(){
+  if(!_pdTargetId) return;
+  var src = window.products || (typeof DEFAULT_PRODUCTS !== 'undefined' ? DEFAULT_PRODUCTS : []);
+  var updated = src.find(function(x){ return String(x.id) === String(_pdTargetId); });
+  if(updated){ _pdP = updated; _pdBuild(); }
+};
+
+function _pdBuild(){
+  var p = _pdP;
+  var isEn = (typeof lang !== 'undefined' ? lang : 'ar') === 'en';
+  var productName = isEn ? (p.nameEn || p.name) : p.name;
+  var productDesc = isEn ? (p.descEn || p.longDescEn || p.desc || p.longDesc || '') : (p.desc || p.longDesc || '');
+  var productLongDesc = isEn ? (p.longDescEn || p.descEn || p.longDesc || p.desc || '') : (p.longDesc || p.desc || '');
+  var badgeText = isEn ? (p.badgeEn || p.badge || '') : (p.badge || '');
+
+  // تتبع analytics
+  try{ if(window._gtagViewItem) window._gtagViewItem(productName, p.priceUSD); }catch(e){}
+
+  // ─── Meta tags ديناميكية ───
+  var pageBase = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : window.location.href.replace(/\/[^/]*$/, '');
+  var pageUrl = pageBase + '/product-detail2.html?id=' + p.id;
+  var pageTitle = productName + ' | ' + (isEn ? 'Nextor' : 'نكستور') + ' - سريع، رخيص، مضمون';
+  var pageDesc = (productDesc || 'اشتر ' + productName + ' بأفضل الأسعار وتسليم فوري من نكستور. سريع، رخيص، مضمون.').substring(0,160);
+  var pageImg = p.img || p.img2 || '';
+  document.title = pageTitle;
+  var setM = function(id, val){ var el = document.getElementById(id); if(el) el.setAttribute('content', val); };
+  var setH = function(id, val){ var el = document.getElementById(id); if(el) el.setAttribute('href', val); };
+  setM('meta-desc', pageDesc);
+  setM('meta-keywords', productName + ', اشتراكات رقمية, سريع, رخيص, مضمون');
+  setM('og-title', pageTitle); setM('tw-title', pageTitle);
+  setM('og-desc', pageDesc);   setM('tw-desc', pageDesc);
+  setM('og-image', pageImg);   setM('tw-image', pageImg);
+  setM('og-image-w', '1200'); setM('og-image-h', '630');
+  setM('og-url', pageUrl);
+  setH('link-canonical', pageUrl);
+
+  // ─── JSON-LD Schema ─── (SEO للمنتج)
+  var avgRating = 4.8; var ratingCount = p.sold || 100;
+  try{
+    var revs = JSON.parse(NxStore.getItem('pd_reviews_'+p.id)||'[]');
+    if(revs.length > 0){
+      avgRating = revs.reduce(function(s,r){return s+r.stars;},0)/revs.length;
+      ratingCount = revs.length;
+    }
+  }catch(e){}
+  var schema = {
+    "@context":"https://schema.org",
+    "@type":"Product",
+    "name": p.name,
+    "description": pageDesc,
+    "image": pageImg,
+    "url": pageUrl,
+    "brand":{"@type":"Brand","name":"نكستور"},
+    "offers":{
+      "@type":"Offer",
+      "priceCurrency":"USD",
+      "price": p.priceUSD,
+      "availability": (p.inStock===false) ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+      "url": pageUrl,
+      "seller":{"@type":"Organization","name":"نكستور"}
+    },
+    "aggregateRating":{
+      "@type":"AggregateRating",
+      "ratingValue": avgRating.toFixed(1),
+      "reviewCount": ratingCount,
+      "bestRating":"5",
+      "worstRating":"1"
+    }
+  };
+  var schemaEl = document.getElementById('jsonld-schema');
+  if(schemaEl) schemaEl.textContent = JSON.stringify(schema);
+
+  // Recently viewed
+  try{
+    var rv = JSON.parse(NxStore.getItem('nextor_recent_v1')||'[]');
+    rv = rv.filter(function(i){ return i !== p.id; });
+    rv.unshift(p.id);
+    NxStore.setItem('nextor_recent_v1', JSON.stringify(rv.slice(0,8)));
+  }catch(e){}
+  try{ if(typeof addToRecentlyViewed === 'function') addToRecentlyViewed(p.id); }catch(e){}
+  try{ if(typeof nxTrackView === 'function') nxTrackView(p.id); }catch(e){}
+
+  // ── أيقونة / صورة ──
+  var iconEl = document.getElementById('pd-icon');
+  var imgPanel = document.getElementById('pd-img-panel');
+  if(p.img || p.img2){
+    if(imgPanel){
+      var oldImg = imgPanel.querySelector('img.pd-img-real');
+      if(oldImg) oldImg.remove();
+    }
+    var imgSrc = p.img || p.img2;
+    var img = document.createElement('img');
+    img.className = 'pd-img-real';
+    img.src = imgSrc;
+    img.alt = p.name;
+    img.onerror = function(){
+      if(this.src === p.img && p.img2){
+        this.src = p.img2;
+        return;
+      }
+      this.remove();
+      if(iconEl){
+        iconEl.style.display = '';
+        iconEl.textContent = p.icon || '🛍️';
+      }
+      if(imgPanel){
+        imgPanel.classList.remove('has-img','ratio-11','ratio-45');
+        imgPanel.style.removeProperty('--prod-bg-img');
+        imgPanel.style.removeProperty('aspect-ratio');
+      }
+    };
+    img.onload = function(){
+      if(!imgPanel || !this.naturalWidth || !this.naturalHeight) return;
+      var ratio = this.naturalWidth / this.naturalHeight;
+      imgPanel.classList.remove('ratio-11','ratio-45');
+      imgPanel.style.removeProperty('aspect-ratio');
+      if(Math.abs(ratio - 1) < 0.03){
+        imgPanel.classList.add('ratio-11');
+      } else if(Math.abs(ratio - 0.8) < 0.03){
+        imgPanel.classList.add('ratio-45');
+      } else {
+        imgPanel.style.aspectRatio = this.naturalWidth + '/' + this.naturalHeight;
+      }
+    };
+    if(iconEl){
+      iconEl.style.display = 'none';
+      iconEl.parentNode && iconEl.parentNode.appendChild(img);
+    } else if(imgPanel){
+      imgPanel.appendChild(img);
+    }
+    // ✅ تحديث الـ background glow بصورة المنتج
+    if(imgPanel){
+      imgPanel.style.setProperty('--prod-bg-img','url('+imgSrc+')');
+      imgPanel.classList.add('has-img');
+    }
+  } else if(iconEl){
+    iconEl.style.display = '';
+    iconEl.textContent = p.icon || '🛍️';
+    if(imgPanel){ imgPanel.classList.remove('has-img'); imgPanel.style.removeProperty('--prod-bg-img'); }
+  }
+
+  // باج
+  var bdg = document.getElementById('pd-badge');
+  if(bdg){ bdg.textContent = badgeText; bdg.style.display = badgeText?'block':'none'; }
+
+  // ─── Breadcrumbs ديناميكية ───
+  if(p.cat){
+    var isAr2 = (typeof lang !== 'undefined' ? lang : 'ar') === 'ar';
+    var CARS2 = window.CATS_AR || {}; var CENS2 = window.CATS_EN || {};
+    var catName = (isAr2 ? CARS2[p.cat] : CENS2[p.cat]) || p.cat;
+    var bcCat = document.getElementById('pd-bc-cat');
+    var bcSep = document.getElementById('pd-bc-cat-sep');
+    var bcLink = document.getElementById('pd-bc-cat-link');
+    if(bcCat){ bcCat.style.display=''; bcCat.innerHTML='<a href="products.html?cat='+p.cat+'" style="color:var(--muted);text-decoration:none">'+catName+'</a>'; }
+    if(bcSep){ bcSep.style.display=''; }
+    if(bcLink){ bcLink.style.display='none'; }
+  }
+
+  // قسم
+  var catEl = document.getElementById('pd-cat');
+  if(catEl && p.cat){
+    var isAr = (typeof lang !== 'undefined' ? lang : 'ar') === 'ar';
+    var CARS = window.CATS_AR || {};
+    var CENS = window.CATS_EN || {};
+    catEl.textContent = (isAr ? CARS[p.cat] : CENS[p.cat]) || p.cat;
+  }
+
+  // نصوص
+  _pdSet('pd-name',       productName);
+  _pdSet('pd-bc-name',    productName);
+  _pdSet('bar-name',      productName);
+  _pdSet('pd-desc',       productLongDesc);
+  _pdSet('pd-type',       _pdGetProductType(p));
+  _pdSet('pd-delivery',   'توصيل رقمي فوري');
+  _pdSet('pd-delivery-time', 'خلال دقيقة');
+  _pdSet('pd-platform',   _pdGetPlatformLabel(p));
+  _pdUpdateSaveBadge(p);
+  _pdUpdateWishlistButton();
+  _pdInitCountdown(p);
+  document.title = pageTitle;
+
+  // توفر
+  var inStock = p.inStock !== false;
+  var dot = document.getElementById('pd-avdot');
+  var avt = document.getElementById('pd-avail');
+  if(dot){ dot.className = 'avail-dot' + (inStock?'':' off'); }
+  if(avt){ avt.className = 'avail-txt' + (inStock?'':' off'); avt.textContent = inStock?'متوفر':'غير متوفر'; }
+  if(p.sold) _pdSet('pd-sold', '+' + p.sold + ' مبيعات');
+
+  // أسعار
+  _pdUpdatePrices();
+  _pdUpdateAvailability();
+
+  // تبويب افتراضي
+  _pdSetTab('details');
+
+  // خطوات
+  if(p.steps && p.steps.length){
+    var sl = document.getElementById('pd-steps-list');
+    if(sl) sl.innerHTML = p.steps.map(function(s,i){
+      return '<li class="pd-step"><span class="pd-step-n">'+(i+1)+'</span><span>'+s+'</span></li>';
+    }).join('');
+  }
+
+  // تقييمات وأسئلة
+  // إعادة تفعيل تحميل التقييمات والأسئلة للمنتج
+  _pdLoadRevs();
+  _pdLoadQA();
+  _pdUpdateReviewGate();
+
+  // تحميل حالة التحقق من المنتج
+  _pdLoadVerification();
+
+  // منتجات مشابهة
+  _pdRenderRelated();
+
+  // 🤖 توصيات ذكية بالذكاء الاصطناعي
+  setTimeout(function(){
+    if(typeof nxGetRecommendations === 'function' && _pdP){
+      nxGetRecommendations({ product: _pdP }).then(function(recs){
+        var container = document.getElementById('pd-ai-recs');
+        if(container && recs && recs.length && typeof nxRenderRecsWidget === 'function'){
+          nxRenderRecsWidget(container, recs);
+        }
+      });
+    }
+  }, 1000);
+
+  // ✅ فحص توافقية الجهاز تلقائياً
+  setTimeout(_pdAutoCheckDevice, 200);
+
+  // ✦ لمسات عالمية: موضعة مؤشر التبويبات + إضاءة تتبع الفأرة + ظهور تدريجي
+  setTimeout(function(){
+    var onTab = document.querySelector('.pd-tab.on');
+    if(onTab) _pdMoveTabIndicator(onTab);
+  }, 50);
+  _pdInitImageSpotlight();
+  _pdInitScrollReveal();
+}
+
+// ✦ إضاءة خفيفة تتبع الفأرة فوق مسرح صورة المنتج (لمسة تفاعلية فاخرة)
+function _pdInitImageSpotlight(){
+  var panel = document.getElementById('pd-img-panel');
+  if(!panel || panel._pdSpotlightBound) return;
+  panel._pdSpotlightBound = true;
+  panel.addEventListener('mousemove', function(e){
+    var r = panel.getBoundingClientRect();
+    panel.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    panel.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  });
+}
+
+// ✦ ظهور تدريجي للأقسام الرئيسية عند وصولها لمنطقة الرؤية أثناء التمرير
+function _pdInitScrollReveal(){
+  var targets = ['pd-rev-sec','pd-faq-sec','pd-related-sec','pd-device-checker'];
+  var els = targets.map(function(id){ return document.getElementById(id); }).filter(Boolean);
+  els.forEach(function(el){ el.classList.add('pd-reveal'); });
+  if(!('IntersectionObserver' in window)){
+    els.forEach(function(el){ el.classList.add('in'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(entry){
+      if(entry.isIntersecting){ entry.target.classList.add('in'); io.unobserve(entry.target); }
+    });
+  }, { threshold: .12, rootMargin: '0px 0px -60px 0px' });
+  els.forEach(function(el){ io.observe(el); });
+}
+
+// ─── تحديث الأسعار (عند تغيير العملة أو الكمية) ───
+window.addEventListener('currencyChanged', _pdUpdatePrices);
+function _pdUpdatePrices(){
+  if(!_pdP) return;
+  var total = _pdP.priceUSD * _pdQty;
+  var fmtFn = typeof fmt === 'function' ? fmt : function(v){ return '$' + v.toFixed(2); };
+  _pdSet('pd-price',  fmtFn(total));
+  _pdSet('bar-price', fmtFn(total));
+  var oe = document.getElementById('pd-oldprice');
+  if(oe){
+    if(_pdP.oldPriceUSD && _pdP.oldPriceUSD > _pdP.priceUSD){
+      oe.textContent = fmtFn(_pdP.oldPriceUSD * _pdQty);
+      oe.style.display = 'inline';
+    } else { oe.style.display = 'none'; }
+  }
+}
+
+function _pdUpdateAvailability(){
+  var inStock = _pdP && _pdP.inStock !== false;
+  var buyBtns = Array.prototype.slice.call(document.querySelectorAll('.pd-btn-buy, .pd-bar-buy'));
+  var cartBtns = Array.prototype.slice.call(document.querySelectorAll('.pd-btn-cart, .pd-bar-cart'));
+  var wishBtn = document.getElementById('pd-wish-btn');
+  var stockText = document.getElementById('pd-stock-urgency');
+
+  buyBtns.forEach(function(btn){
+    if(!btn) return;
+    if(!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+    btn.disabled = !inStock;
+    if(inStock){
+      btn.classList.remove('disabled');
+      btn.textContent = btn.dataset.origLabel;
+    } else {
+      btn.classList.add('disabled');
+      btn.textContent = 'غير متوفر';
+    }
+  });
+  cartBtns.forEach(function(btn){
+    if(!btn) return;
+    if(!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+    btn.disabled = !inStock;
+    if(inStock){
+      btn.classList.remove('disabled');
+      btn.textContent = btn.dataset.origLabel;
+    } else {
+      btn.classList.add('disabled');
+      btn.textContent = 'غير متاح';
+    }
+  });
+  if(wishBtn){ wishBtn.disabled = !inStock; }
+  if(stockText){ stockText.textContent = inStock ? 'متوفر الآن - تسليم فوري' : 'غير متوفر حالياً'; }
+}
+
+// ─── الكمية ───
+function pdQty(d){
+  _pdQty = Math.max(1, _pdQty + d);
+  _pdSet('pd-qty',   _pdQty);
+  _pdSet('bar-qty',  _pdQty);
+  var inp = document.getElementById('quantity-input');
+  if(inp) inp.value = _pdQty;
+  _pdUpdatePrices();
+}
+
+// ─── إضافة للسلة ← addById من shared.js ───
+function pdAddCart(){
+  if(!_pdP) return;
+  if(typeof addById === 'function'){
+    // addById يضيف 1 — نكرر حسب الكمية
+    for(var i = 0; i < _pdQty; i++) addById(_pdP.id);
+  } else {
+    // fallback مباشر
+    try{
+      var c = JSON.parse(NxStore.getItem('nextor_cart_v1')||'[]');
+      var ex = c.find(function(x){ return x.id === _pdP.id; });
+      if(ex) ex.qty = (ex.qty||1) + _pdQty;
+      else c.push({ id:_pdP.id, qty:_pdQty });
+      NxStore.setItem('nextor_cart_v1', JSON.stringify(c));
+      if(typeof updateCount === 'function') updateCount();
+      if(typeof showToast  === 'function') showToast();
+    }catch(e){}
+  }
+}
+
+// ─── اشتري الآن ← يفتح صفحة الدفع ───
+function pdBuyNow(){
+  if(!_pdP) return;
+  var checkoutProduct = Object.assign({}, _pdP, { quantity: _pdQty });
+  NxStore.setItem('checkout_product', JSON.stringify(checkoutProduct));
+  window.location.href = 'checkout.html?product=' + encodeURIComponent(_pdP.id) + '&pay=paypal';
+}
+
+function pdToggleWishlist(){
+  if(!_pdP) return;
+  if(typeof toggleWish === 'function') toggleWish(_pdP.id);
+  _pdUpdateWishlistButton();
+}
+
+function _pdUpdateWishlistButton(){
+  var btn = document.getElementById('pd-wish-btn');
+  if(!btn || !_pdP) return;
+  var inWish = (typeof wishlist !== 'undefined' && wishlist.has && wishlist.has(_pdP.id));
+  var wasActive = btn.classList.contains('active');
+  btn.classList.toggle('active', inWish);
+  btn.textContent = inWish ? '♥ من المفضلة' : '♡ أضف للمفضلة';
+  if(inWish && !wasActive){
+    btn.classList.remove('pop'); void btn.offsetWidth; // إعادة تشغيل الأنيميشن من الصفر
+    btn.classList.add('pop');
+    setTimeout(function(){ btn.classList.remove('pop'); }, 500);
+  }
+}
+
+var _pdCountdownTimer = null;
+function _pdInitCountdown(p){
+  var banner = document.getElementById('pd-countdown');
+  var timer = document.getElementById('pd-countdown-time');
+  if(!banner || !timer) return;
+  if(p.oldPriceUSD && p.oldPriceUSD > p.priceUSD){
+    banner.style.display = '';
+    var storageKey = 'pd_countdown_end_' + p.id;
+    var endTs = parseInt(NxStore.getItem(storageKey) || '0', 10);
+    if(!endTs || endTs < Date.now()){
+      endTs = Date.now() + 12 * 60 * 60 * 1000;
+      try{ NxStore.setItem(storageKey, endTs); }catch(e){}
+    }
+    if(_pdCountdownTimer) clearInterval(_pdCountdownTimer);
+    function updateCountdown(){
+      var diff = Math.max(0, endTs - Date.now());
+      var hours = Math.floor(diff / 3600000);
+      var mins = Math.floor(diff % 3600000 / 60000);
+      var secs = Math.floor(diff % 60000 / 1000);
+      timer.textContent = String(hours).padStart(2,'0') + ':' + String(mins).padStart(2,'0') + ':' + String(secs).padStart(2,'0');
+      if(diff <= 0){ banner.style.display = 'none'; clearInterval(_pdCountdownTimer); _pdCountdownTimer = null; }
+    }
+    updateCountdown();
+    _pdCountdownTimer = setInterval(updateCountdown, 1000);
+  } else {
+    banner.style.display = 'none';
+    if(_pdCountdownTimer){ clearInterval(_pdCountdownTimer); _pdCountdownTimer = null; }
+  }
+}
+
+function _pdUpdateSaveBadge(p){
+  var badge = document.getElementById('pd-save-badge');
+  if(!badge) return;
+  if(p.oldPriceUSD && p.oldPriceUSD > p.priceUSD){
+    var savePercent = Math.round((1 - (p.priceUSD / p.oldPriceUSD)) * 100);
+    badge.textContent = 'وفر ' + savePercent + '% الآن';
+    badge.style.display = '';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function _pdGetPlatformLabel(p){
+  if(!p || !p.cat) return 'رقمي';
+  var cat = String(p.cat).toLowerCase();
+  if(cat.indexOf('ps5') !== -1) return 'PS5';
+  if(cat.indexOf('ps4') !== -1) return 'PS4';
+  if(cat.indexOf('plus5') !== -1) return 'PS Plus PS5';
+  if(cat.indexOf('plus4') !== -1) return 'PS Plus PS4';
+  if(cat.indexOf('steam') !== -1 || cat === 'pc') return 'PC / Steam';
+  if(cat === 'ai') return 'ذكاء اصطناعي';
+  if(cat === 'streaming') return 'اشتراك بث';
+  if(cat === 'free') return 'مجاني';
+  return cat;
+}
+
+function _pdGetProductType(p){
+  if(!p) return 'منتج رقمي';
+  if(!p.priceUSD) return 'منتج مجاني';
+  var cat = String(p.cat||'').toLowerCase();
+  if(cat === 'ai') return 'اشتراك AI';
+  if(cat === 'streaming') return 'اشتراك بث';
+  if(cat === 'free') return 'منتج مجاني';
+  if(cat.indexOf('ps') !== -1 || cat.indexOf('plus') !== -1) return 'كود / اشتراك بلايستيشن';
+  if(cat === 'pc' || cat.indexOf('steam') !== -1) return 'كود PC';
+  return 'منتج رقمي';
+}
+
+// ─── زر السلة ← يفتح السلة ───
+function pdOpenCart(){
+  // Try multiple ways to open cart panel
+  if(typeof openCart === 'function'){
+    openCart();
+    return;
+  }
+  // Fallback: dispatch custom event
+  document.dispatchEvent(new CustomEvent('nx:openCart'));
+  // Last resort: navigate
+  setTimeout(function(){
+    var cartPanel = document.getElementById('cart-panel') || document.querySelector('.cart-panel');
+    if(cartPanel){
+      cartPanel.style.display='flex';
+      cartPanel.classList.add('open');
+    } else {
+      window.location.href = 'cart.html';
+    }
+  }, 100);
+}
+
+// ─── تبويبات المعلومات ───
+function pdTab(name, btn){
+  document.querySelectorAll('.pd-tab').forEach(function(b){ b.classList.toggle('on', b===btn); });
+  _pdMoveTabIndicator(btn);
+  var panel = document.getElementById('pd-tabpanel');
+  if(panel){ panel.classList.add('fading'); setTimeout(function(){ _pdSetTab(name); panel.classList.remove('fading'); }, 220); }
+}
+function _pdMoveTabIndicator(btn){
+  var ind = document.getElementById('pd-tab-indicator');
+  if(!ind || !btn) return;
+  ind.style.left  = btn.offsetLeft + 'px';
+  ind.style.width = btn.offsetWidth + 'px';
+}
+function _pdSetTab(name){
+  var p = document.getElementById('pd-tabpanel');
+  if(!_pdP || !p) return;
+  var isEn = (typeof lang !== 'undefined' ? lang : 'ar') === 'en';
+  if(name === 'features'){
+    var f = isEn ? (_pdP.featuresEn || _pdP.features) : _pdP.features;
+    f = f || ['جودة عالية ✅','دعم فني ٢٤/٧ 🕐','تحديثات مجانية 🔄','ضمان ذهبي ⭐'];
+    p.innerHTML = '<strong>' + (isEn ? 'Features:' : 'المزايا:') + '</strong><ul>'+f.map(function(x){ return '<li>'+x+'</li>'; }).join('')+'</ul>';
+  } else if(name === 'how'){
+    var s = isEn ? (_pdP.stepsEn || _pdP.steps) : _pdP.steps;
+    s = s || ['اشتر المنتج','احصل على الكود فوراً','فعّل واستمتع'];
+    p.innerHTML = '<strong>' + (isEn ? 'How to use:' : 'كيفية الاستخدام:') + '</strong><ol style="padding-right:18px;margin-top:8px">'+s.map(function(x){ return '<li style="margin-bottom:6px;color:var(--muted)">'+x+'</li>'; }).join('')+'</ol>';
+  } else if(name === 'guarantee'){
+    p.innerHTML = '<strong>' + (isEn ? 'Our Guarantee:' : 'ضماننا:') + '</strong><div style="margin-top:8px;"><div style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:10px;padding:12px;margin-bottom:12px;"><strong style="color:#22c55e;">✅ ضمان ذهبي 7 أيام</strong><br><span style="color:var(--muted);font-size:.85rem;">إذا لم يعمل الكود أو لم يصل، نستبدله فوراً أو نرد مبلغك كاملاً بدون أسئلة.</span></div><div style="background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.3);border-radius:10px;padding:12px;margin-bottom:12px;"><strong style="color:#f5c842;">⚡ تسليم فوري</strong><br><span style="color:var(--muted);font-size:.85rem;">تصلك الكود خلال أقل من دقيقة بعد الدفع. في حالات نادرة، خلال 5-10 دقائق.</span></div><div style="background:rgba(168,85,247,.1);border:1px solid rgba(168,85,247,.3);border-radius:10px;padding:12px;"><strong style="color:#a855f7;">🔒 أمان كامل</strong><br><span style="color:var(--muted);font-size:.85rem;">جميع المعاملات مشفرة وآمنة. لا نحتفظ ببيانات بطاقتك.</span></div></div>';
+  } else {
+    var details = isEn ? (_pdP.longDescEn || _pdP.descEn || _pdP.longDesc || _pdP.desc) : (_pdP.longDesc || _pdP.desc);
+    p.innerHTML = '<strong>' + (isEn ? 'Product Details:' : 'تفاصيل المنتج:') + '</strong><p style="margin-top:8px;color:var(--muted)">'+(details|| (isEn ? 'No additional details available.' : 'لا توجد تفاصيل إضافية.'))+'</p>';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// ══ التقييمات — مرتبطة بالمنتج ومع userReviews ══
+// ═══════════════════════════════════════════════════
+var _pdColors = [
+  'linear-gradient(135deg,#7C3AED,#4C1D95)',
+  'linear-gradient(135deg,#0891B2,#164E63)',
+  'linear-gradient(135deg,#059669,#064E3B)',
+  'linear-gradient(135deg,#D97706,#78350F)',
+  'linear-gradient(135deg,#DC2626,#7F1D1D)'
+];
+
+function _pdGetRevs(){ try{ return JSON.parse(NxStore.getItem(_PD_REV_KEY())||'[]'); }catch(e){ return []; } }
+function _pdSaveRevs(r){
+  try{ NxStore.setItem(_PD_REV_KEY(), JSON.stringify(r)); }catch(e){}
+  // Also save to Firebase
+  if(typeof window.fb_saveReviews==='function' && _pdP){
+    window.fb_saveReviews(r).catch(e=>console.warn('fb_saveReviews:', e.message));
+  }
+}
+
+function _pdLoadRevs(){
+  // Try Firebase first, then fallback to localStorage
+  if(typeof window.fb_loadReviews==='function' && _pdP){
+    window.fb_loadReviews().then(fbRevs=>{
+      if(fbRevs && Array.isArray(fbRevs) && fbRevs.length){
+        // Replace local with Firebase data
+        try{ NxStore.setItem(_PD_REV_KEY(), JSON.stringify(fbRevs)); }catch(e){}
+      }
+      pdRenderRevs();
+    }).catch(e=>{console.warn('Load reviews failed:', e.message); pdRenderRevs();});
+  } else {
+    pdRenderRevs();
+  }
+}
+
+// ═══ Auto-validate product reviews (remove non-buyers) ═══
+function _pdGetLastBuyerEmail(){
+  var email = '';
+  try{
+    email = (window._lastOrderEmail || '').toString().trim();
+    if(!email) email = (NxStore.getItem('last_order_email') || '').toString().trim();
+    if(!email) email = (NxStore.getItem('checkout_email') || '').toString().trim();
+    if(!email) email = (NxStore.getItem('order_email') || '').toString().trim();
+    if(!email) email = (NxStore.getItem('nx_last_order_email') || '').toString().trim();
+  }catch(e){}
+  return email.toLowerCase();
+}
+
+function _pdIsVerifiedBuyerEmail(email){
+  email = (email || _pdGetLastBuyerEmail() || '').toString().trim().toLowerCase();
+  if(!email) return false;
+  try{
+    if(typeof purchasedEmails !== 'undefined' && purchasedEmails && typeof purchasedEmails.has === 'function' && purchasedEmails.has(email)){
+      return true;
+    }
+    if(typeof storeStats !== 'undefined' && Array.isArray(storeStats.orders)){
+      var matched = storeStats.orders.some(function(o){
+        var em = (o.email||'').toString().toLowerCase();
+        if(em === email) return true;
+        if(Array.isArray(o.items)){
+          return o.items.some(function(it){
+            return String(it.id||it.productId||it.product||'') === String(_pdP.id);
+          });
+        }
+        if(String(o.productId||o.product||'') === String(_pdP.id)) return true;
+        return false;
+      });
+      if(matched) return true;
+    }
+    if(window._lastOrderEmail && window._lastOrderEmail.toString().toLowerCase() === email){
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+function pdUpdateReviewEmail(){
+  var email = (_pdEl('rf-email')||{}).value?.trim().toLowerCase() || _pdGetLastBuyerEmail();
+  var verified = _pdIsVerifiedBuyerEmail(email);
+  var submitBtn = document.querySelector('.pdrev-submit');
+  var note = document.getElementById('rev-verify-msg');
+  var lock = document.getElementById('rev-lock');
+  if(verified){
+    if(note) note.textContent = '✅ تم التحقق من بريدك كمشتري لهذا المنتج. يمكنك نشر التقييم الآن.';
+    if(lock) lock.textContent = '🔓 يسمح للمشترين فقط';
+  } else {
+    if(note) note.textContent = email ? '⚠️ البريد غير مرتبط بأي طلب مُسجَّل. يجب أن تكون مشترياً لإضافة تقييم.' : 'أدخل بريدك الإلكتروني للتحقق من الشراء.';
+    if(lock) lock.textContent = '🔒 للمشترين فقط';
+  }
+  if(submitBtn){
+    submitBtn.disabled = !verified;
+    submitBtn.classList.toggle('disabled', !verified);
+  }
+  return verified;
+}
+
+function _pdValidateRevs(revs){
+  return revs.filter(r=>{
+    try{
+      if(!r.email) return false;
+      var em = (r.email||'').toLowerCase();
+      var inOrders = (typeof storeStats !== 'undefined' && Array.isArray(storeStats.orders)) ? 
+        storeStats.orders.some(function(o){ return (o.email||'').toLowerCase()===em; }) : false;
+      var isVerified = (typeof purchasedEmails !== 'undefined' && purchasedEmails && typeof purchasedEmails.has === 'function' && purchasedEmails.has(em)) || inOrders;
+      return isVerified; // Keep only if buyer verified
+    }catch(e){ return false; }
+  });
+}
+
+function pdRenderRevs(){
+  var revs = _pdGetRevs();
+  // Auto-cleanup: remove non-buyers
+  revs = _pdValidateRevs(revs);
+  _pdSaveRevs(revs);
+  var sort = (document.getElementById('rev-sort')||{}).value || 'newest';
+  if(sort === 'newest')  revs = revs.slice().sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+  else if(sort==='highest') revs = revs.slice().sort(function(a,b){ return b.stars-a.stars; });
+  else revs = revs.slice().sort(function(a,b){ return a.stars-b.stars; });
+
+  var total = revs.length;
+  _pdSet('rev-cnt',       total);
+  _pdSet('rev-sort-lbl',  total + ' تقييم');
+  _pdSet('rev-tot',       total + ' تقييم');
+
+  // متوسط
+  var avg = total > 0 ? revs.reduce(function(s,r){ return s+r.stars; },0)/total : 0;
+  _pdSet('rev-avg',       avg > 0 ? avg.toFixed(1) : '—');
+  _pdSet('rev-avg-stars', '★'.repeat(Math.round(avg)) + '☆'.repeat(5-Math.round(avg)));
+  _pdSet('pd-stars',      '★'.repeat(Math.round(avg)) + '☆'.repeat(5-Math.round(avg)));
+  _pdSet('pd-revcount',   '('+total+' تقييم)');
+  var verifiedCount = revs.filter(function(r){ return !!r.verified; }).length;
+  _pdSet('rev-verified-info', verifiedCount > 0 ? '🔒 ' + verifiedCount + ' تقييمات مشترين موثوقين' : '');
+
+  // أشرطة
+  [1,2,3,4,5].forEach(function(s){
+    var cnt = revs.filter(function(r){ return r.stars===s; }).length;
+    var pct = total > 0 ? Math.round(cnt/total*100) : 0;
+    var b = document.getElementById('pb'+s); var pp = document.getElementById('pp'+s);
+    if(b) b.style.width = pct+'%'; if(pp) pp.textContent = pct+'%';
+  });
+
+  // القائمة
+  var list = document.getElementById('rev-list');
+  if(!list) return;
+  if(!total){ list.innerHTML = '<div class="pdrev-empty">لا توجد تقييمات لهذا المنتج بعد. كن أول من يقيّم!</div>'; return; }
+  list.innerHTML = revs.map(function(rv,i){
+    var stars = '★'.repeat(rv.stars)+'☆'.repeat(5-rv.stars);
+    var init = (rv.initials||(rv.name||'؟').charAt(0)).toUpperCase();
+    var col = _pdColors[(rv.name||'').charCodeAt(0)%_pdColors.length];
+    var timeLabel = typeof formatReviewTime === 'function' ? formatReviewTime(rv.ts) : (rv.date||'الآن');
+    var storeName = (typeof emailCfg!=='undefined' && emailCfg.storeName) ? emailCfg.storeName : 'نكستور';
+    var adminReplyHtml = rv.adminReply
+      ? '<div class="pdrev-admin-reply">'
+        +'<div class="pdrev-admin-badge">'
+        +'<div class="pdrev-admin-store-name">🏪 '+storeName+'</div>'
+        +'<span class="pdrev-admin-verified">✔ مشرف موثّق</span>'
+        +'</div>'
+        +'<div class="pdrev-admin-reply-txt">'+rv.adminReply+'</div>'
+        +'</div>'
+      : '';
+    var adminReplyBtn = _pdIsAdmin()
+      ? '<button onclick="pdAdminReply('+i+')" style="margin-top:8px;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.25);color:var(--gold);padding:5px 12px;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:Cairo,sans-serif;">'+(rv.adminReply?'✏️ تعديل الرد':'💬 رد المسؤول')+'</button>'
+      : '';
+    return '<div class="pdrev-item" style="animation-delay:'+(i*.05)+'s">'
+      +'<div class="pdrev-hdr">'
+      +'<div class="pdrev-av" style="background:'+col+'">'+init+'</div>'
+      +'<div class="pdrev-meta"><div class="pdrev-name">'+(rv.name||'مستخدم')+'</div><div class="pdrev-date">'+timeLabel+'</div><div class="pdrev-stars-el">'+stars+'</div></div>'
+      +'</div>'
+      +'<div class="pdrev-txt-el">'+(rv.txt||'')+'</div>'
+      +(rv.verified?'<div class="pdrev-verified-badge">✓ مشترٍ موثوق</div>':'')
+      +adminReplyHtml
+      +adminReplyBtn
+      +'</div>';
+  }).join('');
+}
+
+function pdToggleRevForm(){
+  var f = document.getElementById('rev-form');
+  var lbl = document.getElementById('rev-add-lbl');
+  if(!f) return;
+  var open = f.style.display !== 'none';
+  f.style.display = open ? 'none' : 'block';
+  if(lbl) lbl.textContent = open ? 'أضف تقييمك' : 'إخفاء النموذج';
+  if(!open){
+    pdUpdateReviewEmail();
+  }
+}
+
+function _pdUpdateReviewGate(){
+  var emailEl = _pdEl('rf-email');
+  if(emailEl && !emailEl.value){
+    emailEl.value = _pdGetLastBuyerEmail() || '';
+  }
+  pdUpdateReviewEmail();
+}
+
+function pdStar(n){
+  _pdStar = n;
+  for(var i=1;i<=5;i++){
+    var s = document.getElementById('prs'+i);
+    if(s) s.className = 'pdrev-fstar' + (i<=n?' on':'');
+  }
+}
+
+function pdSubmitRev(){
+  var name  = (_pdEl('rf-name')||{}).value?.trim();
+  var email = (_pdEl('rf-email')||{}).value?.trim().toLowerCase();
+  var txt   = (_pdEl('rf-txt')||{}).value?.trim();
+  if(!name)  { alert('أدخل اسمك'); return; }
+  if(!email||!email.includes('@')){ alert('أدخل بريدك الإلكتروني'); return; }
+  if(!txt)   { alert('اكتب تقييمك'); return; }
+  if(!_pdStar){ alert('اختر تقييمك بالنجوم'); return; }
+
+  // التحقق من كونه مشترياً
+  var isVerified = _pdIsVerifiedBuyerEmail(email);
+  try{
+    if(typeof storeStats!=='undefined' && storeStats.orders)
+      isVerified = storeStats.orders.some(function(o){ return (o.email||'').toLowerCase()===email; });
+    if(!isVerified && typeof purchasedEmails!=='undefined') isVerified = purchasedEmails.has(email);
+    if(!isVerified && window._lastOrderEmail) isVerified = window._lastOrderEmail.toLowerCase()===email;
+  }catch(e){}
+
+  var rev = {
+    name: name,
+    initials: name.charAt(0).toUpperCase(),
+    stars: _pdStar,
+    txt: txt,
+    email: email,
+    date: new Date().toISOString().slice(0,10),
+    ts: Date.now(),
+    verified: isVerified,
+    productId: _pdP ? _pdP.id : null
+  };
+
+  // حفظ في localStorage (خاص بالمنتج) - فقط إذا كان مشترياً
+  if(!isVerified){
+    alert('هذا البريد الإلكتروني غير مرتبط بأي طلب. يجب أن تكون مشترياً لإضافة تقييم.');
+    return;
+  }
+  
+  var revs = _pdGetRevs();
+  revs.push(rev);
+  _pdSaveRevs(revs);
+
+  // أيضاً في userReviews العام (يظهر في قسم التقييمات في الصفحة الرئيسية)
+  try{
+    if(typeof userReviews!=='undefined' && typeof saveReviews==='function'){
+      userReviews.push({ name:name, initials:rev.initials, stars:_pdStar, txt:txt, email:email, date:rev.date, ts:rev.ts });
+      // تطبيق التحقق التلقائي على التقييمات العامة
+      if(typeof _validateReviews==='function'){
+        userReviews = _validateReviews(userReviews);
+      }
+      saveReviews();
+    }
+  }catch(e){}
+
+  // reset النموذج
+  ['rf-name','rf-email','rf-txt'].forEach(function(id){ var el=_pdEl(id); if(el) el.value=''; });
+  _pdStar = 0;
+  for(var i=1;i<=5;i++){ var s=document.getElementById('prs'+i); if(s) s.className='pdrev-fstar'; }
+  pdToggleRevForm();
+  pdRenderRevs();
+  if(typeof showToast==='function') showToast('تم نشر تقييمك ✓');
+}
+
+// ═══════════════════════════════════════════════════
+// ══ رد المسؤول على التقييمات ══
+// ═══════════════════════════════════════════════════
+var _PD_ADMIN_EMAIL = 'fiter2729@gmail.com';
+
+function _pdIsAdmin(){
+  var cur = (window._currentAdminEmail||'').toLowerCase();
+  var sess = '';
+  try{ sess = (sessionStorage.getItem('nx_admin_email')||'').toLowerCase(); }catch(e){}
+  return cur === _PD_ADMIN_EMAIL || sess === _PD_ADMIN_EMAIL;
+}
+
+function pdAdminReply(idx){
+  var revs = _pdGetRevs();
+  var rv = revs[idx];
+  if(!rv) return;
+  var reply = prompt('اكتب ردك على تقييم ' + (rv.name||'المستخدم') + ':', rv.adminReply||'');
+  if(reply === null) return;
+  revs[idx].adminReply = reply.trim();
+  _pdSaveRevs(revs);
+  // sync to global userReviews
+  try{
+    if(typeof userReviews !== 'undefined' && typeof saveReviews === 'function'){
+      var gIdx = userReviews.findIndex(function(r){ return r.ts === rv.ts && r.name === rv.name; });
+      if(gIdx >= 0){ userReviews[gIdx].adminReply = revs[idx].adminReply; saveReviews(); }
+    }
+  }catch(e){}
+  pdRenderRevs();
+  if(typeof showToast==='function') showToast('✅ تم حفظ الرد');
+}
+
+// ═══════════════════════════════════════════════════
+// ══ الأسئلة والأجوبة ══
+// ═══════════════════════════════════════════════════
+function _pdGetQA(){ try{ return JSON.parse(NxStore.getItem(_PD_QA_KEY())||'[]'); }catch(e){ return []; } }
+function _pdSaveQA(q){
+  try{ NxStore.setItem(_PD_QA_KEY(), JSON.stringify(q)); }catch(e){}
+  // Also save to Firebase
+  if(typeof window.fb_saveProductQA==='function' && _pdP){
+    window.fb_saveProductQA(_pdP.id, q).catch(e=>console.warn('fb_saveProductQA:', e.message));
+  }
+}
+function _pdLoadQA(){
+  // Try Firebase first, then fallback to localStorage
+  if(typeof window.fb_loadProductQA==='function' && _pdP){
+    window.fb_loadProductQA(_pdP.id).then(fbQA=>{
+      if(fbQA && Array.isArray(fbQA) && fbQA.length){
+        // Replace local with Firebase data
+        try{ NxStore.setItem(_PD_QA_KEY(), JSON.stringify(fbQA)); }catch(e){}
+      }
+      _pdRenderQA();
+    }).catch(e=>{console.warn('Load Q&A failed:', e.message); _pdRenderQA();});
+  } else {
+    _pdRenderQA();
+  }
+}
+
+// ── التحقق من المنتج ──
+function _pdLoadVerification(){
+  if(!_pdP) return;
+  if(typeof window.fb_getProductVerification==='function'){
+    window.fb_getProductVerification(_pdP.id).then(function(isVerified){
+      _pdRenderVerification(isVerified);
+      // Listen for real-time updates
+      if(typeof window.fb_listenProductVerification==='function'){
+        window.fb_listenProductVerification(_pdP.id, _pdRenderVerification);
+      }
+    }).catch(function(){
+      _pdRenderVerification(false);
+    });
+  } else {
+    _pdRenderVerification(false);
+  }
+}
+
+function _pdRenderVerification(isVerified){
+  var badge = document.getElementById('pd-verify-badge');
+  if(badge){
+    if(isVerified){
+      badge.style.display = 'inline-flex';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+}
+
+function _pdCurrentUser(){
+  if(typeof _acctUser !== 'undefined' && _acctUser){
+    return String(_acctUser.email || _acctUser.name || '').trim().toLowerCase();
+  }
+  return 'زائر';
+}
+
+function _pdRenderQA(){
+  var qa = _pdGetQA();
+  // إظهار جميع الأسئلة
+  var total = qa.length;
+  _pdSet('qa-cnt',   total);
+  _pdSet('qa-total', total);
+
+  var list = document.getElementById('qa-list');
+  if(!list) return;
+  if(!total){ list.innerHTML = '<div class="pdqa-empty">لا توجد أسئلة بعد. كن أول من يسأل!</div>'; return; }
+  var reversed = qa.slice().reverse();
+  var currentUser = _pdCurrentUser();
+  list.innerHTML = reversed.map(function(item, i){
+    var origIdx = qa.length - 1 - i;
+    var itemUser = String(item.user || 'زائر').trim();
+    var itemUserId = String(item.userId || item.user || '').trim().toLowerCase();
+    var canDelete = _pdIsAdmin() || (itemUserId && itemUserId === currentUser) || (itemUser.toLowerCase() === currentUser);
+    var deleteBtn = canDelete ? '<button class="pdqa-del-btn" onclick="pdDeleteQ('+origIdx+')">🗑️ حذف</button>' : '';
+
+    var _isAdm = _pdIsAdmin();
+    var adminReplyQaBtn = _isAdm
+      ? '<button onclick="pdAdminReplyQA('+origIdx+')" style="margin-top:6px;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.25);color:var(--gold);padding:4px 11px;border-radius:7px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:Cairo,sans-serif">'+(item.a?'✏️ تعديل الرد':'💬 رد كـ Nextor Store')+'</button>'
+      : '';
+    var replyHTML = item.a
+      ? '<div class="pdqa-arow"><div style="display:flex;align-items:center;gap:6px;margin-bottom:4px"><span class="pdqa-abadge">Nextor Store ⭐</span></div><div class="pdqa-atext">'+item.a+'</div>'+(item.answeredAt?'<div style="font-size:.65rem;color:var(--muted);margin-top:3px">'+item.answeredAt+'</div>':'')+'</div>'
+      : (_isAdm ? '' : '<div style="font-size:.75rem;color:var(--muted);margin-top:6px;padding-right:16px">⏳ في انتظار الرد من فريق نكستور</div>');
+    return '<div class="pdqa-item" style="animation-delay:'+(i*.05)+'s" id="qaitem-'+origIdx+'">'
+      +'<div class="pdqa-qrow">'
+      +'<span class="pdqa-qbadge">سؤال</span>'
+      +'<div style="flex:1"><div class="pdqa-qtext">'+(item.q||'')+'</div>'
+      +'<div class="pdqa-qmeta">'+(item.user||'زائر')+' · '+(item.date||'')+'</div>'
+      +'<div style="display:flex;gap:6px;margin-top:4px">' + deleteBtn + adminReplyQaBtn + '</div>'
+      +'</div>'
+      +'</div>'
+      + replyHTML
+      +'</div>';
+  }).join('');
+}
+
+function pdDeleteQ(idx){
+  var qa = _pdGetQA();
+  var q = qa[idx];
+  if(!q) return;
+
+  var currentUser = _pdCurrentUser();
+  var itemUserId = String(q.userId || q.user || '').trim().toLowerCase();
+  var isOwner = itemUserId && itemUserId === currentUser;
+  var isAdminUser = _pdIsAdmin();
+
+  if(!isAdminUser && !isOwner){
+    alert('فقط المسؤول أو صاحب السؤال يمكنه حذفه.');
+    return;
+  }
+
+  if(!confirm('هل تريد حذف هذا السؤال بالفعل؟')) return;
+  qa.splice(idx, 1);
+  _pdSaveQA(qa);
+  _pdRenderQA();
+  if(typeof showToast==='function') showToast('✅ تم حذف السؤال');
+}
+
+
+function pdAdminReplyQA(idx){
+  if(!_pdIsAdmin()) return;
+  var qa = _pdGetQA();
+  var item = qa[idx];
+  if(!item) return;
+  
+  // إنشاء modal رد احترافي
+  var existing = document.getElementById('nx-admin-reply-modal');
+  if(existing) existing.remove();
+  
+  var modal = document.createElement('div');
+  modal.id = 'nx-admin-reply-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10000;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(8px)';
+  modal.innerHTML = '<div style="background:#0f0f1a;border:1px solid rgba(245,200,66,.25);border-radius:20px;padding:28px;max-width:480px;width:100%;font-family:Cairo,sans-serif">'+
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">'+
+      '<div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#f5c842,#e8b520);display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:900;color:#0a0a0f">N</div>'+
+      '<div><div style="font-weight:900;color:#f5c842">رد Nextor Store</div><div style="font-size:.75rem;color:#888">سيظهر كرد رسمي من المتجر</div></div>'+
+    '</div>'+
+    '<div style="background:#12121f;border-radius:10px;padding:12px;margin-bottom:14px;font-size:.82rem;color:#888;border-right:3px solid rgba(245,200,66,.3)">'+
+      '<div style="color:#aaa;margin-bottom:4px;font-size:.72rem">السؤال:</div>'+
+      (item.q||'').slice(0,120)+
+    '</div>'+
+    '<textarea id="nx-reply-txt" rows="4" placeholder="اكتب ردك هنا..." style="width:100%;padding:12px;border:1.5px solid rgba(255,255,255,.1);border-radius:10px;background:#12121f;color:#e8e8f0;font-family:Cairo,sans-serif;font-size:.88rem;resize:vertical;outline:none;box-sizing:border-box">'+(item.a||'')+'</textarea>'+
+    '<div style="display:flex;gap:8px;margin-top:12px">'+
+      '<button onclick="pdSaveAdminReply('+idx+')" style="flex:1;background:linear-gradient(135deg,#f5c842,#e8b520);color:#0a0a0f;border:none;padding:11px;border-radius:10px;font-weight:900;cursor:pointer;font-family:Cairo,sans-serif">💬 نشر الرد</button>'+
+      '<button onclick="document.getElementById(\'nx-admin-reply-modal\').remove()" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#888;padding:11px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-family:Cairo,sans-serif">إلغاء</button>'+
+    '</div>'+
+  '</div>';
+  document.body.appendChild(modal);
+  setTimeout(function(){ document.getElementById('nx-reply-txt')?.focus(); }, 100);
+}
+
+function pdSaveAdminReply(idx){
+  var txt = (document.getElementById('nx-reply-txt')?.value||'').trim();
+  if(!txt){ if(typeof showToast==='function') showToast('⚠️ اكتب ردك أولاً'); return; }
+  var qa = _pdGetQA();
+  if(!qa[idx]) return;
+  qa[idx].a = txt;
+  qa[idx].answeredBy = 'Nextor Store';
+  qa[idx].answeredAt = new Date().toLocaleDateString('ar-BH');
+  _pdSaveQA(qa);
+  document.getElementById('nx-admin-reply-modal')?.remove();
+  _pdRenderQA();
+  if(typeof showToast==='function') showToast('✅ تم نشر رد Nextor Store');
+}
+
+function pdSubmitQ(){
+  var inp = _pdEl('qa-inp');
+  var q = inp ? inp.value.trim() : '';
+  if(!q){ alert('اكتب سؤالك أولاً'); return; }
+  var qa = _pdGetQA();
+  var userName = 'زائر';
+  var email = '';
+  if(typeof _acctUser !== 'undefined' && _acctUser){
+    if(_acctUser.name) userName = _acctUser.name;
+    else if(_acctUser.email) userName = _acctUser.email.split('@')[0];
+    email = _acctUser.email || '';
+  }
+  var userId = 'زائر';
+  if(typeof _acctUser !== 'undefined' && _acctUser){
+    userId = String(_acctUser.email || _acctUser.name || userName).trim().toLowerCase();
+  }
+  
+  var newQ = { q:q, user:userName, userId:userId, date:new Date().toLocaleDateString('ar-BH'), ts:Date.now(), a:null, productId:_pdP?_pdP.id:null };
+  qa.push(newQ);
+  _pdSaveQA(qa);
+  if(inp) inp.value = '';
+  _pdRenderQA();
+  if(typeof showToast==='function') showToast('✅ تم إرسال سؤالك بنجاح!');
+  // scroll to list
+  setTimeout(function(){ var el=document.getElementById('qa-list'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }, 300);
+}
+
+// ── دالة الأدمن: الرد على سؤال (يمكن الأدمن استدعاؤها من لوحة التحكم) ──
+// الاستخدام: pdAdminAnswer(productId, questionIndex, 'نص الرد')
+window.pdAdminAnswer = function(pid, idx, answer){
+  var key = 'pd_qa_' + pid;
+  try{
+    var qa = JSON.parse(NxStore.getItem(key)||'[]');
+    if(qa[idx]){ qa[idx].a = answer; NxStore.setItem(key, JSON.stringify(qa)); }
+    if(_pdP && _pdP.id === pid) _pdRenderQA();
+  }catch(e){}
+};
+
+// ── تبويبات قسم التقييمات/الأسئلة ──
+function pdRevTab(tab){
+  _pdRevTab = tab;
+  document.getElementById('rtab-rev').className = 'pdrev-tab' + (tab==='rev'?' on':'');
+  document.getElementById('rtab-qa').className  = 'pdrev-tab' + (tab==='qa' ?' on':'');
+  document.getElementById('panel-rev').style.display = tab==='rev' ? '' : 'none';
+  document.getElementById('panel-qa').style.display  = tab==='qa'  ? '' : 'none';
+}
+
+// ── منتجات مشابهة ──
+function _pdRenderRelated(){
+  var cnt = document.getElementById('pd-related-grid');
+  var skel = document.getElementById('pd-related-skeleton');
+  if(!cnt || !_pdP) return;
+  var src = (window.products && window.products.length) ? window.products : (typeof DEFAULT_PRODUCTS !== 'undefined' ? DEFAULT_PRODUCTS : []);
+  var others = src.filter(function(p){ return p.id !== _pdP.id && p.cat === _pdP.cat; }).slice(0,4);
+  if(skel) skel.style.display = 'none';
+  cnt.style.display = '';
+  if(!others.length){ cnt.innerHTML = '<p style="color:var(--muted);padding:12px">لا توجد منتجات مشابهة حالياً.</p>'; return; }
+  var fmtFn = typeof fmt==='function' ? fmt : function(v){ return '$'+v.toFixed(2); };
+  cnt.innerHTML = others.map(function(p, i){
+    return '<div class="pd-rel-card" onclick="window.location.href=\'product-detail2.html?id='+p.id+'\'" style="animation-delay:'+(i*.08)+'s">'
+      +'<div class="pd-rel-img-wrap">'
+      +(p.img ? '<img src="'+p.img+'" alt="'+p.name+'" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:14px 14px 0 0">'
+              : '<span style="font-size:2.4rem;display:flex;align-items:center;justify-content:center;height:100%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))">'+(p.icon||'🛍️')+'</span>')
+      +(p.badge ? '<div class="pd-rel-badge">'+p.badge+'</div>' : '')
+      +'<div class="pd-rel-overlay"></div>'
+      +'</div>'
+      +'<div class="pd-rel-body">'
+      +'<div class="pd-rel-name">'+p.name+'</div>'
+      +'<div class="pd-rel-desc">'+(p.desc||'').slice(0,55)+(p.desc&&p.desc.length>55?'…':'')+'</div>'
+      +'<div class="pd-rel-footer">'
+      +'<div class="pd-rel-price">'+fmtFn(p.priceUSD)+'</div>'
+      +'<div class="pd-rel-actions">'
+      +'<button class="pd-rel-btn-cart" onclick="event.stopPropagation();if(typeof addById===\'function\')addById('+p.id+');this.textContent=\'✅\';setTimeout(()=>this.textContent=\'🛒\',1200)" title="أضف للسلة">🛒</button>'
+      +'<button class="pd-rel-btn-view" onclick="event.stopPropagation();window.location.href=\'product-detail2.html?id='+p.id+'\'">عرض</button>'
+      +'</div>'
+      +'</div>'
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+
+// ─── Error Display ───
+function _pdErr(msg){
+  var w = document.getElementById('pd-wrap');
+  if(w) w.innerHTML = '<div style="text-align:center;padding:80px 20px;color:var(--muted)">'
+    +'<div style="font-size:3rem;margin-bottom:16px">😕</div><p>'+msg+'</p>'
+    +'<a href="index.html" class="btn-primary" style="margin-top:20px;display:inline-block;padding:12px 28px;border-radius:10px;text-decoration:none">العودة للرئيسية</a></div>';
+}
+
+// ─── Ripple effect على بطاقات المنتجات المشابهة ───
+document.addEventListener('click', function(e){
+  var card = e.target.closest('.prods-grid .prod-card');
+  if(!card) return;
+  var ripple = document.createElement('div');
+  ripple.className = 'prod-ripple';
+  var rect = card.getBoundingClientRect();
+  var size = Math.max(rect.width, rect.height);
+  ripple.style.cssText = 'width:'+size+'px;height:'+size+'px;left:'+(e.clientX-rect.left-size/2)+'px;top:'+(e.clientY-rect.top-size/2)+'px;';
+  card.appendChild(ripple);
+  setTimeout(function(){ ripple.remove(); }, 700);
+});
+
+// ─── مشاركة المنتج ───
+function pdShareWhatsApp(){
+  if(!_pdP) return;
+  var base = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : window.location.href.replace(/\/[^/]*$/, '');
+  var url = base + '/product-detail2.html?id=' + _pdP.id;
+  var fmtFn = typeof fmt === 'function' ? fmt : function(v){ return '$'+v.toFixed(2); };
+  var msg = '🛍️ *' + _pdP.name + '*\n'
+    + (_pdP.desc ? _pdP.desc.substring(0,80)+'...\n' : '')
+    + '💰 السعر: ' + fmtFn(_pdP.priceUSD) + '\n'
+    + '🔗 ' + url;
+  var wa = 'https://wa.me/?text=' + encodeURIComponent(msg);
+  window.open(wa, '_blank');
+}
+
+function pdShareCopyLink(btn){
+  if(!_pdP) return;
+  var base = (window.location.origin && window.location.origin !== 'null') ? window.location.origin : window.location.href.replace(/\/[^/]*$/, '');
+  var url = base + '/product-detail2.html?id=' + _pdP.id;
+  var copyFn = function(){
+    var ta = document.createElement('textarea');
+    ta.value = url; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); } catch(e){}
+    document.body.removeChild(ta);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).catch(copyFn);
+  } else { copyFn(); }
+  var msg = document.getElementById('share-copy-msg');
+  if(msg){ msg.style.display='flex'; setTimeout(function(){ msg.style.display='none'; }, 2500); }
+}
+</script>
+<script>
+// ✅ فاحص الجهاز في صفحة المنتج
+var pdDeviceCompat = {
+  ps5:['ps5','plus','streaming','ai','pc','digital'],
+  ps4:['ps4','plus','streaming','ai','pc','digital'],
+  ps4pro:['ps4','plus','streaming','ai','pc','digital'],
+  pc:['pc','steam','ai','digital','streaming'],
+  mobile:['android','iphone','ipad','mobile','streaming','ai'],
+  xbox_x:['xbox','streaming','ai','pc'],
+  xbox_one:['xbox','streaming','ai']
+};
+
+// ✅ كشف نوع الجهاز تلقائياً بناءً على المتصفح
+function _pdAutoDetectDevice(){
+  var ua = navigator.userAgent.toLowerCase();
+  var device = '';
+  
+  if(ua.includes('playstation') || ua.includes('ps5')){
+    device = 'ps5';
+  } else if(ua.includes('playstation') || ua.includes('ps4')){
+    device = 'ps4';
+  } else if(ua.includes('xbox') && ua.includes('series')){
+    device = 'xbox_x';
+  } else if(ua.includes('xbox')){
+    device = 'xbox_one';
+  } else if(ua.includes('iphone') || ua.includes('ipad') || ua.includes('android')){
+    device = 'mobile';
+  } else if(ua.includes('windows') || ua.includes('linux') || ua.includes('mac') || ua.includes('x11')){
+    device = 'pc';
+  } else {
+    device = 'pc';
+  }
+  
+  return device;
+}
+
+// ✅ تشغيل فحص الجهاز تلقائياً عند تحميل البيانات
+function _pdAutoCheckDevice(){
+  var select = document.getElementById('pd-dc-device');
+  if(!select) return;
+  
+  if(_pdP && _pdP.devices && Array.isArray(_pdP.devices) && _pdP.devices.length > 0){
+    var allOptions = select.querySelectorAll('option');
+    var compatibleDevices = _pdP.devices;
+    var firstCompatible = null;
+    
+    allOptions.forEach(function(opt){
+      var val = opt.value;
+      if(val && compatibleDevices.includes(val)){
+        opt.style.display = '';
+        if(!firstCompatible) firstCompatible = val;
+      } else if (!val) {
+        opt.style.display = '';
+      } else {
+        opt.style.display = 'none';
+      }
+    });
+    
+    if(firstCompatible){
+      select.value = firstCompatible;
+      setTimeout(pdCheckDevice, 100);
+    } else {
+      select.value = '';
+      setTimeout(pdCheckDevice, 100);
+    }
+  } else {
+    var device = _pdAutoDetectDevice();
+    select.value = device;
+    setTimeout(pdCheckDevice, 100);
+  }
+}
+
+function pdCheckDevice(){
+  var device = document.getElementById('pd-dc-device').value;
+  var badge = document.getElementById('pd-dc-badge');
+  var msg = document.getElementById('pd-dc-msg');
+  if(!device){ badge.style.display='none'; msg.style.display='none'; return; }
+
+  var cat = (_pdP && _pdP.cat) ? _pdP.cat.toLowerCase() : '';
+  var name = (_pdP && _pdP.name) ? _pdP.name.toLowerCase() : '';
+  var works = false;
+
+  if(_pdP && _pdP.devices && Array.isArray(_pdP.devices) && _pdP.devices.length > 0){
+    works = _pdP.devices.includes(device);
+  } else {
+    var compat = pdDeviceCompat[device] || [];
+    works = compat.some(function(k){ return cat.includes(k) || name.includes(k); });
+  }
+
+  if(cat && (cat.includes('ai') || cat.includes('sub') || cat.includes('coupon') || cat.includes('streaming') || cat.includes('free') || cat.includes('vpn'))){
+    works = true;
+  }
+
+  badge.style.display = 'flex';
+  badge.style.alignItems = 'center';
+  badge.style.justifyContent = 'center';
+  msg.style.display = 'block';
+  if(works){
+    badge.style.background = 'rgba(34,197,94,.15)';
+    badge.style.border = '1px solid rgba(34,197,94,.4)';
+    badge.style.color = '#4ade80';
+    badge.textContent = '✅ يشتغل';
+    msg.textContent = 'هذا المنتج متوافق مع جهازك ويعمل بشكل مثالي!';
+    msg.style.color = '#4ade80';
+  } else {
+    badge.style.background = 'rgba(239,68,68,.1)';
+    badge.style.border = '1px solid rgba(239,68,68,.3)';
+    badge.style.color = '#f87171';
+    badge.textContent = '❌ لا يشتغل';
+    msg.textContent = 'هذا المنتج غير متوافق مع جهازك. تواصل معنا للمساعدة في اختيار المنتج المناسب.';
+    msg.style.color = '#f87171';
+  }
+}
+
+// ✅ تحديث عداد السلة العائمة
+function _updateFloatCart(){
+  var cnt = document.getElementById('pd-float-cart-count');
+  if(!cnt) return;
+  var count = 0;
+  try{
+    var raw = NxStore.getItem('nextor_cart_v1') || NxStore.getItem('nextor_cart') || '[]';
+    var c = JSON.parse(raw);
+    count = c.reduce(function(a,b){return a+(b.qty||1);},0);
+  }catch(e){}
+  if(count > 0){ cnt.textContent=count; cnt.style.display='flex'; }
+  else { cnt.style.display='none'; }
+}
+setInterval(_updateFloatCart, 800);
+_updateFloatCart();
+
+// FAQ Toggle Function
+function pdToggleFaq(btn){
+  var item = btn.parentElement;
+  item.classList.toggle('open');
+}
+</script>
+<script src="navbar.js" defer></script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>

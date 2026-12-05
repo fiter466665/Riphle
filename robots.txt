@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /admin
+Disallow: /checkout
+Disallow: /checkout.html
+Disallow: /thankyou
+Disallow: /thankyou.html
+Disallow: /account
+Disallow: /account.html
+Disallow: /login
+Disallow: /login.html
+Disallow: /offline.html
+
+Sitemap: https://nextorstore.netlify.app/sitemap.xml

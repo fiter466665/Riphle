@@ -1,0 +1,218 @@
+# ═══════════════════════════════════════════════════════════════════════
+# netlify.toml — الإصدار 13
+#
+# ⚠️ publish = "dist" (وليس ".")  — السكربت scripts/build-public.js يبني dist/ من ملفات
+# الواجهة فقط. كان النشر من الجذر يجعل كل المستودع علنياً: CHANGES.md الأمني، package*.json،
+# firestore.rules، scripts/، test/، والكود المصدري لدوال الدفع والإدارة (netlify/functions).
+# ═══════════════════════════════════════════════════════════════════════
+[build]
+  command = "node scripts/build-public.js"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# ── الدوال المجدولة ──
+# تُعلَن هنا أيضاً (بالإضافة إلى exports.config داخل كل ملف) حتى لا يتوقف تشغيلها لو لم يُلتقط الإعداد
+# المضمَّن. نفس الجداول بالضبط. (الدوال المجدولة لا يمكن استدعاؤها عبر HTTP بالإنتاج حسب توثيق Netlify.)
+[functions."iptv-reminders"]
+  schedule = "0 9 * * *"
+
+[functions."reconcile-pending-orders"]
+  schedule = "*/15 * * * *"
+
+[functions."scheduled-firestore-backup"]
+  schedule = "0 3 * * *"
+
+[build.environment]
+  # الدوال تستخدم fetch العالمي (Node ≥ 18)؛ نثبّت الإصدار بدل الاعتماد على الافتراضي المتغيّر
+  NODE_VERSION = "20"
+  # مفتاح Firebase الأمامي وPayPal client-id ومفاتيح عامة أخرى تظهر بالواجهة بحكم التصميم،
+  # فالكشف الذكي عن الأسرار يعطي إنذارات كاذبة تُفشل البناء.
+  SECRETS_SCAN_SMART_DETECTION_ENABLED = "false"
+
+# ── ترويسات الأمان: كل المسارات ──
+# (كانت على /*.html و / فقط، فلا تنطبق على الروابط النظيفة مثل /products أو /checkout
+#  لأن مطابقة الترويسات تتم على مسار الطلب الأصلي لا على وجهة إعادة الكتابة)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+    Permissions-Policy = "geolocation=(), microphone=(), camera=(), payment=(self \"https://www.paypal.com\")"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.paypal.com https://www.paypalobjects.com https://*.paypal.com https://www.gstatic.com https://www.googleapis.com https://apis.google.com https://cdn.jsdelivr.net https://www.googletagmanager.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://www.paypal.com https://www.paypalobjects.com https://fonts.gstatic.com https://www.gstatic.com https://res.cloudinary.com https://lh3.googleusercontent.com https://www.google-analytics.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://api-m.paypal.com https://api-m.sandbox.paypal.com https://www.paypal.com https://www.paypalobjects.com https://*.paypal.com https://xoplatform.paypal.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://www.gstatic.com https://www.google.com https://www.recaptcha.net https://www.google-analytics.com https://accounts.google.com https://nextor-store.firebaseapp.com https://*.firebaseio.com https://api.emailjs.com https://res.cloudinary.com https://api.cloudinary.com https://wa.me https://cdn.jsdelivr.net https://apis.google.com; frame-src https://www.paypal.com https://www.sandbox.paypal.com https://nextor-store.firebaseapp.com https://accounts.google.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://www.paypal.com; frame-ancestors 'none'"
+
+# ── الكاش ──
+# ملفات JS/CSS بلا اسم مُجزَّأ (shared.js...) فكاش "سنة + immutable" السابق كان يُبقي المستخدمين
+# على نسخة قديمة (بما فيها الثغرات) بعد كل نشر. الآن: إعادة تحقق بـ ETag (الافتراضي من Netlify).
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+    Service-Worker-Allowed = "/"
+
+# الصور: أسبوع + تحديث بالخلفية (الأسماء ثابتة، فلا نستخدم immutable)
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/*.jpg"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+[[headers]]
+  for = "/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, stale-while-revalidate=86400"
+
+# ── لوحة الإدارة: منع الفهرسة صراحةً (إضافة لـ robots.txt الذي يمنع الزحف فقط) ──
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive"
+
+# ── Netlify Functions (نقاط الدفع والإدارة): بدون كاش أبداً ──
+[[headers]]
+  for = "/.netlify/functions/*"
+  [headers.values]
+    Cache-Control = "no-store, no-cache, must-revalidate"
+
+# ── Sitemap & robots: كاش قصير ──
+[[headers]]
+  for = "/sitemap.xml"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"
+    Content-Type = "application/xml; charset=utf-8"
+
+[[headers]]
+  for = "/robots.txt"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+# ── Pretty URLs (no .html extension needed) ──
+[[redirects]]
+  from = "/products"
+  to = "/products.html"
+  status = 200
+
+[[redirects]]
+  from = "/about"
+  to = "/about.html"
+  status = 200
+
+[[redirects]]
+  from = "/contact"
+  to = "/contact.html"
+  status = 200
+
+[[redirects]]
+  from = "/blog"
+  to = "/blog.html"
+  status = 200
+
+[[redirects]]
+  from = "/faq"
+  to = "/faq.html"
+  status = 200
+
+[[redirects]]
+  from = "/policy"
+  to = "/policy.html"
+  status = 200
+
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 200
+
+[[redirects]]
+  from = "/refund"
+  to = "/refund.html"
+  status = 200
+
+[[redirects]]
+  from = "/warranty"
+  to = "/warranty.html"
+  status = 200
+
+[[redirects]]
+  from = "/terms"
+  to = "/terms.html"
+  status = 200
+
+[[redirects]]
+  from = "/cart"
+  to = "/cart.html"
+  status = 200
+
+[[redirects]]
+  from = "/checkout"
+  to = "/checkout.html"
+  status = 200
+
+[[redirects]]
+  from = "/login"
+  to = "/login.html"
+  status = 200
+
+[[redirects]]
+  from = "/account"
+  to = "/account.html"
+  status = 200
+
+[[redirects]]
+  from = "/chatgpt-plus"
+  to = "/chatgpt-plus.html"
+  status = 200
+
+[[redirects]]
+  from = "/netflix"
+  to = "/netflix.html"
+  status = 200
+
+[[redirects]]
+  from = "/spotify"
+  to = "/spotify.html"
+  status = 200
+
+[[redirects]]
+  from = "/ps-plus"
+  to = "/ps-plus.html"
+  status = 200
+
+[[redirects]]
+  from = "/xp"
+  to = "/xp.html"
+  status = 200
+
+[[redirects]]
+  from = "/iptv-plan"
+  to = "/iptv-plan.html"
+  status = 200
+
+# favicon.ico غير موجود بالمشروع (الموجود favicon.png) — المتصفحات تطلبه تلقائياً فيملأ السجلات بـ 404
+[[redirects]]
+  from = "/favicon.ico"
+  to = "/favicon.png"
+  status = 200
+
+# ── 404 fallback ──
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404

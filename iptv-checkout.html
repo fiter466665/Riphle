@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>إتمام شراء الـ IPTV — نكستور</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+  <link rel="stylesheet" href="shared.css">
+  
+  <style>
+    :root {
+      --bg: #060610;
+      --d1: #0a0a18;
+      --d2: #0f0f22;
+      --d3: #14142c;
+      --border: rgba(255,255,255,.06);
+      --gold: #f5c842;
+      --txt: #eeeef8;
+      --muted: #7878a0;
+      --green: #22c55e;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--txt);
+      font-family: 'Cairo', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      direction: rtl;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 50% at 10% -10%, rgba(245,200,66,.055) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 40% at 90% 110%, rgba(99,102,241,.055) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .checkout-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 32px auto;
+      padding: 0 20px;
+    }
+
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .checkout-grid { grid-template-columns: 1fr; gap: 24px; }
+    }
+
+    /* ── BREADCRUMB ── */
+    .breadcrumb {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: .85rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb a {
+      color: var(--gold);
+      text-decoration: none;
+      transition: color .2s;
+    }
+
+    .breadcrumb a:hover { color: #ffd966; }
+
+    /* ── ORDER SUMMARY ── */
+    .order-summary {
+      background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+      border: 1px solid rgba(245,200,66,.2);
+      border-radius: 24px;
+      padding: 28px;
+      backdrop-filter: blur(16px);
+    }
+
+    .summary-title {
+      font-size: 1.2rem;
+      font-weight: 900;
+      margin-bottom: 20px;
+      color: var(--txt);
+    }
+
+    .plan-card {
+      background: linear-gradient(135deg, rgba(8,14,28,.95), rgba(21,32,57,.98));
+      border: 1px solid rgba(245,200,66,.2);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .plan-name {
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .plan-duration {
+      font-size: .85rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .plan-features {
+      list-style: none;
+      margin-bottom: 16px;
+    }
+
+    .plan-features li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: .9rem;
+      color: var(--muted);
+      padding: 6px 0;
+    }
+
+    .plan-features li::before {
+      content: '✔';
+      color: var(--green);
+      font-weight: bold;
+      min-width: 16px;
+    }
+
+    .summary-divider {
+      height: 1px;
+      background: rgba(245,200,66,.1);
+      margin: 16px 0;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .95rem;
+      margin: 12px 0;
+      color: var(--muted);
+    }
+
+    .summary-row strong {
+      color: var(--txt);
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin-top: 16px;
+    }
+
+    /* ── PAYMENT FORM ── */
+    .payment-form {
+      background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+      border: 1px solid rgba(245,200,66,.2);
+      border-radius: 24px;
+      padding: 28px;
+      backdrop-filter: blur(16px);
+    }
+
+    .form-section {
+      margin-bottom: 24px;
+    }
+
+    .form-section-title {
+      font-size: .95rem;
+      font-weight: 900;
+      color: var(--txt);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: .85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 12px;
+      color: var(--txt);
+      font-family: 'Cairo', sans-serif;
+      font-size: .9rem;
+      transition: all .2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      background: rgba(255,255,255,.06);
+      border-color: rgba(245,200,66,.3);
+      box-shadow: 0 0 0 3px rgba(245,200,66,.1);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .payment-methods {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .payment-method {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(255,255,255,.04);
+      border: 2px solid rgba(255,255,255,.08);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .payment-method:hover {
+      background: rgba(255,255,255,.06);
+      border-color: rgba(245,200,66,.2);
+    }
+
+    .payment-method input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .payment-method label {
+      margin: 0;
+      cursor: pointer;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── CHECKOUT BUTTONS ── */
+    .checkout-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn-checkout, .btn-cancel {
+      flex: 1;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 14px;
+      font-weight: 900;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .btn-checkout {
+      background: linear-gradient(135deg, var(--gold), #ffd966);
+      color: #0c0c10;
+    }
+
+    .btn-checkout:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px rgba(245,200,66,.25);
+    }
+
+    .btn-checkout:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-cancel {
+      background: rgba(255,255,255,.08);
+      color: var(--txt);
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .btn-cancel:hover {
+      background: rgba(255,255,255,.12);
+    }
+
+    /* ── LOADING & STATUS ── */
+    .loading-spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,.2);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .status-message {
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: .9rem;
+      display: none;
+    }
+
+    .status-message.show { display: block; }
+
+    .status-message.error {
+      background: rgba(239,68,68,.15);
+      border: 1px solid rgba(239,68,68,.3);
+      color: #fca5a5;
+    }
+
+    .status-message.success {
+      background: rgba(34,197,94,.15);
+      border: 1px solid rgba(34,197,94,.3);
+      color: #86efac;
+    }
+
+    .discount-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(34,197,94,.15);
+      color: var(--green);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: .8rem;
+      font-weight: 700;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .checkout-container { margin: 14px auto; padding: 0 12px; }
+      .form-row { grid-template-columns: 1fr; }
+      .payment-form, .order-summary { padding: 14px; border-radius: 16px; }
+      .summary-title { font-size: 1rem; margin-bottom: 12px; }
+      .plan-card { padding: 12px; border-radius: 14px; margin-bottom: 12px; }
+      .plan-name { font-size: .92rem; margin-bottom: 4px; }
+      .plan-duration { font-size: .72rem; margin-bottom: 6px; }
+      .plan-features li { font-size: .76rem; padding: 3px 0; }
+      .summary-divider { margin: 10px 0; }
+      .summary-row { font-size: .8rem; margin: 8px 0; }
+      .summary-total { font-size: 1.05rem; }
+      .breadcrumb { font-size: .7rem; margin-bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+  <!-- TOPBAR -->
+  <div style="position: sticky; top: 0; z-index: 100; background: rgba(6,6,16,.88); backdrop-filter: blur(24px); border-bottom: 1px solid rgba(245,200,66,.12); padding: 13px 28px; display: flex; justify-content: space-between; align-items: center;">
+    <a href="iptv-plan.html" style="color: var(--gold); text-decoration: none; font-weight: 900; font-size: 1.1rem;">← العودة</a>
+    <div style="color: var(--muted); font-size: .85rem;">🔒 دفع آمن مشفر</div>
+  </div>
+
+  <div class="checkout-container">
+    <!-- BREADCRUMB -->
+    <div class="breadcrumb">
+      <a href="iptv-plan.html">الخطط</a>
+      <span>→</span>
+      <span class="breadcrumb-current">إتمام الدفع</span>
+    </div>
+
+    <div class="checkout-grid">
+      <!-- LEFT: ORDER SUMMARY -->
+      <div>
+        <div class="order-summary">
+          <div class="summary-title">📋 ملخص الطلب</div>
+          
+          <div class="plan-card" id="plan-summary">
+            <div class="plan-name" id="summary-plan-name">—</div>
+            <div class="plan-duration" id="summary-plan-duration">—</div>
+            <ul class="plan-features" id="summary-features"></ul>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-row">
+            <span>السعر الأساسي</span>
+            <strong id="summary-base-price">0 د.ب</strong>
+          </div>
+
+          <div class="summary-row" id="discount-row" style="display: none;">
+            <span>الخصم
+              <div class="discount-badge" id="discount-badge">توفير 10%</div>
+            </span>
+            <strong id="summary-discount" style="color: var(--green);">-0 د.ب</strong>
+          </div>
+
+          <!-- ⚠️ صف الضريبة السابق كان يحسب 15% ثابتة (معدّل ضريبة السعودية، مو
+               البحرين) على سعر مختلق بالكامل غير مطابق للكتالوج الحقيقي — أزلناه.
+               السعر بالكتالوج شامل، بدون أي ضريبة منفصلة تُعرض للعميل، بنفس
+               أسلوب باقي صفحات الموقع. -->
+          <div class="summary-row" id="tax-row" style="display:none">
+            <span>ضريبة</span>
+            <strong id="summary-tax">0 د.ب</strong>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-total">
+            <span>الإجمالي</span>
+            <span id="summary-total">0 د.ب</span>
+          </div>
+
+          <div style="background: rgba(34,197,94,.1); border-left: 3px solid var(--green); padding: 12px; border-radius: 8px; margin-top: 16px; font-size: .85rem; color: var(--muted);">
+            ✓ التفعيل فوري بعد إتمام الدفع مباشرة
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: PAYMENT FORM -->
+      <div>
+        <div class="payment-form">
+          <form id="checkout-form">
+            <!-- STATUS MESSAGE -->
+            <div class="status-message" id="status-message"></div>
+
+            <!-- CUSTOMER INFO -->
+            <div class="form-section">
+              <div class="form-section-title">👤 بيانات العميل</div>
+              
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="customer-name">الاسم الكامل</label>
+                  <input type="text" id="customer-name" placeholder="محمد أحمد" required>
+                </div>
+                <div class="form-group">
+                  <label for="customer-phone">رقم الجوال</label>
+                  <input type="tel" id="customer-phone" placeholder="+966501234567" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="customer-email">البريد الإلكتروني</label>
+                <input type="email" id="customer-email" placeholder="your@email.com" required>
+              </div>
+            </div>
+
+            <!-- ⚠️ قسم اختيار طريقة الدفع (PayPal/Stripe/تحويل بنكي) اتحذف من
+                 هذي الصفحة — القرار الحقيقي بين PayPal وBenefit يصير الآن
+                 بصفحة الدفع الموحّدة نفسها (checkout.html) بعد الضغط على
+                 الزر بالأسفل، بدل ما نكرر نفس الاختيار بمكانين. -->
+
+            <!-- TERMS & CONDITIONS -->
+            <div class="form-group">
+              <label style="display: flex; align-items: flex-start; gap: 8px; margin: 0; cursor: pointer;">
+                <input type="checkbox" id="terms-agree" style="width: auto; margin-top: 2px;" required>
+                <span style="font-size: .85rem;">أوافق على <a href="terms.html" style="color: var(--gold); text-decoration: none;">شروط الخدمة</a> و<a href="privacy.html" style="color: var(--gold); text-decoration: none;">سياسة الخصوصية</a></span>
+              </label>
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="checkout-buttons">
+              <button type="button" class="btn-cancel" onclick="goBack()">إلغاء</button>
+              <button type="submit" class="btn-checkout" id="checkout-btn">
+                <span id="btn-text">إتمام الدفع الآن</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script type="module" src="firebase.js"></script>
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+<script src="xp-professional-system.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+  <script src="iptv-system.js"></script>
+
+  <script>
+    // ──────────────────────────────────────────────────────
+    // IPTV CHECKOUT SYSTEM
+    // ──────────────────────────────────────────────────────
+
+    const iptvPlans = {
+      basic: {
+        title: 'BASIC',
+        duration: '1 شهر',
+        features: ['جودة Full HD', 'جهاز واحد', 'دعم فني 24/7', 'تفعيل فوري']
+      },
+      premium: {
+        title: 'PREMIUM',
+        duration: '3 أشهر',
+        features: ['جودة 4K Ultra HD', 'حتى 2 أجهزة', 'كأس العالم 2026', 'بطولات عالمية مباشرة', 'دعم VIP']
+      },
+      vip: {
+        title: 'VIP',
+        duration: '12 شهر',
+        features: ['4K Ultra HD', 'حتى 4 أجهزة', 'دعم كامل لكأس العالم', 'تحكم متعدد وحماية للجلسات', 'خصم خاص قبل المباراة']
+      }
+    };
+
+    // ⚠️ الأسعار (15/40/120 ريال) والضريبة (15%) والخصم (10%) كانت كلها أرقام
+    // ثابتة مختلقة بهذا الملف — لا علاقة لها بالكتالوج الحقيقي (product-prices-
+    // fallback.json / data.js) ولا حتى بعملة البحرين (ريال = سعودي، البحرين
+    // دينار). النتيجة: العميل يشوف سعر هنا مختلف عن اللي يُحسب فعلياً عند
+    // الدفع الحقيقي عبر PayPal. الحين نجيب السعر الحقيقي من نفس كتالوج
+    // المنتجات (window.products، محمّل عبر data.js) بدون أي حساب إضافي.
+    function _iptvRealProduct(planKey) {
+      var pid = 'iptv-' + planKey;
+      return (window.products || []).find(function(p){ return p.id === pid; }) || null;
+    }
+
+    // ────────── INITIALIZATION ──────────
+    function initializeCheckout() {
+      const params = new URLSearchParams(window.location.search);
+      let planKey = (params.get('plan') || 'basic').toLowerCase();
+      if (!iptvPlans[planKey]) planKey = 'basic';
+      const plan = iptvPlans[planKey];
+      const realProd = _iptvRealProduct(planKey);
+
+      // Store current plan
+      sessionStorage.setItem('iptv-checkout-plan', JSON.stringify(plan));
+      sessionStorage.setItem('iptv-plan-key', planKey);
+
+      updateSummary(plan, realProd);
+    }
+
+    // ────────── UPDATE SUMMARY ──────────
+    function updateSummary(plan, realProd) {
+      // نعرض السعر الحقيقي فقط بدون أي ضريبة/خصم مختلق — بنفس أسلوب باقي
+      // صفحات الموقع (السعر بالكتالوج شامل ونهائي).
+      const priceUSD = realProd ? Number(realProd.priceUSD || 0) : 0;
+      const priceBHD = +(priceUSD * 0.377).toFixed(3);
+
+      // Plan details
+      document.getElementById('summary-plan-name').textContent = `باقة ${plan.title}`;
+      document.getElementById('summary-plan-duration').textContent = `المدة: ${plan.duration}`;
+
+      const featuresHtml = plan.features.map(f => `<li>${f}</li>`).join('');
+      document.getElementById('summary-features').innerHTML = featuresHtml;
+
+      // Pricing — سعر واحد نهائي، بدون صفوف ضريبة/خصم وهمية
+      document.getElementById('summary-base-price').textContent = `${priceBHD} د.ب`;
+      document.getElementById('summary-total').textContent = `${priceBHD} د.ب`;
+      document.getElementById('discount-row').style.display = 'none';
+      document.getElementById('tax-row').style.display = 'none';
+
+      sessionStorage.setItem('iptv-checkout-total', String(priceBHD));
+      sessionStorage.setItem('iptv-checkout-price-usd', String(priceUSD));
+    }
+
+    // ────────── FORM SUBMISSION ──────────
+    // ⚠️ إعادة تصميم جذرية: قبل هذا التعديل، هذي الصفحة كانت تبني طلبها
+    // الخاص بالكامل (تخزين محلي، استدعاء record-manual-order يدوياً، إرسال
+    // إيميل يدوياً) — نظام موازٍ كامل لصفحة الدفع الحقيقية checkout.html
+    // اللي عندها أصلاً كل هذا مبني بشكل أفضل (رقم Benefit مرجعي، زر واتساب
+    // جاهز، رابط تتبع الطلب، تحقق سعر سيرفر-سايد). الآن: هذي الصفحة فقط
+    // تعرض تفاصيل الباقة، وزر الشراء يودّي العميل مباشرة لصفحة الدفع
+    // الحقيقية (نفس تدفق iptv-plan.html وsports-iptv.html بالضبط) — عشان
+    // يكون فيه مسار دفع واحد فقط لكل منتجات IPTV، لا نظامين متوازيين.
+    document.getElementById('checkout-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const name = document.getElementById('customer-name').value;
+      const phone = document.getElementById('customer-phone').value;
+      const email = document.getElementById('customer-email').value;
+
+      if (!name || !phone || !email) {
+        showMessage('يرجى ملء جميع البيانات المطلوبة', 'error');
+        return;
+      }
+      if (!document.getElementById('terms-agree').checked) {
+        showMessage('يجب الموافقة على شروط الخدمة', 'error');
+        return;
+      }
+
+      // حفظ بيانات العميل لتعبئة تلقائية بصفحة الدفع الحقيقية بعدها
+      if (typeof window.IPTVSystem !== 'undefined' && window.IPTVSystem.saveUserInfo) {
+        window.IPTVSystem.saveUserInfo(name, email, phone);
+      }
+
+      const planKey = sessionStorage.getItem('iptv-plan-key') || 'basic';
+      const btn = document.getElementById('checkout-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading-spinner"></span> جاري تحويلك لصفحة الدفع الآمنة...';
+
+      // ✅ المسار الوحيد المعتمد: صفحة الدفع الحقيقية — تتحقق من السعر
+      // سيرفر-سايد وتدعم PayPal و Benefit (تحويل بنكي يدوي) بشكل كامل.
+      if (typeof buyDirect === 'function') {
+        buyDirect('iptv-' + planKey);
+      } else {
+        window.location.href = 'checkout.html?product=iptv-' + planKey + '&pay=paypal';
+      }
+    });
+
+    // ────────── UTILITIES ──────────
+    function showMessage(text, type) {
+      const msg = document.getElementById('status-message');
+      msg.textContent = text;
+      msg.className = `status-message show ${type}`;
+      setTimeout(() => msg.classList.remove('show'), 5000);
+    }
+
+    function goBack() {
+      history.back();
+    }
+
+    // ────────── INITIALIZE ON LOAD ──────────
+    window.addEventListener('load', () => {
+      initializeCheckout();
+      
+      // Auto-fill if available
+      const saved = JSON.parse(NxStore.getItem('nx_user_info') || '{}');
+      if (saved.name) document.getElementById('customer-name').value = saved.name;
+      if (saved.email) document.getElementById('customer-email').value = saved.email;
+      if (saved.phone) document.getElementById('customer-phone').value = saved.phone;
+    });
+
+    // Handle payment method change
+    document.querySelectorAll('input[name="payment"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const method = e.target.value;
+        if (method === 'bank') {
+          showMessage('💳 ستتلقى تفاصيل التحويل البنكي بعد تأكيد الطلب', 'success');
+        }
+      });
+    });
+  </script>
+  <script src="navbar.js"></script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>

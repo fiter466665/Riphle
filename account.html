@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حسابي — نكستور</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+<style>
+:root{--gold:#c9a84c;--gold2:#e8c96a;--cream:#f0ead8;--dark:#080608;--dark2:#0e0b0e;--dark3:#141014;--dark4:#1c1720;--border:rgba(201,168,76,.16);--bd2:rgba(201,168,76,.07);--txt:#e8e2d5;--muted:#8a8070;--green:#3d9970;--red:#c1440e;--purple:#7c3aed;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--dark);color:var(--txt);font-family:'Cairo','Tajawal',sans-serif;min-height:100vh}
+#nx-nav-mount{position:relative;z-index:100}
+
+/* ═══ SPLASH ═══ */
+#splash{position:fixed;inset:0;background:var(--dark);z-index:9999;display:flex;align-items:center;justify-content:center;transition:opacity .4s}
+#splash.hide{opacity:0;pointer-events:none}
+.splash-ring{width:36px;height:36px;border:2px solid rgba(201,168,76,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ═══ TOAST ═══ */
+#acct-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark2);border:1px solid var(--border);color:var(--cream);padding:12px 22px;border-radius:3px;font-size:.88rem;font-weight:700;z-index:9998;transition:transform .3s;pointer-events:none;white-space:nowrap}
+#acct-toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ═══ AUTH SCREEN ═══ */
+#auth-screen{display:none;min-height:100vh;align-items:center;justify-content:center;padding:80px 5% 40px;position:relative;z-index:2;
+background:radial-gradient(ellipse 70% 50% at 50% 0%,rgba(201,168,76,.06),transparent)}
+#auth-screen.show{display:flex}
+.auth-box{background:var(--dark2);border:1px solid var(--border);border-radius:3px;padding:40px;width:100%;max-width:420px}
+.auth-logo{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--gold2);margin-bottom:6px}
+.auth-tagline{font-size:.75rem;color:var(--muted);margin-bottom:28px}
+.auth-tabs{display:flex;gap:1px;background:var(--bd2);border:1px solid var(--bd2);border-radius:2px;margin-bottom:24px}
+.auth-tab{flex:1;padding:9px;text-align:center;font-size:.8rem;font-weight:700;cursor:pointer;color:var(--muted);transition:.2s;border:none;background:transparent;font-family:'Cairo',sans-serif}
+.auth-tab.active{background:rgba(201,168,76,.08);color:var(--gold2)}
+.auth-panel{display:none}.auth-panel.show{display:block}
+.auth-lbl{display:block;font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;margin-top:14px}
+.auth-inp{width:100%;background:var(--dark3);border:1px solid rgba(255,255,255,.07);border-radius:2px;padding:12px 14px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:.9rem;outline:none;transition:.25s}
+.auth-inp:focus{border-color:var(--border)}
+.auth-inp::placeholder{color:rgba(255,255,255,.2)}
+.auth-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),#8a6218);color:var(--dark);border:none;border-radius:2px;font-family:'Cairo',sans-serif;font-size:.9rem;font-weight:900;cursor:pointer;transition:.25s;margin-top:18px}
+.auth-btn:hover{box-shadow:0 8px 24px rgba(201,168,76,.25);transform:translateY(-1px)}
+.auth-google{width:100%;padding:11px;background:transparent;border:1px solid rgba(255,255,255,.1);border-radius:2px;color:var(--muted);font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;margin-top:10px;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.auth-google:hover{border-color:var(--border);color:var(--cream)}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--muted);font-size:.72rem}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07)}
+.auth-forgot{font-size:.75rem;color:var(--muted);text-align:center;cursor:pointer;margin-top:10px;transition:.2s}
+.auth-forgot:hover{color:var(--gold2)}
+.auth-err{font-size:.82rem;color:var(--red);padding:10px 14px;background:rgba(193,68,14,.08);border:1px solid rgba(193,68,14,.2);border-radius:2px;margin-top:12px;display:none}
+.auth-err.show{display:block}
+
+/* ═══ ACCOUNT SCREEN ═══ */
+#acct-screen{display:none;min-height:100vh;position:relative;z-index:2}
+#acct-screen.show{display:block}
+
+/* Header */
+.acct-header{background:var(--dark2);border-bottom:1px solid var(--bd2);padding:20px 5%;position:sticky;top:64px;z-index:90}
+.acct-header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.acct-header-left{display:flex;align-items:center;gap:14px}
+.hdr-avatar{width:42px;height:42px;border-radius:2px;background:rgba(201,168,76,.1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--gold2);flex-shrink:0}
+.hdr-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--cream)}
+.hdr-sub{font-size:.72rem;color:var(--muted)}
+.hdr-logout{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid rgba(255,255,255,.08);border-radius:2px;padding:8px 14px;color:var(--muted);font-family:'Cairo',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;transition:.2s}
+.hdr-logout:hover{border-color:rgba(193,68,14,.3);color:var(--red)}
+
+/* Layout */
+.acct-body{max-width:1100px;margin:0 auto;padding:32px 5% 80px;display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:start}
+@media(max-width:760px){.acct-body{grid-template-columns:1fr}}
+
+/* Sidebar */
+.acct-sidebar{position:sticky;top:140px}
+.sb-profile{background:var(--dark2);border:1px solid var(--bd2);border-radius:3px;padding:24px;margin-bottom:12px;text-align:center}
+.sb-avatar{width:56px;height:56px;border-radius:3px;background:rgba(201,168,76,.1);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--gold2);margin:0 auto 12px}
+.sb-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--cream);margin-bottom:3px}
+.sb-email{font-size:.72rem;color:var(--muted)}
+.sb-nav{background:var(--dark2);border:1px solid var(--bd2);border-radius:3px;overflow:hidden}
+.sb-nav-item{display:flex;align-items:center;gap:10px;padding:13px 16px;font-size:.83rem;font-weight:700;color:var(--muted);cursor:pointer;transition:.2s;border-bottom:1px solid var(--bd2);border:none;background:transparent;width:100%;font-family:'Cairo',sans-serif;text-align:right;position:relative}
+.sb-nav-item:last-child{border-bottom:none}
+.sb-nav-item:hover{background:rgba(255,255,255,.03);color:var(--cream)}
+.sb-nav-item.active{background:rgba(201,168,76,.06);color:var(--gold2)}
+.sb-nav-item.active::after{content:'';position:absolute;right:0;top:0;bottom:0;width:2px;background:var(--gold)}
+.sb-nav-icon{font-size:.95rem;flex-shrink:0}
+.sb-badge{margin-right:auto;background:rgba(201,168,76,.15);color:var(--gold2);font-size:.62rem;font-weight:900;padding:2px 7px;border-radius:2px;font-family:'Cairo',sans-serif}
+
+/* Content */
+.acct-content{}
+.acct-panel{display:none}
+.acct-panel.active{display:block}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--bd2);border:1px solid var(--bd2);border-radius:3px;margin-bottom:20px}
+.stat-box{background:var(--dark2);padding:20px 18px;text-align:center}
+.stat-box:hover{background:var(--dark3)}
+.stat-n{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--gold2);line-height:1}
+.stat-l{font-size:.68rem;color:var(--muted);font-weight:700;letter-spacing:.08em;margin-top:4px}
+
+/* Quick order card */
+#home-last-order{display:none}
+.panel-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;color:var(--cream);margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--bd2);display:flex;align-items:center;justify-content:space-between}
+.panel-title-icon{font-size:.85rem}
+.see-all-btn{font-size:.72rem;color:var(--gold);font-weight:700;cursor:pointer;border:none;background:transparent;font-family:'Cairo',sans-serif;transition:.2s}
+.see-all-btn:hover{color:var(--gold2)}
+
+/* Order card */
+.order-card{background:var(--dark2);border:1px solid var(--bd2);border-radius:3px;padding:18px;margin-bottom:8px;display:flex;align-items:center;gap:14px;transition:.2s}
+.order-card:hover{border-color:var(--border)}
+.order-icon{font-size:1.4rem;flex-shrink:0}
+.order-info{flex:1;min-width:0}
+.order-name{font-size:.88rem;font-weight:700;color:var(--cream);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.order-meta{font-size:.72rem;color:var(--muted)}
+.order-right{text-align:left;flex-shrink:0}
+.order-amt{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--gold2);margin-bottom:4px}
+.status-completed{display:inline-block;background:rgba(61,153,112,.1);border:1px solid rgba(61,153,112,.2);color:var(--green);font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:2px;letter-spacing:.04em}
+.status-pending{display:inline-block;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.2);color:var(--gold);font-size:.62rem;font-weight:700;padding:2px 8px;border-radius:2px;letter-spacing:.04em}
+
+/* Empty state */
+.empty-state{text-align:center;padding:48px 20px}
+.empty-icon{font-size:2.5rem;opacity:.35;margin-bottom:12px}
+.empty-title{font-family:'Playfair Display',serif;font-size:1rem;font-weight:700;color:var(--cream);margin-bottom:6px}
+.empty-sub{font-size:.8rem;color:var(--muted);line-height:1.65}
+
+/* Settings */
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:520px){.settings-grid{grid-template-columns:1fr}}
+.settings-group{margin-bottom:16px}
+.settings-label{display:block;font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.settings-input{width:100%;background:var(--dark3);border:1px solid rgba(255,255,255,.07);border-radius:2px;padding:12px 14px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:.88rem;outline:none;transition:.25s}
+.settings-input:focus{border-color:var(--border)}
+.settings-input:disabled{opacity:.4;cursor:not-allowed}
+.settings-btn{padding:11px 22px;background:linear-gradient(135deg,var(--gold),#8a6218);color:var(--dark);border:none;border-radius:2px;font-family:'Cairo',sans-serif;font-size:.88rem;font-weight:900;cursor:pointer;transition:.25s}
+.settings-btn:hover{box-shadow:0 6px 20px rgba(201,168,76,.25);transform:translateY(-1px)}
+.settings-danger{padding:11px 22px;background:transparent;border:1px solid rgba(193,68,14,.3);color:var(--red);border-radius:2px;font-family:'Cairo',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:.2s}
+.settings-danger:hover{background:rgba(193,68,14,.08)}
+
+/* Section card wrapper */
+.section-card{background:var(--dark2);border:1px solid var(--bd2);border-radius:3px;padding:24px;margin-bottom:16px}
+.section-card-title{font-size:.65rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--bd2)}
+
+/* Toggle PW */
+#pw-form-wrap{display:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--bd2)}
+#pw-form-wrap.show{display:block}
+.toggle-link{font-size:.78rem;color:var(--gold);cursor:pointer;font-weight:700;border:none;background:transparent;font-family:'Cairo',sans-serif;padding:0;transition:.2s}
+.toggle-link:hover{color:var(--gold2)}
+</style>
+</head>
+<body>
+<div id="splash"><div class="splash-ring"></div></div>
+<div id="acct-toast"></div>
+<div id="nx-nav-mount"></div>
+
+<!-- ═══ AUTH SCREEN ═══ -->
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">نكستور ⚡</div>
+    <div class="auth-tagline">المتجر الرقمي الأول في البحرين</div>
+    <div id="auth-err" class="auth-err"></div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+      <button class="auth-tab" onclick="switchAuthTab('signup')">حساب جديد</button>
+    </div>
+    <!-- Login -->
+    <div class="auth-panel show" id="tab-login">
+      <label class="auth-lbl">البريد الإلكتروني</label>
+      <input class="auth-inp" id="login-email" type="email" placeholder="example@email.com" onkeydown="if(event.key==='Enter')doLogin()">
+      <label class="auth-lbl">كلمة المرور</label>
+      <input class="auth-inp" id="login-pw" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="auth-btn" onclick="doLogin()">دخول ←</button>
+      <div class="auth-divider">أو</div>
+      <button class="auth-google" onclick="doGoogleLogin()">🔵 الدخول بحساب Google</button>
+      <div class="auth-forgot" onclick="showForgotPassword()">نسيت كلمة المرور؟</div>
+    </div>
+    <!-- Signup -->
+    <div class="auth-panel" id="tab-signup">
+      <label class="auth-lbl">الاسم الكامل</label>
+      <input class="auth-inp" id="signup-name" type="text" placeholder="اسمك الكريم">
+      <label class="auth-lbl">البريد الإلكتروني</label>
+      <input class="auth-inp" id="signup-email" type="email" placeholder="example@email.com">
+      <label class="auth-lbl">كلمة المرور</label>
+      <input class="auth-inp" id="signup-pw" type="password" placeholder="8 أحرف على الأقل">
+      <button class="auth-btn" onclick="doSignup()">إنشاء الحساب ←</button>
+      <div class="auth-divider">أو</div>
+      <button class="auth-google" onclick="doGoogleLogin()">🔵 التسجيل بحساب Google</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ACCOUNT SCREEN ═══ -->
+<div id="acct-screen">
+  <!-- Header -->
+  <div class="acct-header">
+    <div class="acct-header-inner">
+      <div class="acct-header-left">
+        <div class="hdr-avatar" id="hdr-avatar">?</div>
+        <div>
+          <div class="hdr-title">حسابي</div>
+          <div class="hdr-sub" id="hdr-email-sub">نكستور — المتجر الرقمي</div>
+        </div>
+      </div>
+      <button class="hdr-logout" onclick="doLogout()">تسجيل الخروج ←</button>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="acct-body">
+
+    <!-- Sidebar -->
+    <aside class="acct-sidebar">
+      <div class="sb-profile">
+        <div class="sb-avatar" id="sb-avatar">?</div>
+        <div class="sb-name" id="sb-name">مستخدم</div>
+        <div class="sb-email" id="sb-email"></div>
+      </div>
+      <div class="sb-nav">
+        <button class="sb-nav-item active" onclick="showPanel('home')"><span class="sb-nav-icon">🏠</span> الرئيسية</button>
+        <button class="sb-nav-item" onclick="showPanel('orders')">
+          <span class="sb-nav-icon">📦</span> طلباتي
+          <span class="sb-badge" id="orders-badge" style="display:none">0</span>
+        </button>
+        <button class="sb-nav-item" onclick="showPanel('codes')"><span class="sb-nav-icon">🎁</span> أكوادي</button>
+        <button class="sb-nav-item" onclick="showPanel('invoices')"><span class="sb-nav-icon">🧾</span> الفواتير</button>
+        <button class="sb-nav-item" onclick="showPanel('settings')"><span class="sb-nav-icon">⚙️</span> الإعدادات</button>
+      </div>
+    </aside>
+
+    <!-- Content -->
+    <div class="acct-content">
+
+      <!-- HOME PANEL -->
+      <div class="acct-panel active" id="panel-home">
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-n" id="stat-orders">0</div>
+            <div class="stat-l">إجمالي الطلبات</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-n" id="stat-spent">$0</div>
+            <div class="stat-l">إجمالي الإنفاق</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-n" id="stat-codes">0</div>
+            <div class="stat-l">أكواد مستلمة</div>
+          </div>
+        </div>
+
+        <div id="home-last-order">
+          <div class="panel-title">
+            <span><span class="panel-title-icon">📦</span> آخر طلب</span>
+            <button class="see-all-btn" onclick="showPanel('orders')">عرض الكل ←</button>
+          </div>
+          <div id="home-last-order-card"></div>
+        </div>
+
+        <div class="section-card" style="margin-top:16px">
+          <div class="section-card-title">روابط سريعة</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+            <a href="products.html" style="display:flex;align-items:center;gap:10px;padding:13px 14px;background:var(--dark3);border:1px solid var(--bd2);border-radius:2px;text-decoration:none;color:var(--muted);font-size:.82rem;font-weight:700;transition:.2s" onmouseover="this.style.borderColor='var(--border)';this.style.color='var(--cream)'" onmouseout="this.style.borderColor='var(--bd2)';this.style.color='var(--muted)'">🛍️ تسوق الآن</a>
+            <a href="sports-iptv.html" style="display:flex;align-items:center;gap:10px;padding:13px 14px;background:var(--dark3);border:1px solid var(--bd2);border-radius:2px;text-decoration:none;color:var(--muted);font-size:.82rem;font-weight:700;transition:.2s" onmouseover="this.style.borderColor='var(--border)';this.style.color='var(--cream)'" onmouseout="this.style.borderColor='var(--bd2)';this.style.color='var(--muted)'">📺 IPTV الرياضي</a>
+            <a href="faq.html" style="display:flex;align-items:center;gap:10px;padding:13px 14px;background:var(--dark3);border:1px solid var(--bd2);border-radius:2px;text-decoration:none;color:var(--muted);font-size:.82rem;font-weight:700;transition:.2s" onmouseover="this.style.borderColor='var(--border)';this.style.color='var(--cream)'" onmouseout="this.style.borderColor='var(--bd2)';this.style.color='var(--muted)'">❓ الأسئلة الشائعة</a>
+            <a href="https://wa.me/97333507769" target="_blank" style="display:flex;align-items:center;gap:10px;padding:13px 14px;background:var(--dark3);border:1px solid var(--bd2);border-radius:2px;text-decoration:none;color:var(--muted);font-size:.82rem;font-weight:700;transition:.2s" onmouseover="this.style.borderColor='rgba(37,211,102,.3)';this.style.color='#25D366'" onmouseout="this.style.borderColor='var(--bd2)';this.style.color='var(--muted)'">📱 الدعم الفني</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDERS PANEL -->
+      <div class="acct-panel" id="panel-orders">
+        <div class="panel-title"><span><span class="panel-title-icon">📦</span> طلباتي</span></div>
+        <div id="acct-iptv-status" style="display:none"></div>
+        <div id="orders-list"></div>
+      </div>
+
+      <!-- CODES PANEL -->
+      <div class="acct-panel" id="panel-codes">
+        <div class="panel-title"><span><span class="panel-title-icon">🎁</span> أكوادي</span></div>
+        <div id="codes-list"></div>
+      </div>
+
+      <!-- INVOICES PANEL -->
+      <div class="acct-panel" id="panel-invoices">
+        <div class="panel-title"><span><span class="panel-title-icon">🧾</span> الفواتير</span></div>
+        <div id="invoices-list"></div>
+      </div>
+
+      <!-- SETTINGS PANEL -->
+      <div class="acct-panel" id="panel-settings">
+        <div class="panel-title"><span><span class="panel-title-icon">⚙️</span> إعدادات الحساب</span></div>
+
+        <div class="section-card">
+          <div class="section-card-title">المعلومات الشخصية</div>
+          <div class="settings-grid">
+            <div class="settings-group">
+              <label class="settings-label">الاسم الكامل</label>
+              <input class="settings-input" id="set-name" type="text" placeholder="اسمك الكريم">
+            </div>
+            <div class="settings-group">
+              <label class="settings-label">البريد الإلكتروني</label>
+              <input class="settings-input" id="set-email" type="email" disabled>
+            </div>
+          </div>
+          <button class="settings-btn" onclick="saveSettings()">حفظ التغييرات</button>
+        </div>
+
+        <div class="section-card">
+          <div class="section-card-title">📱 رقم الهاتف الموثّق</div>
+          <p style="font-size:.78rem;color:var(--muted);margin:0 0 14px;line-height:1.65">
+            وثّق رقمك مرة وحدة — بعدها يُستخدَم تلقائياً بكل عملية شراء بدون ما نطلبه منك.
+          </p>
+
+          <!-- حالة: رقم موثّق مسبقاً -->
+          <div id="phone-verified-state" style="display:none;align-items:center;gap:10px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);border-radius:12px;padding:12px 14px">
+            <div style="width:34px;height:34px;border-radius:50%;background:var(--grn,#22c55e);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0">✓</div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:.68rem;color:var(--grn,#22c55e);font-weight:700" id="phone-verified-label">رقم موثّق</div>
+              <div id="phone-verified-number" style="font-size:.88rem;font-weight:700;direction:ltr;text-align:right"></div>
+            </div>
+            <button type="button" class="toggle-link" onclick="startPhoneVerification()" style="flex-shrink:0">تغيير</button>
+          </div>
+
+          <!-- حالة: طلب واتساب معلَّق بانتظار تأكيد الإدارة -->
+          <div id="phone-wa-pending-state" style="display:none;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.25);border-radius:12px;padding:14px">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+              <div style="width:34px;height:34px;border-radius:50%;background:var(--gold);color:#0a0a0f;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0">⏳</div>
+              <div>
+                <div style="font-size:.68rem;color:var(--gold);font-weight:700">بانتظار تأكيد الإدارة</div>
+                <div style="font-size:.8rem;color:var(--muted)">عادة يتأكّد خلال دقائق</div>
+              </div>
+            </div>
+            <p style="font-size:.78rem;color:var(--muted);margin:0 0 10px;line-height:1.7">
+              أرسلت الكود <strong id="phone-wa-code-display" style="color:var(--gold);font-family:monospace;letter-spacing:.05em"></strong>؟
+              لو لسا ما أرسلته، اضغط الزر تحت وأرسله عبر واتساب.
+            </p>
+            <a id="phone-wa-link" href="#" target="_blank" class="settings-btn" style="display:block;text-align:center;text-decoration:none;background:#25D366">💬 فتح واتساب وإرسال الكود</a>
+            <button class="toggle-link" onclick="cancelPhoneVerification()" style="margin-top:8px">إلغاء الطلب</button>
+          </div>
+
+          <!-- حالة: اختيار طريقة التوثيق -->
+          <div id="phone-input-state">
+            <div class="settings-grid">
+              <div class="settings-group">
+                <label class="settings-label">رقم الهاتف (بالصيغة الدولية)</label>
+                <input class="settings-input" id="set-phone" type="tel" placeholder="+973XXXXXXXX" dir="ltr">
+              </div>
+            </div>
+            <div id="phone-verify-msg" style="display:none;font-size:.78rem;margin:6px 0;padding:8px 12px;border-radius:8px"></div>
+            <button class="settings-btn" style="background:#25D366" onclick="startWhatsAppPhoneVerification()">💬 توثيق عبر واتساب (مجاني)</button>
+            <button class="settings-btn" id="phone-send-otp-btn" onclick="sendPhoneVerificationOTP()" style="margin-top:8px;background:transparent;border:1.5px solid rgba(245,200,66,.3);color:var(--gold)">📩 توثيق برسالة SMS</button>
+          </div>
+
+          <!-- حالة: إدخال رمز SMS -->
+          <div id="phone-otp-state" style="display:none;margin-top:10px">
+            <div class="settings-grid">
+              <div class="settings-group">
+                <label class="settings-label">رمز التحقق (وصلك برسالة SMS)</label>
+                <input class="settings-input" id="set-phone-otp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" dir="ltr">
+              </div>
+            </div>
+            <div id="phone-otp-msg" style="display:none;font-size:.78rem;margin:6px 0;padding:8px 12px;border-radius:8px"></div>
+            <button class="settings-btn" onclick="confirmPhoneVerificationOTP()">تأكيد الرمز</button>
+            <button class="toggle-link" onclick="cancelPhoneVerification()" style="margin-top:8px">إلغاء</button>
+          </div>
+
+          <div id="phone-recaptcha-container"></div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-card-title">كلمة المرور</div>
+          <button class="toggle-link" onclick="togglePwForm()">تغيير كلمة المرور</button>
+          <div id="pw-form-wrap">
+            <div class="settings-group" style="margin-top:14px">
+              <label class="settings-label">كلمة المرور الجديدة</label>
+              <input class="settings-input" id="set-new-pw" type="password" placeholder="8 أحرف على الأقل">
+            </div>
+            <div class="settings-group">
+              <label class="settings-label">تأكيد كلمة المرور</label>
+              <input class="settings-input" id="set-new-pw2" type="password" placeholder="أعد كتابة كلمة المرور">
+            </div>
+            <button class="settings-btn" onclick="changePassword()">تحديث كلمة المرور</button>
+          </div>
+        </div>
+
+        <div class="section-card" style="border-color:rgba(193,68,14,.15)">
+          <div class="section-card-title" style="color:var(--red)">منطقة الخطر</div>
+          <p style="font-size:.82rem;color:var(--muted);margin-bottom:16px;line-height:1.65">حذف الحساب نهائي ولا يمكن التراجع عنه. ستُحذف جميع بياناتك.</p>
+          <button class="settings-danger" onclick="deleteAccount()">حذف الحساب نهائياً</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script src="xp-professional-system.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+<script src="navbar.js"></script>
+
+<!-- Auth tab switching -->
+<script>
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (tab==='login'&&i===0)||(tab==='signup'&&i===1)));
+  document.getElementById('tab-login').classList.toggle('show', tab==='login');
+  document.getElementById('tab-signup').classList.toggle('show', tab==='signup');
+  document.getElementById('auth-err').classList.remove('show');
+}
+function showPanel(id) {
+  document.querySelectorAll('.acct-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sb-nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  var items = document.querySelectorAll('.sb-nav-item');
+  var idx = {home:0,orders:1,codes:2,invoices:3,settings:4}[id]??0;
+  if(items[idx]) items[idx].classList.add('active');
+}
+function togglePwForm() {
+  var el = document.getElementById('pw-form-wrap');
+  el.classList.toggle('show');
+}
+function showToast(msg) {
+  var t = document.getElementById('acct-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => showToast('✅ تم النسخ!')).catch(() => showToast('⚠️ فشل النسخ'));
+}
+</script>
+
+<!-- Firebase (shared module — يوفّر window.fb_linkPhoneStart / fb_requestWhatsAppPhoneVerification /
+     fb_listenPhoneVerification وغيرها من دوال توثيق الهاتف المستخدمة أسفل هذي الصفحة.
+     ⚠️ بدون هذا السطر، كل أزرار توثيق الهاتف تفشل بـ "is not a function" لأن
+     هذي الصفحة كانت تحمّل وحدة Firebase منفصلة وأقدم بنفسها (بالأسفل) ما فيها
+     أي من دوال توثيق الهاتف الجديدة إطلاقاً — getApps().length يتأكد إنها
+     تستخدم نفس تطبيق Firebase المهيّأ أصلاً بدون تعارض أو تهيئة مزدوجة. -->
+<script type="module" src="/firebase.js"></script>
+<script src="firebase-fix.js"></script>
+
+<!-- Firebase Module -->
+<script type="module">
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  signInWithPopup, signInWithRedirect, getRedirectResult,
+  GoogleAuthProvider, signOut, onAuthStateChanged,
+  updateProfile, updatePassword, deleteUser, sendPasswordResetEmail, sendEmailVerification
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import {
+  getFirestore, collection, query, where, orderBy,
+  getDocs, doc, setDoc, getDoc, updateDoc, deleteDoc
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const FB_CONFIG = {
+  apiKey:"AIzaSyD6M7WqG1gFJ-GJNXffPk22MY2FAl9J4HI",
+  authDomain:"nextor-store.firebaseapp.com",
+  projectId:"nextor-store",
+  storageBucket:"nextor-store.firebasestorage.app",
+  messagingSenderId:"99016098621",
+  appId:"1:99016098621:web:83cbe52e0a776ed88bbb54"
+};
+
+const app  = getApps().length ? getApp() : initializeApp(FB_CONFIG);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+let currentUser = null, userOrders = [], userProfile = {};
+
+onAuthStateChanged(auth, async (user) => {
+  const splash = document.getElementById('splash');
+  if (user) {
+    currentUser = user;
+    splash.classList.add('hide');
+    setTimeout(() => splash.remove(), 400);
+    showAccountScreen(user);
+    await loadUserData(user);
+    initPhoneVerificationListener();
+  } else {
+    try {
+      const result = await getRedirectResult(auth);
+      if (result?.user) { currentUser = result.user; return; }
+    } catch(e) {}
+    splash.classList.add('hide');
+    setTimeout(() => splash.remove(), 400);
+    document.getElementById('auth-screen').classList.add('show');
+  }
+});
+
+// 🔒 قواعد Firestore (v13) لا تُظهر طلبات الحساب إلا لبريد موثَّق (التسجيل بكلمة مرور بلا تأكيد كان يتيح
+// انتحال بريد أي عميل وقراءة طلباته). حسابات كلمة المرور القديمة غير موثَّقة غالباً: نعرض لها هذا
+// التنبيه مع زر لإرسال رابط التأكيد وزر لتحديث الحالة بعد الضغط على الرابط.
+function renderEmailVerifyBanner(user) {
+  const old = document.getElementById('verify-banner'); if (old) old.remove();
+  const isPasswordAccount = (user.providerData || []).some(p => p.providerId === 'password');
+  if (!user || user.emailVerified || !isPasswordAccount) return;
+  const b = document.createElement('div');
+  b.id = 'verify-banner';
+  b.style.cssText = 'margin:12px;padding:12px 14px;border-radius:12px;background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.4);color:#f5c842;font-size:.85rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap;line-height:1.6';
+  const msg = document.createElement('span');
+  msg.textContent = '📧 أكّد بريدك الإلكتروني لتظهر طلباتك وأكوادك بحسابك.';
+  const mk = (label) => { const x = document.createElement('button'); x.type = 'button'; x.textContent = label; x.style.cssText = 'background:#f5c842;color:#111;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;font-family:inherit'; return x; };
+  const send = mk('إرسال رابط التأكيد');
+  send.onclick = async () => {
+    send.disabled = true;
+    try { await sendEmailVerification(user); send.textContent = '✅ أُرسل — افتح بريدك'; }
+    catch (e) { send.disabled = false; send.textContent = 'تعذّر الإرسال — حاول لاحقاً'; }
+  };
+  const refresh = mk('أكّدت — حدّث');
+  refresh.onclick = async () => {
+    try { await user.reload(); await user.getIdToken(true); } catch (e) {}
+    if (user.emailVerified) location.reload(); else refresh.textContent = 'لم يُؤكَّد بعد';
+  };
+  b.append(msg, send, refresh);
+  const host = document.getElementById('acct-screen');
+  host.insertBefore(b, host.firstChild);
+}
+
+function showAccountScreen(user) {
+  document.getElementById('acct-screen').classList.add('show');
+  try { renderEmailVerifyBanner(user); } catch (e) {}
+  const initials = (user.displayName || user.email || '؟')[0].toUpperCase();
+  document.getElementById('hdr-avatar').textContent  = initials;
+  document.getElementById('sb-avatar').textContent   = initials;
+  document.getElementById('sb-name').textContent     = user.displayName || 'مستخدم';
+  document.getElementById('sb-email').textContent    = user.email;
+  document.getElementById('hdr-email-sub').textContent = user.email;
+  document.getElementById('set-email').value         = user.email;
+  document.getElementById('set-name').value          = user.displayName || '';
+  // فتح تبويب معيّن مباشرة لو محدَّد بالرابط (مثلاً account.html#settings من صفحة الدفع)
+  var hashPanel = (location.hash || '').replace('#','');
+  if (['home','orders','codes','invoices','settings'].includes(hashPanel)) showPanel(hashPanel);
+}
+
+async function loadUserData(user) {
+  try {
+    const snap = await getDoc(doc(db,'users',user.uid));
+    if (snap.exists()) {
+      userProfile = snap.data();
+      if (userProfile.name) document.getElementById('set-name').value = userProfile.name;
+    }
+  } catch(e) {}
+  renderPhoneVerificationState();
+
+  try {
+    const q = query(collection(db,'orders'), where('email','==',user.email.toLowerCase()), orderBy('ts','desc'));
+    const snap = await getDocs(q);
+    userOrders = snap.docs.map(d => ({...d.data(), _fbId: d.id}));
+  } catch(e) {
+    try {
+      const snap = await getDocs(collection(db,'orders'));
+      const email = user.email.toLowerCase();
+      userOrders = snap.docs.map(d=>({...d.data(),_fbId:d.id})).filter(o=>(o.email||'').toLowerCase()===email).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    } catch(e2) {}
+  }
+
+  if (!userOrders.length) {
+    try {
+      const email = user.email.toLowerCase();
+      const stored = JSON.parse(NxStore.getItem('orders')||'[]');
+      userOrders = stored.filter(o=>(o.email||'').toLowerCase()===email).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    } catch(e) {}
+  }
+
+  renderStats(); renderOrders(); renderCodes(); renderInvoices();
+  checkIptvSubscriptionStatus(user.email);
+}
+
+// 📺 حالة اشتراك IPTV — كانت غائبة تماماً رغم إن الباك إند (iptv-engine.js)
+// كان يدعمها من قبل. نتحقق بس لو عند العميل طلب IPTV فعلي بسجله.
+async function checkIptvSubscriptionStatus(email){
+  // ⚠️ عناصر الطلب مخزّنة كنص JSON بحقل items (مو مصفوفة مباشرة، ومو حقل
+  // productId منفصل) — نحلّلها لنتحقق هل فيها منتج IPTV فعلياً.
+  const hasIptvOrder = (userOrders||[]).some(o => {
+    try {
+      const items = typeof o.items === 'string' ? JSON.parse(o.items) : (o.items || []);
+      return items.some(i => String(i.id||'').startsWith('iptv-'));
+    } catch(e) { return false; }
+  });
+  if(!hasIptvOrder) return;
+  try{
+    const r = await fetch('/.netlify/functions/iptv-status?email='+encodeURIComponent(email));
+    const d = await r.json();
+    if(!r.ok) return;
+    const host = document.getElementById('acct-iptv-status');
+    if(!host) return;
+    if(d.active){
+      host.style.display='block';
+      host.innerHTML = `<div style="background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.2);border-radius:2px;padding:14px 16px;margin-bottom:16px">
+        <div style="font-weight:800;color:var(--gold);margin-bottom:4px">📺 اشتراك IPTV — ${d.plan||''}</div>
+        <div style="font-size:.85rem;color:var(--muted)">${d.message}</div>
+      </div>`;
+    } else {
+      host.style.display='none';
+    }
+  }catch(e){ /* غير حرج — الصفحة تشتغل عادي بدونها */ }
+}
+
+function renderStats() {
+  const total = userOrders.length;
+  const spent = userOrders.reduce((s,o) => s + (o.finalPrice||0), 0);
+  const codes = userOrders.filter(o => o.redeem_code && o.redeem_code!=='—').length;
+  document.getElementById('stat-orders').textContent = total;
+  document.getElementById('stat-spent').textContent  = '$' + spent.toFixed(2);
+  document.getElementById('stat-codes').textContent  = codes;
+  const badge = document.getElementById('orders-badge');
+  if (total > 0) { badge.style.display = ''; badge.textContent = total; }
+  if (userOrders.length > 0) {
+    document.getElementById('home-last-order').style.display = 'block';
+    document.getElementById('home-last-order-card').innerHTML = buildOrderCard(userOrders[0]);
+  }
+}
+
+function buildOrderCard(o) {
+  const date = o.date || (o.ts ? new Date(o.ts).toLocaleDateString('ar-BH') : '—');
+  const bhd  = o.amountBHD ? o.amountBHD + ' د.ب' : '$' + (o.finalPrice||0);
+  const allCodes = o.codes ? o.codes.split(',').map(c=>c.trim()).filter(Boolean) : (o.redeem_code && o.redeem_code!=='—' ? [o.redeem_code] : []);
+  const statusMap = {delivered:'✅ مُسلَّم',completed:'✅ مُسلَّم',paid:'💳 مدفوع',pending:'⏳ معالجة',processing:'⚙️ جارٍ التجهيز',paid_no_codes:'⚠️ انتظار',cancelled:'❌ ملغى',refunded:'↩️ مُسترَدّ',partial_refund:'↩️ استرداد جزئي'};
+  const statusTxt = statusMap[o.status] || '⏳ معالجة';
+  const statusCls = ['delivered','completed','paid'].includes(o.status) ? 'status-completed' : 'status-pending';
+  const waMsg = encodeURIComponent('استفسار عن طلب — نكستور\nرقم الطلب: '+(o.id||'—')+'\nالمنتج: '+(o.product||o.productName||'—'));
+  const orderId = o.id || o._fbId || '';
+  const refundEligible = _nxOrderRefundEligible(o);
+  const hasRefundReq = _nxOrderHasRefundRequest(o);
+
+  return `<div class="order-card" style="flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <div class="order-icon">${o.icon||'📦'}</div>
+      <div class="order-info">
+        <div class="order-name">${_nxEsc(o.product||o.productName||'منتج')}</div>
+        <div class="order-meta">${date} · <span style="font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:.68rem">${o.id||o._fbId||'—'}</span></div>
+      </div>
+      <div class="order-right">
+        <div class="order-amt">${bhd}</div>
+        <div class="${statusCls}">${statusTxt}</div>
+      </div>
+    </div>
+    ${allCodes.length ? `
+    <div style="background:rgba(124,58,237,.06);border:1px solid rgba(124,58,237,.2);border-radius:2px;padding:12px 14px">
+      <div style="font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(168,85,247,.7);margin-bottom:8px">أكوادك</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+      ${allCodes.map(c=>`<div style="background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.2);padding:7px 12px;border-radius:2px;display:flex;align-items:center;gap:8px">
+        <span style="font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#a855f7;font-weight:700;letter-spacing:1px">${c}</span>
+        <button onclick="copyText('${c}')" style="background:rgba(124,58,237,.2);border:none;color:#a855f7;padding:3px 8px;border-radius:2px;font-size:.65rem;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:700">نسخ</button>
+      </div>`).join('')}
+      </div>
+    </div>` : `
+    <a href="https://wa.me/97333507769?text=${waMsg}" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.25);color:#25D366;padding:10px;border-radius:2px;font-weight:700;text-decoration:none;font-size:.82rem;transition:.2s">
+      📱 تواصل لاستلام المنتج
+    </a>`}
+    ${hasRefundReq ? `
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.2);color:var(--gold);padding:10px;border-radius:2px;font-weight:700;font-size:.82rem">
+      ⏳ تم إرسال طلب الاسترداد — قيد المراجعة
+    </div>` : refundEligible ? `
+    <button onclick="openAcctRefundModal('${orderId}')" style="display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(193,68,14,.07);border:1px solid rgba(193,68,14,.3);color:var(--red);padding:10px;border-radius:2px;font-weight:700;cursor:pointer;font-size:.82rem;font-family:'Cairo',sans-serif;transition:.2s">
+      ↩️ طلب استرداد منتج <span style="color:var(--muted);font-weight:400;font-size:.72rem">(متبقٍ ${_nxOrderDaysLeft(o)} يوم على انتهاء الضمان)</span>
+    </button>` : ''}
+  </div>`;
+}
+
+// ── هل سبق للعميل تقديم طلب استرداد لهذا الطلب؟ (يمنع التكرار) ──
+// نتحقق من مصفوفة timeline الخاصة بالطلب نفسه (مُضمَّنة أصلاً ضمن بيانات
+// الطلب المحمّلة بـ userOrders) بدل عمل استعلام شبكة إضافي — refund-request.js
+// يضيف حدثاً بعنوان "Refund Request Submitted" لنفس الطلب عند كل تقديم ناجح.
+function _nxOrderHasRefundRequest(o){
+  return (o.timeline || []).some(function(t){
+    return t && typeof t.label === 'string' && t.label.indexOf('Refund Request Submitted') !== -1;
+  });
+}
+function _nxOrderAgeDays(o){
+  const created = o.createdAt || (o.ts ? new Date(o.ts).toISOString() : null);
+  if(!created) return null;
+  return (Date.now() - new Date(created).getTime()) / 86400000;
+}
+function _nxOrderDaysLeft(o){
+  const age = _nxOrderAgeDays(o);
+  if(age===null) return '—';
+  return Math.max(0, Math.ceil(7 - age));
+}
+function _nxOrderRefundEligible(o){
+  // كل الطلبات مؤهلة للاسترداد إلا اللي وصلت لحالة نهائية بالفعل
+  const nonRefundableStatus = ['refunded','cancelled'].includes(o.status);
+  if(nonRefundableStatus) return false;
+  const age = _nxOrderAgeDays(o);
+  if(age===null) return false; // لا نعرف تاريخ الطلب — لا نعرض الزر تجنباً لطلبات خارج النافذة
+  return age <= 7;
+}
+
+function renderOrders() {
+  const el = document.getElementById('orders-list');
+  if (!userOrders.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-title">لا توجد طلبات بعد</div><div class="empty-sub">بمجرد شرائك أي منتج ستظهر طلباتك هنا</div><a href="products.html" style="display:inline-block;margin-top:14px;background:linear-gradient(135deg,var(--gold),#8a6218);color:var(--dark);padding:9px 22px;border-radius:2px;font-weight:800;text-decoration:none;font-size:.82rem">تسوق الآن</a></div>`; return;
+  }
+  el.innerHTML = userOrders.map(buildOrderCard).join('');
+}
+
+function renderCodes() {
+  const el = document.getElementById('codes-list');
+  const orders = userOrders.filter(o => o.redeem_code && o.redeem_code !== '—');
+  if (!orders.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🎁</div><div class="empty-title">لا توجد أكواد بعد</div><div class="empty-sub">أكواد الاسترداد ستظهر هنا بعد تسليم طلبك</div></div>`; return;
+  }
+  el.innerHTML = orders.map(o => `
+    <div style="background:var(--dark2);border:1px solid rgba(124,58,237,.2);border-radius:3px;padding:18px;margin-bottom:8px">
+      <div style="font-weight:700;font-size:.88rem;margin-bottom:4px;color:var(--cream)">${_nxEsc(o.product||'منتج')}</div>
+      <div style="font-size:.7rem;color:var(--muted);margin-bottom:12px">${o.date||'—'}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(124,58,237,.08);border:1px solid rgba(124,58,237,.2);border-radius:2px;padding:10px 12px">
+        <span style="font-family:'JetBrains Mono',monospace;color:#a855f7;font-weight:700;letter-spacing:1px;font-size:.82rem">🎁 ${o.redeem_code}</span>
+        <button onclick="copyText('${o.redeem_code}')" style="background:rgba(124,58,237,.2);border:none;color:#a855f7;padding:5px 10px;border-radius:2px;font-size:.72rem;cursor:pointer;font-family:'Cairo',sans-serif;font-weight:700">نسخ</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderInvoices() {
+  const el = document.getElementById('invoices-list');
+  if (!userOrders.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-icon">🧾</div><div class="empty-title">لا توجد فواتير بعد</div><div class="empty-sub">فواتير طلباتك ستظهر هنا قابلة للتحميل</div></div>`; return;
+  }
+  el.innerHTML = userOrders.map(o => {
+    const date = o.date||'—', amt = '$'+(o.finalPrice||0).toFixed(2);
+    return `<div style="background:var(--dark2);border:1px solid var(--bd2);border-radius:3px;padding:16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;transition:.2s" onmouseover="this.style.borderColor='var(--border)'" onmouseout="this.style.borderColor='var(--bd2)'">
+      <div style="font-size:1.3rem">🧾</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:.88rem;color:var(--cream)">${_nxEsc(o.product||'منتج')}</div>
+        <div style="font-size:.7rem;color:var(--muted);margin-top:2px">${date} · <span style="font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:.68rem">${o.id||'—'}</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px">
+        <div style="font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--gold2)">${amt}</div>
+        <button onclick='downloadInvoice(${JSON.stringify(o).replace(/'/g,"&#39;")})' style="background:rgba(201,168,76,.1);border:1px solid var(--border);color:var(--gold2);padding:5px 12px;border-radius:2px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif">⬇️ تحميل</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.downloadInvoice = function(o) {
+  const html = `<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif;background:#f8f8f8;margin:0;padding:30px}.box{background:#fff;border-radius:12px;padding:36px;max-width:520px;margin:0 auto;box-shadow:0 4px 24px rgba(0,0,0,.08)}.logo{font-size:1.5rem;font-weight:900;color:#c9a84c;margin-bottom:4px}.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f0f0f0;font-size:.9rem}.lbl{color:#888}.val{font-weight:700;color:#333}.total{font-weight:900;font-size:1rem;border-bottom:2px solid #c9a84c}.code{background:#fffbeb;border:2px dashed #c9a84c;border-radius:8px;padding:14px;text-align:center;font-size:1.1rem;font-weight:900;color:#92400e;letter-spacing:2px;margin:20px 0}.footer{text-align:center;color:#aaa;font-size:.75rem;margin-top:24px}</style></head><body><div class="box"><div class="logo">⚡ نكستور</div><p style="color:#888;font-size:.75rem;margin:0 0 24px">فاتورة رسمية</p><div class="row"><span class="lbl">رقم الطلب</span><span class="val" style="font-family:monospace">${o.id||'—'}</span></div><div class="row"><span class="lbl">المنتج</span><span class="val">${_nxEsc(o.product||'—')}</span></div><div class="row"><span class="lbl">التاريخ</span><span class="val">${o.date||'—'}</span></div><div class="row"><span class="lbl">طريقة الدفع</span><span class="val">${o.payMethod||'—'}</span></div><div class="row total"><span class="lbl">الإجمالي</span><span class="val" style="color:#c9a84c">$${(o.finalPrice||0).toFixed(2)}</span></div>${o.redeem_code&&o.redeem_code!=='—'?`<div class="code">كود: ${o.redeem_code}</div>`:''}<div class="footer">نكستور · nextorstore.netlify.app</div></div></body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+  a.download = `invoice-${o.id||'order'}.html`;
+  a.click();
+  if(typeof showToast==='function') showToast('✅ تم تحميل الفاتورة');
+};
+
+window.saveSettings = async function() {
+  if (!currentUser) return;
+  const name  = document.getElementById('set-name').value.trim();
+  try {
+    if (name && name !== currentUser.displayName) {
+      await updateProfile(currentUser, {displayName: name});
+      document.getElementById('sb-name').textContent = name;
+      ['hdr-avatar','sb-avatar'].forEach(id => { document.getElementById(id).textContent = name[0].toUpperCase(); });
+    }
+    await setDoc(doc(db,'users',currentUser.uid), {name, email:currentUser.email, updatedAt:Date.now()}, {merge:true});
+    if(typeof showToast==='function') showToast('✅ تم حفظ الإعدادات');
+  } catch(e) { if(typeof showToast==='function') showToast('❌ ' + e.message); }
+};
+
+// ═══════════════════════════════════════════════════════
+// 📱 توثيق رقم الهاتف — SMS حقيقي (يحتاج Blaze) أو واتساب يدوي (مجاني بالكامل)
+// ═══════════════════════════════════════════════════════
+window._phoneVerifyUnsub = null;
+
+function renderPhoneVerificationState(waPending) {
+  var verifiedEl = document.getElementById('phone-verified-state');
+  var inputEl    = document.getElementById('phone-input-state');
+  var otpEl      = document.getElementById('phone-otp-state');
+  var waEl       = document.getElementById('phone-wa-pending-state');
+  otpEl.style.display = 'none';
+
+  // مصدر الحقيقة بالترتيب: 1) رقم Firebase Auth الموثّق فعلياً بـ SMS
+  // 2) علم phoneVerified بملف Firestore (وثّقه الأدمن عبر واتساب)
+  // 3) طلب واتساب لسا معلَّق بانتظار تأكيد الأدمن
+  if (currentUser && currentUser.phoneNumber) {
+    verifiedEl.style.display = 'flex'; inputEl.style.display = 'none'; waEl.style.display = 'none';
+    document.getElementById('phone-verified-label').textContent = 'رقم موثّق (SMS)';
+    document.getElementById('phone-verified-number').textContent = currentUser.phoneNumber;
+  } else if (userProfile && userProfile.phoneVerified && userProfile.phone) {
+    verifiedEl.style.display = 'flex'; inputEl.style.display = 'none'; waEl.style.display = 'none';
+    document.getElementById('phone-verified-label').textContent = 'رقم موثّق (واتساب)';
+    document.getElementById('phone-verified-number').textContent = userProfile.phone;
+  } else if (waPending) {
+    verifiedEl.style.display = 'none'; inputEl.style.display = 'none'; waEl.style.display = 'block';
+    document.getElementById('phone-wa-code-display').textContent = waPending.code;
+    document.getElementById('phone-wa-link').href = 'https://wa.me/97333507769?text=' + encodeURIComponent('توثيق: ' + waPending.code);
+  } else {
+    verifiedEl.style.display = 'none'; inputEl.style.display = 'block'; waEl.style.display = 'none';
+    document.getElementById('phone-verify-msg').style.display = 'none';
+    var savedPhone = (userProfile && userProfile.phone) || '';
+    if (savedPhone && !document.getElementById('set-phone').value) document.getElementById('set-phone').value = savedPhone;
+  }
+}
+
+// استماع فوري لطلب التوثيق (يُستدعى مرة وحدة بعد تسجيل الدخول) — فور ما
+// الأدمن يأكّد الطلب من لوحة الإدارة، تظهر شارة "موثّق" بدون أي تحديث للصفحة
+function initPhoneVerificationListener() {
+  if (window._phoneVerifyUnsub) window._phoneVerifyUnsub();
+  if (typeof window.fb_listenPhoneVerification !== 'function') return;
+  window._phoneVerifyUnsub = window.fb_listenPhoneVerification(function(v) {
+    if (!v) { renderPhoneVerificationState(null); return; }
+    if (v.status === 'pending') {
+      renderPhoneVerificationState(v);
+    } else if (v.status === 'confirmed') {
+      userProfile = userProfile || {};
+      userProfile.phone = v.phone; userProfile.phoneVerified = true;
+      if (typeof showToast === 'function') showToast('✅ تم توثيق رقمك بنجاح');
+      renderPhoneVerificationState(null);
+    } else if (v.status === 'rejected') {
+      if (typeof showToast === 'function') showToast('❌ تعذّر تأكيد الرقم، تواصل معنا أو حاول رقماً آخر');
+      renderPhoneVerificationState(null);
+    }
+  });
+}
+
+function showPhoneMsg(elId, text, type) {
+  var el = document.getElementById(elId);
+  el.textContent = text;
+  el.style.display = 'block';
+  el.style.background = type === 'error' ? 'rgba(239,68,68,.1)' : 'rgba(34,197,94,.1)';
+  el.style.color = type === 'error' ? '#ef4444' : '#22c55e';
+  el.style.border = '1px solid ' + (type === 'error' ? 'rgba(239,68,68,.25)' : 'rgba(34,197,94,.25)');
+}
+
+function _validPhoneOrMsg() {
+  var phone = document.getElementById('set-phone').value.trim();
+  if (!phone || phone.replace(/[^0-9]/g,'').length < 8) {
+    showPhoneMsg('phone-verify-msg', '❌ أدخل رقم هاتف صالح', 'error'); return null;
+  }
+  if (!phone.startsWith('+')) {
+    showPhoneMsg('phone-verify-msg', '❌ لازم يبدأ الرقم بـ + ورمز الدولة (مثال: +973XXXXXXXX)', 'error'); return null;
+  }
+  return phone;
+}
+
+// ── مسار واتساب (مجاني، تأكيد يدوي من الأدمن) ──
+window.startWhatsAppPhoneVerification = async function() {
+  var phone = _validPhoneOrMsg();
+  if (!phone) return;
+  var res = await window.fb_requestWhatsAppPhoneVerification(phone);
+  if (res.ok) {
+    renderPhoneVerificationState({ code: res.code, phone: phone });
+  } else {
+    showPhoneMsg('phone-verify-msg', '❌ ' + res.error, 'error');
+  }
+};
+
+// ── مسار SMS (يحتاج Blaze) ──
+window.sendPhoneVerificationOTP = async function() {
+  var phone = _validPhoneOrMsg();
+  if (!phone) return;
+  var btn = document.getElementById('phone-send-otp-btn');
+  btn.disabled = true; btn.textContent = 'جارٍ الإرسال...';
+  var res = await window.fb_linkPhoneStart(phone, 'phone-recaptcha-container');
+  btn.disabled = false; btn.textContent = '📩 توثيق برسالة SMS';
+  if (res.ok) {
+    document.getElementById('phone-input-state').style.display = 'none';
+    document.getElementById('phone-otp-state').style.display = 'block';
+    document.getElementById('phone-otp-msg').style.display = 'none';
+    document.getElementById('set-phone-otp').value = '';
+    document.getElementById('set-phone-otp').focus();
+  } else {
+    showPhoneMsg('phone-verify-msg', '❌ ' + res.error, 'error');
+  }
+};
+
+window.confirmPhoneVerificationOTP = async function() {
+  var code = document.getElementById('set-phone-otp').value.trim();
+  if (!code) return;
+  var res = await window.fb_linkPhoneConfirm(code);
+  if (res.ok) {
+    // نحدّث ملف Firestore الشخصي كمان (استخدام سريع بصفحة الدفع بدون قراءة Auth كل مرة)
+    try { await setDoc(doc(db,'users',currentUser.uid), {phone: res.phoneNumber, phoneVerified:true, updatedAt:Date.now()}, {merge:true}); } catch(e){}
+    userProfile = userProfile || {};
+    userProfile.phone = res.phoneNumber;
+    userProfile.phoneVerified = true;
+    if(typeof showToast==='function') showToast('✅ تم توثيق رقمك بنجاح');
+    renderPhoneVerificationState(null);
+  } else {
+    showPhoneMsg('phone-otp-msg', '❌ ' + res.error, 'error');
+  }
+};
+
+window.cancelPhoneVerification = async function() {
+  document.getElementById('phone-otp-state').style.display = 'none';
+  // لو فيه طلب واتساب معلَّق، نحذفه حتى ما يبقى عالق
+  if (currentUser && db && typeof deleteDoc === 'function') {
+    try { await deleteDoc(doc(db,'phone_verifications',currentUser.uid)); } catch(e){}
+  }
+  renderPhoneVerificationState(null);
+};
+
+// زر "تغيير" على الرقم الموثّق حالياً — يفك الربط القديم أولاً قبل السماح بتوثيق رقم جديد
+window.startPhoneVerification = async function() {
+  if (currentUser && currentUser.phoneNumber) {
+    if (!confirm('هل تريد إزالة رقمك الموثّق الحالي (' + currentUser.phoneNumber + ') وتوثيق رقم جديد؟')) return;
+    var res = await window.fb_unlinkPhone();
+    if (!res.ok) { if(typeof showToast==='function') showToast('❌ ' + res.error); return; }
+  } else if (userProfile && userProfile.phoneVerified) {
+    if (!confirm('هل تريد إزالة رقمك الموثّق الحالي وتوثيق رقم جديد؟')) return;
+  }
+  try { await setDoc(doc(db,'users',currentUser.uid), {phoneVerified:false}, {merge:true}); } catch(e){}
+  userProfile = userProfile || {}; userProfile.phoneVerified = false;
+  document.getElementById('set-phone').value = '';
+  renderPhoneVerificationState(null);
+  document.getElementById('set-phone').focus();
+};
+
+window.changePassword = async function() {
+  const pw1 = document.getElementById('set-new-pw').value;
+  const pw2 = document.getElementById('set-new-pw2').value;
+  if (!pw1||pw1.length<8){ if(typeof showToast==='function') showToast('⚠️ كلمة المرور 8 أحرف على الأقل'); return; }
+  if (pw1!==pw2){ if(typeof showToast==='function') showToast('⚠️ كلمتا المرور غير متطابقتين'); return; }
+  try { await updatePassword(currentUser, pw1); if(typeof showToast==='function') showToast('✅ تم تغيير كلمة المرور'); document.getElementById('pw-form-wrap').classList.remove('show'); }
+  catch(e) { if(typeof showToast==='function') showToast(e.code==='auth/requires-recent-login'?'⚠️ سجّل خروجاً ثم دخولاً أولاً':'❌ '+e.message); }
+};
+
+window.deleteAccount = async function() {
+  if (!confirm('⚠️ سيتم حذف حسابك نهائياً. هل أنت متأكد؟')) return;
+  try { await deleteDoc(doc(db,'users',currentUser.uid)); await deleteUser(currentUser); window.location.href = 'index.html'; }
+  catch(e) { if(typeof showToast==='function') showToast(e.code==='auth/requires-recent-login'?'⚠️ سجّل خروجاً ثم دخولاً أولاً':'❌ '+e.message); }
+};
+
+// ══════════════════════════════════════════════════════════════
+// 📝 طلب استرداد ذاتي — من صفحة حسابي (خلال 7 أيام من الشراء فقط)
+// ══════════════════════════════════════════════════════════════
+const ACCT_SR_REASONS = ['Customer request','Duplicate payment','Fraud','Product unavailable','Payment error','Accidental purchase','Other'];
+const ACCT_SR_REASON_AR = {'Customer request':'غيّرت رأيي','Duplicate payment':'دفعة مكررة بالخطأ','Fraud':'عملية غير مصرّح بها','Product unavailable':'المنتج غير متوفر / لا يعمل','Payment error':'خطأ بالدفع','Accidental purchase':'اشتريت بالخطأ','Other':'سبب آخر'};
+
+window.openAcctRefundModal = function(orderId){
+  const o = userOrders.find(x => (x.id||x._fbId) === orderId);
+  if(!o){ if(typeof showToast==='function') showToast('❌ تعذّر إيجاد الطلب'); return; }
+  if(!_nxOrderRefundEligible(o)){ if(typeof showToast==='function') showToast('⚠️ انتهت مدة الضمان (7 أيام) لهذا الطلب'); return; }
+
+  document.getElementById('acct-refund-modal')?.remove();
+  const modal = document.createElement('div');
+  modal.id = 'acct-refund-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9990;display:flex;align-items:center;justify-content:center;padding:16px';
+  modal.innerHTML = `
+    <div style="background:var(--dark2);border:1px solid var(--border);border-radius:3px;max-width:420px;width:100%;max-height:88vh;overflow-y:auto">
+      <div style="padding:18px 20px;border-bottom:1px solid var(--bd2);display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:900;font-size:1rem;color:var(--gold)">↩️ طلب استرداد</div>
+        <button onclick="document.getElementById('acct-refund-modal').remove()" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">✕</button>
+      </div>
+      <div style="padding:20px" id="acct-sr-body">
+        <div style="background:var(--dark3);border-radius:2px;padding:12px 14px;margin-bottom:16px;font-size:.8rem">
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span style="color:var(--muted)">رقم الطلب</span><span style="font-family:'JetBrains Mono',monospace;color:var(--gold)">${orderId}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span style="color:var(--muted)">المنتج</span><span>${_nxEsc(o.product||o.productName||'—')}</span></div>
+          <div style="display:flex;justify-content:space-between;padding:3px 0"><span style="color:var(--muted)">المتبقي على انتهاء الضمان</span><span style="color:var(--gold)">${_nxOrderDaysLeft(o)} يوم</span></div>
+        </div>
+        <div style="margin-bottom:12px">
+          <label style="display:block;font-size:.75rem;color:var(--muted);margin-bottom:6px">سبب الاسترداد</label>
+          <select id="acct-sr-reason" onchange="document.getElementById('acct-sr-reason-other-g').style.display=this.value==='Other'?'block':'none'"
+            style="width:100%;padding:10px;border:1px solid var(--bd2);border-radius:2px;background:var(--dark3);color:var(--txt);font-family:Cairo,sans-serif">
+            ${ACCT_SR_REASONS.map(r=>`<option value="${r}">${ACCT_SR_REASON_AR[r]}</option>`).join('')}
+          </select>
+        </div>
+        <div id="acct-sr-reason-other-g" style="display:none;margin-bottom:12px">
+          <label style="display:block;font-size:.75rem;color:var(--muted);margin-bottom:6px">حدد السبب</label>
+          <input id="acct-sr-reason-other" style="width:100%;padding:10px;border:1px solid var(--bd2);border-radius:2px;background:var(--dark3);color:var(--txt);font-family:Cairo,sans-serif" placeholder="اكتب السبب...">
+        </div>
+        <div style="margin-bottom:16px">
+          <label style="display:block;font-size:.75rem;color:var(--muted);margin-bottom:6px">تفاصيل إضافية (اختياري)</label>
+          <textarea id="acct-sr-details" rows="3" style="width:100%;padding:10px;border:1px solid var(--bd2);border-radius:2px;background:var(--dark3);color:var(--txt);font-family:Cairo,sans-serif;resize:vertical" placeholder="اشرح المشكلة بالتفصيل..."></textarea>
+        </div>
+        <div style="font-size:.7rem;color:var(--muted);margin-bottom:14px">💡 سيتم مراجعة طلبك يدوياً من فريق الدعم والرد عليك خلال 24 ساعة.</div>
+        <button onclick="submitAcctRefundRequest('${orderId}')" style="width:100%;background:linear-gradient(135deg,var(--gold),#8a6218);color:var(--dark);border:none;padding:12px;border-radius:2px;font-weight:800;cursor:pointer;font-family:Cairo,sans-serif;font-size:.9rem">إرسال الطلب</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+};
+
+window.submitAcctRefundRequest = async function(orderId){
+  const o = userOrders.find(x => (x.id||x._fbId) === orderId);
+  const reason = document.getElementById('acct-sr-reason').value;
+  const reasonOther = document.getElementById('acct-sr-reason-other')?.value.trim() || '';
+  const details = document.getElementById('acct-sr-details').value.trim();
+  if(reason==='Other' && !reasonOther){ if(typeof showToast==='function') showToast('⚠️ يرجى تحديد السبب'); return; }
+
+  const body = document.getElementById('acct-sr-body');
+  body.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)">⏳ جارٍ إرسال الطلب...</div>';
+
+  try{
+    const r = await fetch('/.netlify/functions/refund-request', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ orderId, email: (o.email||currentUser?.email||''), reason, reasonOther, details })
+    });
+    const d = await r.json();
+    if(r.ok && d.success){
+      body.innerHTML = `<div style="text-align:center;padding:10px">
+        <div style="font-size:2.5rem;margin-bottom:10px">📩</div>
+        <div style="font-weight:800;margin-bottom:8px;color:var(--gold)">تم استلام طلبك</div>
+        <div style="color:var(--muted);font-size:.85rem">${d.message||''}</div>
+      </div>`;
+      if(typeof loadUserData==='function' && currentUser) setTimeout(()=>loadUserData(currentUser), 2500);
+    } else {
+      body.innerHTML = `<div style="text-align:center;padding:20px;color:var(--red)">${d.error||'حدث خطأ، حاول مجدداً'}</div>
+        <button onclick="openAcctRefundModal('${orderId}')" style="width:100%;margin-top:10px;background:var(--dark3);border:1px solid var(--border);color:var(--txt);padding:10px;border-radius:2px;cursor:pointer;font-family:Cairo,sans-serif">حاول مرة أخرى</button>`;
+    }
+  }catch(e){
+    body.innerHTML = `<div style="text-align:center;padding:20px;color:var(--red)">خطأ بالاتصال: ${e.message}</div>`;
+  }
+};
+
+window.doLogin = async function() {
+  const email = document.getElementById('login-email').value.trim();
+  const pw    = document.getElementById('login-pw').value;
+  showAuthErr('');
+  if (!email||!pw){ showAuthErr('أدخل البريد الإلكتروني وكلمة المرور'); return; }
+  try { await signInWithEmailAndPassword(auth, email, pw); }
+  catch(e) {
+    const m = {'auth/user-not-found':'❌ لا يوجد حساب بهذا البريد','auth/wrong-password':'❌ كلمة المرور غلط','auth/invalid-credential':'❌ البريد أو كلمة المرور غلط','auth/too-many-requests':'⚠️ محاولات كثيرة — حاول لاحقاً'};
+    showAuthErr(m[e.code]||'❌ '+e.message);
+  }
+};
+
+window.doSignup = async function() {
+  const name  = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const pw    = document.getElementById('signup-pw').value;
+  showAuthErr('');
+  if (!name){ showAuthErr('أدخل اسمك الكامل'); return; }
+  if (!email||!email.includes('@')){ showAuthErr('أدخل بريداً إلكترونياً صحيحاً'); return; }
+  if (!pw||pw.length<8){ showAuthErr('كلمة المرور 8 أحرف على الأقل'); return; }
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pw);
+    await updateProfile(cred.user, {displayName: name});
+    // email من الحساب نفسه (يطابق token.email حرفياً — قاعدة users تتحقق منه)
+    await setDoc(doc(db,'users',cred.user.uid), {name, email:cred.user.email, createdAt:Date.now()});
+    // 🔒 تأكيد البريد: بدونه لا تُعرض طلبات الحساب ولا تُمنح أي صلاحية مبنية على البريد
+    try { await sendEmailVerification(cred.user); alert('📧 أرسلنا رابط تأكيد إلى بريدك — اضغطه لتظهر طلباتك بحسابك.'); } catch(_) {}
+  } catch(e) {
+    const m = {'auth/email-already-in-use':'⚠️ هذا البريد مسجّل — سجّل دخولاً','auth/weak-password':'❌ كلمة المرور ضعيفة','auth/invalid-email':'❌ البريد غير صحيح'};
+    showAuthErr(m[e.code]||'❌ '+e.message);
+  }
+};
+
+window.doGoogleLogin = async function() {
+  const provider = new GoogleAuthProvider();
+  provider.addScope('email'); provider.addScope('profile');
+  const isMobile = /iPhone|Android|iPad/i.test(navigator.userAgent);
+  try {
+    if (isMobile) { await signInWithRedirect(auth, provider); }
+    else {
+      const result = await signInWithPopup(auth, provider);
+      if (result.user) {
+        const snap = await getDoc(doc(db,'users',result.user.uid));
+        if (!snap.exists()) await setDoc(doc(db,'users',result.user.uid), {name:result.user.displayName, email:result.user.email, createdAt:Date.now()});
+      }
+    }
+  } catch(e) { if(e.code!=='auth/popup-closed-by-user') showAuthErr('❌ '+e.message); }
+};
+
+window.doLogout = async function() { await signOut(auth); window.location.reload(); };
+
+window.showForgotPassword = async function() {
+  const email = prompt('أدخل بريدك الإلكتروني:');
+  if (!email) return;
+  try { await sendPasswordResetEmail(auth, email); if(typeof showToast==='function') showToast('✅ تم إرسال رابط إعادة التعيين'); }
+  catch(e) { if(typeof showToast==='function') showToast('❌ '+e.message); }
+};
+
+function showAuthErr(msg) {
+  const el = document.getElementById('auth-err');
+  el.textContent = msg;
+  el.classList.toggle('show', !!msg);
+}
+</script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>

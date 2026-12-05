@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شروط الخدمة — نكستور</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="navbar.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.terms-hero{position:relative;padding:clamp(90px,12vh,130px) 5% clamp(44px,6vh,66px);text-align:center;overflow:hidden}
+.terms-hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 600px 400px at 50% 0%,rgba(245,200,66,.07) 0%,transparent 70%),radial-gradient(ellipse 400px 300px at 80% 50%,rgba(124,58,237,.08) 0%,transparent 60%);pointer-events:none}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.25);border-radius:999px;padding:6px 16px;font-size:.78rem;font-weight:700;color:var(--gold);margin-bottom:20px;letter-spacing:.5px}
+.terms-hero h1{font-family:'Tajawal',sans-serif;font-size:clamp(1.8rem,5vw,3rem);font-weight:900;color:#fff;margin-bottom:14px;line-height:1.2}
+.terms-hero h1 em{font-style:normal;background:linear-gradient(135deg,#f5c842,#ffe87a);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{color:var(--muted);font-size:.92rem;max-width:500px;margin:0 auto 28px;line-height:1.7}
+.hero-meta{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 16px;font-size:.78rem;color:var(--muted)}
+.hero-meta strong{color:var(--txt)}
+.toc-wrap{max-width:860px;margin:0 auto 48px;padding:0 20px}
+.toc-box{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:24px 28px;position:relative;overflow:hidden}
+.toc-box::before{content:'';position:absolute;top:0;right:0;width:3px;height:100%;background:linear-gradient(180deg,var(--gold),transparent);border-radius:0 20px 20px 0}
+.toc-title{font-size:.78rem;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:16px}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.toc-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;text-decoration:none;color:var(--muted);font-size:.85rem;font-weight:600;transition:all .2s;cursor:pointer}
+.toc-item:hover{background:rgba(245,200,66,.08);color:var(--gold)}
+.toc-num{width:22px;height:22px;border-radius:6px;background:rgba(245,200,66,.1);color:var(--gold);font-size:.7rem;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.terms-body{max-width:860px;margin:0 auto;padding:clamp(28px,4vw,44px) 5% clamp(56px,8vw,88px)}
+.alert-box{display:flex;align-items:flex-start;gap:14px;background:linear-gradient(135deg,rgba(245,200,66,.07),rgba(245,200,66,.03));border:1px solid rgba(245,200,66,.3);border-radius:18px;padding:20px 22px;margin-bottom:40px}
+.alert-icon{font-size:1.5rem;flex-shrink:0;margin-top:2px}
+.alert-text{font-size:.88rem;color:var(--txt);line-height:1.7}
+.alert-text strong{color:var(--gold)}
+.section-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:24px;padding:28px 30px;margin-bottom:20px;transition:border-color .3s;scroll-margin-top:100px;opacity:0;transform:translateY(20px);animation:fadeUp .5s cubic-bezier(.34,1.1,.64,1) both}
+.section-card:hover{border-color:rgba(245,200,66,.2)}
+.section-header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.section-num{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,rgba(245,200,66,.15),rgba(245,200,66,.05));border:1px solid rgba(245,200,66,.2);color:var(--gold);font-size:.8rem;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Tajawal',sans-serif}
+.section-icon{font-size:1.2rem;flex-shrink:0}
+.section-title{font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:900;color:var(--txt)}
+.terms-p{color:var(--muted);font-size:.88rem;line-height:1.9;margin-bottom:12px}
+.terms-p:last-child{margin-bottom:0}
+.terms-ul{list-style:none;display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.terms-ul li{display:flex;align-items:flex-start;gap:10px;color:var(--muted);font-size:.88rem;line-height:1.7}
+.terms-ul li::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:7px;opacity:.6}
+.inline-hl{display:inline-flex;align-items:center;gap:6px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);border-radius:8px;padding:4px 10px;font-size:.8rem;font-weight:700;color:#4ade80}
+.inline-hl.warning{background:rgba(245,200,66,.1);border-color:rgba(245,200,66,.2);color:var(--gold)}
+.inline-hl.red{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.2);color:#f87171}
+.guarantee-card{background:linear-gradient(135deg,rgba(34,197,94,.08),rgba(34,197,94,.03));border:1px solid rgba(34,197,94,.25);border-radius:18px;padding:20px 22px;margin:16px 0;display:flex;align-items:center;gap:16px}
+.guarantee-icon{width:48px;height:48px;border-radius:14px;background:rgba(34,197,94,.15);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.guarantee-text h4{font-size:.95rem;font-weight:900;color:#4ade80;margin-bottom:4px}
+.guarantee-text p{font-size:.82rem;color:var(--muted);line-height:1.6}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.pay-item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:16px;display:flex;align-items:center;gap:12px}
+.pay-logo{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.pay-info h5{font-size:.88rem;font-weight:800;color:var(--txt);margin-bottom:3px}
+.pay-info p{font-size:.75rem;color:var(--muted)}
+.contact-strip{background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(245,200,66,.06));border:1px solid rgba(124,58,237,.25);border-radius:20px;padding:24px;margin-top:32px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.contact-strip-info{flex:1;min-width:200px}
+.contact-strip-info h3{font-family:'Tajawal',sans-serif;font-size:1.05rem;font-weight:900;color:var(--txt);margin-bottom:4px}
+.contact-strip-info p{font-size:.82rem;color:var(--muted)}
+.contact-btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn-wa{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border:none;border-radius:12px;padding:11px 20px;font-weight:800;font-size:.88rem;cursor:pointer;text-decoration:none;font-family:'Cairo',sans-serif;transition:all .2s}
+.btn-wa:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(34,197,94,.3)}
+.btn-email{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:var(--txt);border-radius:12px;padding:11px 20px;font-weight:700;font-size:.88rem;cursor:pointer;text-decoration:none;font-family:'Cairo',sans-serif;transition:all .2s}
+.btn-email:hover{border-color:var(--gold);color:var(--gold)}
+.back-top{display:flex;justify-content:center;margin-top:40px}
+.back-top-btn{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 20px;font-size:.82rem;color:var(--muted);cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s}
+.back-top-btn:hover{border-color:var(--gold);color:var(--gold)}
+footer{text-align:center;padding:30px;color:#444;font-size:.8rem;border-top:1px solid rgba(255,255,255,.05)}
+footer a{color:var(--gold);text-decoration:none}
+#read-progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:9999;background:linear-gradient(90deg,var(--gold),var(--ac));transform-origin:right;transform:scaleX(0);transition:transform .1s linear}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.section-card:nth-child(1){animation-delay:.05s}
+.section-card:nth-child(2){animation-delay:.1s}
+.section-card:nth-child(3){animation-delay:.15s}
+.section-card:nth-child(4){animation-delay:.2s}
+.section-card:nth-child(5){animation-delay:.25s}
+.section-card:nth-child(6){animation-delay:.3s}
+.section-card:nth-child(7){animation-delay:.35s}
+.section-card:nth-child(8){animation-delay:.4s}
+.section-card:nth-child(9){animation-delay:.45s}
+.section-card:nth-child(10){animation-delay:.5s}
+@media(max-width:600px){.pay-grid{grid-template-columns:1fr}.toc-grid{grid-template-columns:1fr 1fr}.contact-strip{flex-direction:column;text-align:center}.contact-btns{justify-content:center;width:100%}.section-card{padding:20px 18px}}
+</style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+<div id="read-progress"></div>
+<nav>
+  <div class="nav-right-wrap">
+    <button class="hamburger" id="hamburger" onclick="toggleDrawer()"><span></span><span></span><span></span></button>
+    <button class="btn-sm" onclick="history.back()">← العودة</button>
+  </div>
+  <div class="nav-center" onclick="location.href='index.html'" style="cursor:pointer;font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.3rem;color:var(--gold);">🛍️</div>
+  <div class="nav-left">
+    <ul class="nav-links">
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="products.html">المنتجات</a></li>
+      <li><a href="contact.html">اتصل بنا</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="drawer-ov" id="drawer-ov" onclick="closeDrawer()"></div>
+<div class="side-drawer" id="side-drawer">
+  <div class="drawer-header">
+    <div onclick="location.href='index.html'" style="cursor:pointer;font-family:'Tajawal',sans-serif;font-size:1.4rem;font-weight:900;color:var(--gold)">🛍️</div>
+    <button class="drawer-close-btn" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-nav">
+    <a href="index.html"><span class="di">🏠</span><span>الرئيسية</span></a>
+    <a href="products.html"><span class="di">🛍️</span><span>المنتجات</span></a>
+    <a href="about.html"><span class="di">ℹ️</span><span>من نحن</span></a>
+    <a href="blog.html"><span class="di">📝</span><span>المدونة</span></a>
+    <a href="terms.html" style="color:var(--gold)"><span class="di">⚖️</span><span>الشروط</span></a>
+    <a href="contact.html"><span class="di">📞</span><span>اتصل بنا</span></a>
+  </div>
+  <div class="drawer-footer">
+    <a href="https://wa.me/97333507769" target="_blank"><span>📱</span><span>واتساب</span></a>
+    <a href="https://www.instagram.com/nextorsto" target="_blank"><span>📸</span><span>انستغرام</span></a>
+    <a href="https://www.tiktok.com/@nextor.store" target="_blank"><span>🎬</span><span>تيك توك</span></a>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="terms-hero">
+  <div class="hero-badge"><span>⚖️</span> الشروط والأحكام</div>
+  <h1>شروط <em>الخدمة</em></h1>
+  <p class="hero-sub">نحرص على الشفافية التامة معك. اقرأ هذه الشروط بعناية قبل إتمام أي عملية شراء — فهي تحمي حقوقك وحقوقنا معاً.</p>
+  <div class="hero-meta">
+    <span>📅</span> آخر تحديث: <strong>أبريل 2025</strong>
+    &nbsp;·&nbsp;
+    <span>🌍</span> البحرين والمنطقة
+  </div>
+</section>
+
+<!-- TOC -->
+<div class="toc-wrap">
+  <div class="toc-box">
+    <div class="toc-title">📑 فهرس المحتويات</div>
+    <div class="toc-grid">
+      <a class="toc-item" onclick="goTo('s1')"><div class="toc-num">١</div> الخدمة</a>
+      <a class="toc-item" onclick="goTo('s2')"><div class="toc-num">٢</div> شروط الشراء</a>
+      <a class="toc-item" onclick="goTo('s3')"><div class="toc-num">٣</div> التسليم</a>
+      <a class="toc-item" onclick="goTo('s4')"><div class="toc-num">٤</div> الضمان والاسترداد</a>
+      <a class="toc-item" onclick="goTo('s5')"><div class="toc-num">٥</div> طرق الدفع</a>
+      <a class="toc-item" onclick="goTo('s6')"><div class="toc-num">٦</div> حماية PayPal</a>
+      <a class="toc-item" onclick="goTo('s7')"><div class="toc-num">٧</div> الملكية الفكرية</a>
+      <a class="toc-item" onclick="goTo('s8')"><div class="toc-num">٨</div> المسؤولية المحدودة</a>
+      <a class="toc-item" onclick="goTo('s9')"><div class="toc-num">٩</div> تعديل الشروط</a>
+      <a class="toc-item" onclick="goTo('s10')"><div class="toc-num">١٠</div> التواصل</a>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="terms-body">
+
+  <div class="alert-box">
+    <div class="alert-icon">⚠️</div>
+    <div class="alert-text">
+      <strong>تنبيه مهم:</strong> بإتمامك لأي عملية شراء على منصة نكستور، فأنت تقر بأنك قرأت هذه الشروط وفهمتها ووافقت عليها بالكامل. إذا كنت لا توافق على أي بند، يُرجى التوقف عن استخدام الخدمة.
+    </div>
+  </div>
+
+  <div class="section-card" id="s1">
+    <div class="section-header">
+      <div class="section-num">١</div>
+      <div class="section-icon">🏪</div>
+      <div class="section-title">الخدمة</div>
+    </div>
+    <p class="terms-p">نكستور متجر رقمي متخصص يوفر منتجات رقمية متنوعة تشمل الاشتراكات والألعاب وأكواد التفعيل، ويخدم العملاء في البحرين والمنطقة العربية.</p>
+    <p class="terms-p">نسعى دائماً لتقديم أسرع تسليم وأفضل دعم بأسعار تنافسية، مع ضمان موثوقية جميع منتجاتنا الرقمية.</p>
+  </div>
+
+  <div class="section-card" id="s2">
+    <div class="section-header">
+      <div class="section-num">٢</div>
+      <div class="section-icon">📋</div>
+      <div class="section-title">شروط الشراء</div>
+    </div>
+    <ul class="terms-ul">
+      <li>يجب أن يكون عمرك <strong style="color:var(--txt)">١٨ سنة أو أكثر</strong> لإتمام الشراء</li>
+      <li>جميع الأسعار بالدينار البحريني (د.ب) ما لم يُحدَّد خلاف ذلك صراحةً</li>
+      <li>الأسعار قابلة للتغيير في أي وقت بدون إشعار مسبق</li>
+      <li>نحتفظ بالحق الكامل في رفض أي طلب لأي سبب دون الالتزام بتقديم توضيح</li>
+      <li>يجب التأكد من صحة جميع المعلومات المُدخَلة قبل إتمام الدفع</li>
+    </ul>
+  </div>
+
+  <div class="section-card" id="s3">
+    <div class="section-header">
+      <div class="section-num">٣</div>
+      <div class="section-icon">⚡</div>
+      <div class="section-title">التسليم</div>
+    </div>
+    <ul class="terms-ul">
+      <li>التسليم <strong style="color:var(--txt)">فوري</strong> بعد تأكيد الدفع خلال أوقات الدوام الرسمية</li>
+      <li>قد يستغرق التسليم حتى <strong style="color:var(--txt)">٢٤ ساعة</strong> في الحالات الاستثنائية</li>
+      <li>تُسلَّم المنتجات عبر واتساب أو البريد الإلكتروني حسب ما تحدده عند الطلب</li>
+      <li>تأكد من صحة رقم هاتفك أو بريدك الإلكتروني لضمان وصول المنتج</li>
+    </ul>
+    <div class="inline-hl warning" style="margin-top:10px">⏰ أوقات الدوام: 9 صباحاً – 11 مساءً بتوقيت البحرين</div>
+  </div>
+
+  <div class="section-card" id="s4">
+    <div class="section-header">
+      <div class="section-num">٤</div>
+      <div class="section-icon">🛡️</div>
+      <div class="section-title">الضمان والاسترداد</div>
+    </div>
+    <div class="guarantee-card">
+      <div class="guarantee-icon">🥇</div>
+      <div class="guarantee-text">
+        <h4>ضمان ذهبي 7 أيام</h4>
+        <p>نضمن جودة جميع منتجاتنا. إذا لم يعمل المنتج نستبدله مجاناً أو نُعيد المبلغ كاملاً.</p>
+      </div>
+    </div>
+    <ul class="terms-ul" style="margin-top:14px">
+      <li>الضمان ساري لمدة <strong style="color:var(--txt)">٧ أيام</strong> من تاريخ الشراء على جميع المنتجات</li>
+      <li>إذا كان المنتج لا يعمل: نستبدله فوراً بمنتج مماثل أو نُعيد المبلغ كاملاً</li>
+      <li>لا يُقبل الاسترداد إذا تم استخدام المنتج أو تفعيل الكود</li>
+      <li>لا يُقبل الاسترداد في حال إدخال بيانات خاطئة من قِبل العميل</li>
+      <li>لا يُقبل الاسترداد على المنتجات التي انتهت صلاحيتها بسبب إهمال العميل</li>
+    </ul>
+    <div class="inline-hl" style="margin-top:10px">✅ للمطالبة بالضمان: تواصل معنا عبر واتساب</div>
+  </div>
+
+  <div class="section-card" id="s5">
+    <div class="section-header">
+      <div class="section-num">٥</div>
+      <div class="section-icon">💳</div>
+      <div class="section-title">طرق الدفع المقبولة</div>
+    </div>
+    <p class="terms-p">نوفر طرق دفع آمنة وموثوقة لراحتك:</p>
+    <div class="pay-grid">
+      <div class="pay-item">
+        <div class="pay-logo" style="background:rgba(0,48,135,.15)">🅿️</div>
+        <div class="pay-info">
+          <h5>PayPal</h5>
+          <p>Visa · MasterCard · حساب PayPal</p>
+        </div>
+      </div>
+      <div class="pay-item">
+        <div class="pay-logo" style="background:rgba(245,200,66,.1)">🏦</div>
+        <div class="pay-info">
+          <h5>Benefit Pay</h5>
+          <p>للعملاء داخل البحرين فقط</p>
+        </div>
+      </div>
+    </div>
+    <p class="terms-p" style="margin-top:14px;font-size:.82rem">جميع عمليات الدفع مؤمّنة بتشفير SSL بدرجة عسكرية.</p>
+  </div>
+
+  <div class="section-card" id="s6">
+    <div class="section-header">
+      <div class="section-num">٦</div>
+      <div class="section-icon">🔒</div>
+      <div class="section-title">حماية حساب PayPal</div>
+    </div>
+    <p class="terms-p">نستخدم حساب PayPal الرسمي والموثّق لمعالجة جميع المدفوعات. لا نطلب منك أبداً بياناتك البنكية أو معلومات بطاقتك مباشرةً.</p>
+    <ul class="terms-ul">
+      <li>جميع المعاملات محمية بتشفير SSL من الدرجة البنكية</li>
+      <li>لا نحتفظ بأي بيانات بطاقات ائتمانية على خوادمنا</li>
+      <li>في حال تلقيت طلباً للدفع خارج قنواتنا الرسمية، أبلغنا فوراً</li>
+    </ul>
+    <div class="inline-hl red" style="margin-top:10px">🚨 لا تشارك بياناتك البنكية مع أي طرف آخر</div>
+  </div>
+
+  <div class="section-card" id="s7">
+    <div class="section-header">
+      <div class="section-num">٧</div>
+      <div class="section-icon">©️</div>
+      <div class="section-title">الملكية الفكرية</div>
+    </div>
+    <p class="terms-p">المنتجات المباعة عبر نكستور مرخصة للاستخدام الشخصي فقط. أي استخدام تجاري أو مشاركة مع الآخرين يُعد انتهاكاً صريحاً لهذه الشروط.</p>
+    <ul class="terms-ul">
+      <li>يُمنع منعاً باتاً إعادة بيع أي منتج أو كود تفعيل</li>
+      <li>يُمنع مشاركة الاشتراكات أو بيانات الدخول مع أي طرف آخر</li>
+      <li>يُمنع أي استخدام تجاري لمنتجاتنا خارج نطاق الرخصة الشخصية</li>
+      <li>انتهاك هذه البنود قد يُعرّضك للمسؤولية القانونية</li>
+    </ul>
+  </div>
+
+  <div class="section-card" id="s8">
+    <div class="section-header">
+      <div class="section-num">٨</div>
+      <div class="section-icon">⚖️</div>
+      <div class="section-title">المسؤولية المحدودة</div>
+    </div>
+    <p class="terms-p">نكستور غير مسؤول عن أي أضرار غير مباشرة، عرضية، أو تبعية ناتجة عن استخدام أو عدم القدرة على استخدام منتجاتنا.</p>
+    <p class="terms-p">حدود مسؤوليتنا في جميع الحالات لا تتجاوز القيمة الفعلية للمنتج المشتري. هذا القيد ينطبق بصرف النظر عن طبيعة المطالبة.</p>
+  </div>
+
+  <div class="section-card" id="s9">
+    <div class="section-header">
+      <div class="section-num">٩</div>
+      <div class="section-icon">🔄</div>
+      <div class="section-title">تعديل الشروط</div>
+    </div>
+    <p class="terms-p">نحتفظ بالحق الكامل في تعديل هذه الشروط في أي وقت ودون إشعار مسبق. سيتم تحديث تاريخ "آخر تحديث" عند كل تعديل جوهري.</p>
+    <p class="terms-p">استمرارك في استخدام المنصة بعد أي تعديل يُعد قبولاً ضمنياً للشروط المعدَّلة. ننصح بمراجعة هذه الصفحة بشكل دوري.</p>
+  </div>
+
+  <div class="section-card" id="s10">
+    <div class="section-header">
+      <div class="section-num">١٠</div>
+      <div class="section-icon">💬</div>
+      <div class="section-title">التواصل والدعم</div>
+    </div>
+    <p class="terms-p">لديك استفسار أو شكوى؟ نحن هنا دائماً. فريق دعمنا جاهز للمساعدة في أسرع وقت ممكن.</p>
+  </div>
+
+  <div class="contact-strip">
+    <div class="contact-strip-info">
+      <h3>تواصل مع الدعم 🤝</h3>
+      <p>متاحون يومياً من 9 صباحاً حتى 11 مساءً بتوقيت البحرين</p>
+    </div>
+    <div class="contact-btns">
+      <a class="btn-wa" href="https://wa.me/97333507769" target="_blank"><span>📱</span> واتساب</a>
+      <a class="btn-email" href="contact.html"><span>📧</span> اتصل بنا</a>
+    </div>
+  </div>
+
+  <div class="back-top">
+    <button class="back-top-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ العودة لأعلى الصفحة</button>
+  </div>
+</div>
+
+<footer>
+  © 2025 <a href="index.html">نكستور</a> — المتجر الرقمي الأول في البحرين &nbsp;·&nbsp;
+  <a href="privacy.html">سياسة الخصوصية</a> &nbsp;·&nbsp;
+  <a href="refund.html">سياسة الاسترداد</a>
+</footer>
+
+<script src="navbar.js" defer></script>
+<script type="module" src="firebase.js"></script>
+<script>
+window.addEventListener('scroll',()=>{
+  const el=document.getElementById('read-progress');
+  if(!el)return;
+  const doc=document.documentElement;
+  const pct=doc.scrollTop/(doc.scrollHeight-doc.clientHeight);
+  el.style.transform='scaleX('+(1-pct)+')';
+});
+function goTo(id){
+  const el=document.getElementById(id);
+  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+// Scroll-triggered card animations
+const obs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.style.opacity='1';
+      e.target.style.transform='translateY(0)';
+    }
+  });
+},{threshold:0.08});
+document.querySelectorAll('.section-card').forEach((el,i)=>{
+  el.style.transition='opacity .5s ease '+(i*.07)+'s, transform .5s cubic-bezier(.34,1.1,.64,1) '+(i*.07)+'s';
+  obs.observe(el);
+});
+</script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted,#8888aa);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold,#f5c842)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold,#f5c842);color:var(--d1,#0a0a0f);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3,#1a1a26);border:1px solid rgba(255,255,255,.1);color:var(--muted,#8888aa);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+<script>
+// نسخة مستقلة خفيفة (بدون shared.js) بنفس مفتاح التخزين nextor_cookies —
+// عشان الموافقة تبقى متسقة مع باقي صفحات الموقع بغض النظر عن أي صفحة زارها أولاً
+(function(){
+  function choice(){ try{ return localStorage.getItem('nextor_cookies'); }catch(e){ return null; } }
+  function hide(){
+    var b=document.getElementById('cookie-banner'); if(!b) return;
+    b.style.transform='translateY(100%)'; setTimeout(function(){ b.style.display='none'; }, 450);
+  }
+  window.acceptCookies = function(){
+    try{ localStorage.setItem('nextor_cookies','1'); }catch(e){}
+    var b=document.getElementById('cookie-banner'); if(b) b.style.borderTopColor='#22c55e';
+    setTimeout(hide, 300);
+  };
+  window.declineCookies = function(){
+    try{ localStorage.setItem('nextor_cookies','0'); }catch(e){}
+    hide();
+  };
+  if(!choice()){
+    setTimeout(function(){
+      var b=document.getElementById('cookie-banner');
+      if(b){ b.style.display='flex'; requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.style.transform='translateY(0)'; }); }); }
+    }, 2000);
+  }
+})();
+</script>
+</body>
+</html>

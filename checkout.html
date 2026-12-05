@@ -1,0 +1,3185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="root">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: https://www.paypal.com https://www.paypalobjects.com https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com https://www.googleapis.com https://apis.google.com https://cdn.jsdelivr.net https://wa.me; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.paypal.com https://www.paypalobjects.com https://*.paypal.com https://www.gstatic.com https://www.googleapis.com https://apis.google.com https://cdn.jsdelivr.net https://www.google.com https://www.recaptcha.net https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: https://www.paypal.com https://www.paypalobjects.com https://fonts.gstatic.com https://www.gstatic.com; connect-src 'self' https://api-m.paypal.com https://api-m.sandbox.paypal.com https://www.paypal.com https://www.paypalobjects.com https://*.paypal.com https://xoplatform.paypal.com https://www.googleapis.com https://www.gstatic.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://wa.me https://api.emailjs.com https://res.cloudinary.com https://www.google-analytics.com; font-src 'self' https://fonts.gstatic.com; frame-src https://www.paypal.com https://www.sandbox.paypal.com https://nextor-store.firebaseapp.com https://www.google.com https://recaptcha.google.com; object-src 'none'; base-uri 'self'; form-action 'self' https://www.paypal.com;">
+<title>إتمام الطلب — نكستور</title>
+<meta name="robots" content="noindex,nofollow">
+<!-- PayPal Client ID loaded from Netlify env via server function -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+<link rel="stylesheet" href="shared.css">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #060610;
+  --d1: #0a0a18;
+  --d2: #0f0f22;
+  --d3: #14142c;
+  --d4: #1a1a38;
+  --border: rgba(255,255,255,.06);
+  --border-gold: rgba(245,200,66,.35);
+  --gold: #f5c842;
+  --gold2: #ffd966;
+  --gold-dim: rgba(245,200,66,.10);
+  --gold-glow: rgba(245,200,66,.18);
+  --txt: #eeeef8;
+  --muted: #7878a0;
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,.12);
+  --red: #ef4444;
+  --blue: #60a5fa;
+  --purple: #a78bfa;
+  --radius: 18px;
+  --radius-sm: 10px;
+  --shadow: 0 8px 32px rgba(0,0,0,.6);
+  --shadow-gold: 0 0 40px rgba(245,200,66,.08);
+}
+
+/* ── FONTS ── */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: 'Cairo', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  direction: rtl;
+}
+
+/* ── ANIMATED BACKGROUND ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 10% -10%, rgba(245,200,66,.055) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 90% 110%, rgba(99,102,241,.055) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 60% at 50% 50%, rgba(167,139,250,.02) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.012) 1px, transparent 0);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── TOPBAR ── */
+.co-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(6,6,16,.88);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-bottom: 1px solid rgba(245,200,66,.12);
+  padding: 13px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.co-top-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin: 0 auto;
+}
+
+.co-top-links a {
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  background: rgba(255,255,255,.03);
+  border: 1px solid transparent;
+  transition: all .22s;
+}
+
+.co-top-links a:hover,
+.co-top-links a.active {
+  color: var(--gold);
+  background: var(--gold-dim);
+  border-color: rgba(245,200,66,.22);
+}
+
+.co-logo {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--gold);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: -.01em;
+}
+
+.co-logo-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 8px var(--gold);
+}
+
+.co-secure-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .74rem;
+  color: var(--green);
+  font-weight: 700;
+  background: var(--green-dim);
+  border: 1px solid rgba(34,197,94,.2);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+.co-secure-badge svg { width: 13px; height: 13px; fill: var(--green); }
+
+.co-topbar-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--gold-dim);
+  color: var(--gold);
+  font-size: .82rem;
+  font-weight: 800;
+  text-decoration: none;
+  border: 1px solid rgba(245,200,66,.22);
+  transition: all .22s;
+}
+
+.co-topbar-actions a:hover {
+  background: rgba(245,200,66,.18);
+  transform: translateY(-1px);
+}
+
+/* ── MAIN WRAPPER ── */
+.co-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 1060px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ── STEPS BAR ── */
+.co-steps-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: rgba(255,255,255,.025);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: var(--radius);
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+
+.co-steps-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(245,200,66,.03) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.co-step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  position: relative;
+}
+
+.co-step-item::before {
+  content: '';
+  position: absolute;
+  top: 18px;
+  right: calc(50% + 18px);
+  left: calc(-50% + 18px);
+  height: 2px;
+  background: rgba(255,255,255,.08);
+  z-index: 0;
+}
+
+.co-step-item:last-child::before { display: none; }
+.co-step-item:last-child::before { display: none; }
+
+.co-step-item.done::before {
+  background: linear-gradient(90deg, rgba(34,197,94,.6), rgba(34,197,94,.2));
+}
+
+.co-step-item.active::before {
+  background: linear-gradient(90deg, rgba(245,200,66,.5), rgba(245,200,66,.1));
+}
+
+.co-step-num {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .85rem;
+  font-weight: 900;
+  background: rgba(255,255,255,.05);
+  border: 2px solid rgba(255,255,255,.1);
+  color: var(--muted);
+  position: relative;
+  z-index: 1;
+  transition: all .3s;
+}
+
+.co-step-lbl {
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--muted);
+  transition: color .3s;
+}
+
+.co-step-item.active .co-step-num {
+  background: rgba(245,200,66,.15);
+  border-color: var(--gold);
+  color: var(--gold);
+  box-shadow: 0 0 16px rgba(245,200,66,.25);
+}
+
+.co-step-item.active .co-step-lbl { color: var(--gold); }
+
+.co-step-item.done .co-step-num {
+  background: rgba(34,197,94,.15);
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 0 12px rgba(34,197,94,.2);
+}
+
+.co-step-item.done .co-step-lbl { color: var(--green); }
+
+/* ── LAYOUT ── */
+.co-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ── CARDS ── */
+.co-card {
+  background: linear-gradient(145deg, rgba(15,15,34,.95) 0%, rgba(10,10,24,.98) 100%);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 4px 28px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.04);
+  transition: border-color .3s, box-shadow .3s;
+}
+
+.co-card:hover {
+  border-color: rgba(245,200,66,.1);
+}
+
+.co-card-hdr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  background: rgba(255,255,255,.02);
+}
+
+.co-card-hdr-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--gold-dim);
+  border: 1px solid rgba(245,200,66,.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.co-card-hdr-title {
+  font-size: .92rem;
+  font-weight: 900;
+  color: var(--txt);
+  letter-spacing: -.01em;
+}
+
+.co-card-body {
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── FIELDS ── */
+.co-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.co-label {
+  font-size: .8rem;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+
+.co-inp-icon { position: relative; }
+
+.co-inp {
+  width: 100%;
+  background: rgba(255,255,255,.04);
+  border: 1.5px solid rgba(255,255,255,.09);
+  border-radius: var(--radius-sm);
+  padding: 13px 16px;
+  color: var(--txt);
+  font-family: 'Cairo', sans-serif;
+  font-size: .92rem;
+  font-weight: 600;
+  outline: none;
+  transition: border-color .22s, background .22s, box-shadow .22s;
+}
+
+.co-inp::placeholder { color: var(--muted); font-weight: 600; }
+
+.co-inp:focus {
+  border-color: rgba(245,200,66,.5);
+  background: rgba(245,200,66,.04);
+  box-shadow: 0 0 0 3px rgba(245,200,66,.08), 0 2px 12px rgba(0,0,0,.3);
+}
+
+.co-inp-suf {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  transform: translateY(-50%);
+  color: var(--green);
+  font-weight: 900;
+  font-size: 1rem;
+}
+
+.co-err {
+  font-size: .75rem;
+  color: var(--red);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.co-err::before { content: '⚠'; font-size: .75rem; }
+
+/* ── PAYMENT OPTIONS ── */
+.co-pay-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.co-pay-opt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid rgba(255,255,255,.09);
+  background: rgba(255,255,255,.03);
+  cursor: pointer;
+  transition: all .22s;
+  overflow: hidden;
+}
+
+.co-pay-opt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity .22s;
+  background: radial-gradient(ellipse at 30% 50%, rgba(245,200,66,.07) 0%, transparent 70%);
+}
+
+.co-pay-opt:hover {
+  border-color: rgba(245,200,66,.22);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0,0,0,.3);
+}
+
+.co-pay-opt:hover::before { opacity: 1; }
+
+.co-pay-opt.selected {
+  border-color: rgba(245,200,66,.65);
+  background: rgba(245,200,66,.07);
+  box-shadow: 0 0 0 1px rgba(245,200,66,.2), 0 8px 24px rgba(245,200,66,.08);
+}
+
+.co-pay-opt.selected::before { opacity: 1; }
+
+.co-pay-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.co-pay-info {
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.co-pay-name {
+  font-size: .9rem;
+  font-weight: 900;
+  color: var(--txt);
+}
+
+.co-pay-sub {
+  font-size: .72rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.co-pay-radio {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all .22s;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.co-pay-opt.selected .co-pay-radio {
+  border-color: var(--gold);
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(245,200,66,.5);
+}
+
+.co-pay-opt.selected .co-pay-radio::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--d1);
+  border-radius: 50%;
+}
+
+.co-pay-detail {
+  display: none;
+  animation: slideDown .28s ease;
+}
+
+.co-pay-detail.show { display: block; }
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── PAYPAL PANEL ── */
+/* ── PayPal Multi-Currency ── */
+#pp-currency-select:focus { border-color: rgba(245,200,66,.4); }
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+
+.pp-pro-panel {
+  background: linear-gradient(135deg, rgba(0,48,120,.15) 0%, rgba(0,70,180,.08) 100%);
+  border: 1px solid rgba(96,165,250,.18);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+  animation: slideDown .28s ease;
+}
+
+.pp-pro-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(96,165,250,.12);
+}
+
+.pp-pro-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .95rem;
+  font-weight: 900;
+  color: var(--blue);
+}
+
+.pp-pro-logo svg { width: 22px; height: 22px; fill: var(--blue); }
+
+.pp-pro-tagline {
+  font-size: .72rem;
+  color: var(--muted);
+  margin-right: auto;
+}
+
+.pp-accepts-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pp-accepts-lbl {
+  font-size: .72rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.pp-card-chip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: .73rem;
+  font-weight: 700;
+  color: var(--txt);
+}
+
+.pp-steps-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  background: rgba(255,255,255,.03);
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.05);
+}
+
+.pp-step-hint-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: .75rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.pp-step-hint-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .7rem;
+  font-weight: 900;
+}
+
+.pp-step-hint-item.done .pp-step-hint-num {
+  background: var(--green-dim);
+  border-color: rgba(34,197,94,.4);
+  color: var(--green);
+}
+
+.pp-step-hint-arrow {
+  color: var(--muted);
+  font-size: .8rem;
+}
+
+.pp-btn-wrap {
+  position: relative;
+}
+
+.pp-loading-skeleton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 50px;
+  border-radius: 8px;
+  background: rgba(96,165,250,.06);
+  border: 1px dashed rgba(96,165,250,.2);
+  color: var(--muted);
+  font-size: .82rem;
+  font-weight: 700;
+  animation: pulse .8s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from { opacity: .6; }
+  to { opacity: 1; }
+}
+
+.pp-trust-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,.05);
+}
+
+.pp-trust-item {
+  font-size: .7rem;
+  color: var(--muted);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ── BENEFIT PANEL ── */
+.bnf-pro-panel {
+  background: linear-gradient(135deg, rgba(245,200,66,.07) 0%, rgba(245,180,0,.03) 100%);
+  border: 1px solid rgba(245,200,66,.18);
+  border-radius: 14px;
+  padding: 18px;
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 4px;
+  animation: slideDown .28s ease;
+}
+
+.bnf-pro-panel.show { display: flex; }
+
+.bnf-pro-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(245,200,66,.12);
+}
+
+.bnf-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bnf-step-row {
+  display: flex;
+  gap: 14px;
+  position: relative;
+}
+
+.bnf-step-row::before {
+  content: '';
+  position: absolute;
+  top: 32px;
+  right: 16px;
+  bottom: -12px;
+  width: 2px;
+  background: rgba(245,200,66,.12);
+}
+
+.bnf-step-row:last-child::before { display: none; }
+
+.bnf-step-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(245,200,66,.12);
+  border: 1.5px solid rgba(245,200,66,.3);
+  color: var(--gold);
+  font-size: .82rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.bnf-step-content {
+  flex: 1;
+  padding-bottom: 12px;
+}
+
+.bnf-step-title {
+  font-size: .88rem;
+  font-weight: 900;
+  color: var(--txt);
+  margin-bottom: 4px;
+}
+
+.bnf-step-body {
+  font-size: .78rem;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 8px;
+}
+
+.bnf-copy-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(245,200,66,.07);
+  border: 1px solid rgba(245,200,66,.2);
+  border-radius: 8px;
+  padding: 9px 13px;
+}
+
+.bnf-copy-val {
+  flex: 1;
+  font-family: 'Courier New', monospace;
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: .02em;
+}
+
+.bnf-copy-btn {
+  background: rgba(245,200,66,.15);
+  border: 1px solid rgba(245,200,66,.25);
+  color: var(--gold);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: .75rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  transition: all .2s;
+  white-space: nowrap;
+}
+
+.bnf-copy-btn:hover {
+  background: rgba(245,200,66,.25);
+  transform: scale(1.04);
+}
+
+.bnf-track-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--gold-dim);
+  border: 1px solid rgba(245,200,66,.22);
+  color: var(--gold);
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: .78rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: all .22s;
+  font-family: 'Cairo', sans-serif;
+}
+
+.bnf-track-btn:hover {
+  background: rgba(245,200,66,.2);
+  transform: translateY(-1px);
+}
+
+.bnf-wa-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #25d366, #128c7e);
+  color: #fff;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: .9rem;
+  font-weight: 900;
+  text-decoration: none;
+  transition: all .22s;
+  box-shadow: 0 4px 16px rgba(37,211,102,.2);
+  margin-top: 4px;
+}
+
+.bnf-wa-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(37,211,102,.3);
+}
+
+/* ── AI TIP ── */
+.co-ai-tip {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  background: linear-gradient(135deg, rgba(167,139,250,.08) 0%, rgba(99,102,241,.05) 100%);
+  border: 1px solid rgba(167,139,250,.18);
+  border-radius: 12px;
+  font-size: .82rem;
+  color: rgba(238,238,248,.85);
+  line-height: 1.65;
+  animation: slideDown .28s ease;
+}
+
+.co-ai-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(167,139,250,.15);
+  border: 1px solid rgba(167,139,250,.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .95rem;
+  flex-shrink: 0;
+}
+
+.co-typing {
+  display: inline-block;
+  width: 32px;
+  height: 6px;
+  background: linear-gradient(90deg, var(--purple), var(--blue));
+  border-radius: 3px;
+  animation: typingPulse .6s ease infinite alternate;
+}
+
+@keyframes typingPulse {
+  from { opacity: .4; width: 20px; }
+  to { opacity: 1; width: 32px; }
+}
+
+/* ── PROMO ── */
+.co-promo-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.co-promo-btn {
+  background: linear-gradient(135deg, rgba(245,200,66,.2), rgba(245,200,66,.1));
+  border: 1.5px solid rgba(245,200,66,.35);
+  color: var(--gold);
+  padding: 13px 20px;
+  border-radius: var(--radius-sm);
+  font-size: .85rem;
+  font-weight: 900;
+  cursor: pointer;
+  font-family: 'Cairo', sans-serif;
+  white-space: nowrap;
+  transition: all .22s;
+}
+
+.co-promo-btn:hover {
+  background: rgba(245,200,66,.25);
+  transform: translateY(-1px);
+}
+
+/* ── TERMS ── */
+.co-terms-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  background: rgba(255,255,255,.02);
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.05);
+}
+
+.co-terms-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.co-terms-row label {
+  font-size: .82rem;
+  color: var(--muted);
+  cursor: pointer;
+  line-height: 1.6;
+}
+
+.co-terms-row a {
+  color: var(--gold);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.co-terms-row a:hover { text-decoration: underline; }
+
+/* ── ERROR BAR ── */
+.co-error-bar {
+  background: rgba(239,68,68,.1);
+  border: 1px solid rgba(239,68,68,.3);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: .82rem;
+  color: var(--red);
+  font-weight: 700;
+  display: none;
+  animation: slideDown .22s ease;
+}
+
+.co-error-bar:not(:empty) { display: block; }
+
+/* ── SUBMIT BUTTON ── */
+.co-submit {
+  width: 100%;
+  padding: 17px 28px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f5c842 0%, #e0a800 50%, #f5c842 100%);
+  background-size: 200% auto;
+  color: #0a0a18;
+  font-family: 'Cairo', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all .3s;
+  box-shadow: 0 4px 20px rgba(245,200,66,.25), 0 1px 0 rgba(255,255,255,.15) inset;
+  letter-spacing: -.01em;
+  position: relative;
+  overflow: hidden;
+}
+
+.co-submit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,.12) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity .22s;
+}
+
+.co-submit:not(:disabled):hover {
+  background-position: right center;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(245,200,66,.35), 0 1px 0 rgba(255,255,255,.15) inset;
+}
+
+.co-submit:not(:disabled):hover::before { opacity: 1; }
+
+.co-submit:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: 0 2px 10px rgba(245,200,66,.2);
+}
+
+.co-submit:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+  background: linear-gradient(135deg, rgba(245,200,66,.5), rgba(224,168,0,.4));
+  box-shadow: none;
+}
+
+.co-spin {
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(10,10,24,.25);
+  border-top-color: #0a0a18;
+  border-radius: 50%;
+  display: none;
+  animation: spin .7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── SECURITY ROW ── */
+.co-security {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.co-sec-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: .74rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.co-sec-icon { font-size: .85rem; }
+
+/* ── SUCCESS ── */
+.co-success {
+  text-align: center;
+  padding: 40px 28px;
+  display: none;
+  animation: successPop .5s cubic-bezier(.34,1.56,.64,1);
+}
+
+@keyframes successPop {
+  from { opacity: 0; transform: scale(.92) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.co-success-icon {
+  font-size: 3.5rem;
+  margin-bottom: 16px;
+  animation: bounce 1s ease infinite alternate;
+}
+
+@keyframes bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-8px); }
+}
+
+.co-success-title {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+
+.co-success-sub {
+  color: var(--muted);
+  font-size: .9rem;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.co-success-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #25d366, #128c7e);
+  color: #fff;
+  padding: 14px 28px;
+  border-radius: 12px;
+  font-weight: 900;
+  text-decoration: none;
+  font-size: .92rem;
+  transition: all .22s;
+  box-shadow: 0 4px 16px rgba(37,211,102,.25);
+}
+
+.co-success-wa:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(37,211,102,.35);
+}
+
+/* ── ORDER SUMMARY (right panel) ── */
+.co-summary { display: flex; flex-direction: column; gap: 16px; }
+
+.co-prod-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.co-prod-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--gold-dim);
+  border: 1px solid rgba(245,200,66,.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.co-prod-info { flex: 1; min-width: 0; }
+
+.co-prod-name {
+  font-size: .92rem;
+  font-weight: 900;
+  color: var(--txt);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.co-prod-desc {
+  font-size: .75rem;
+  color: var(--muted);
+  margin-top: 3px;
+}
+
+.co-prod-price {
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.co-summary-note {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.co-summary-note-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: .8rem;
+}
+
+.co-summary-note-row span { color: var(--muted); }
+
+.co-summary-note-row strong { color: var(--txt); font-weight: 800; }
+
+.co-total-note {
+  font-size: .72rem;
+  color: var(--muted);
+  text-align: center;
+  padding: 8px;
+  background: rgba(255,255,255,.02);
+  border-radius: 7px;
+  line-height: 1.5;
+}
+
+/* ── PRICE ROWS ── */
+.co-price-rows {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.co-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.co-price-lbl { font-size: .82rem; color: var(--muted); }
+
+.co-price-val { font-size: .85rem; font-weight: 800; color: var(--txt); }
+
+.co-price-row.total {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255,255,255,.07);
+}
+
+.co-price-row.total .co-price-lbl { font-weight: 900; color: var(--txt); font-size: .9rem; }
+
+.co-price-row.total .co-price-val {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--gold);
+}
+
+/* ── BADGES ── */
+.co-badges {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.co-badge-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: .8rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.co-badge-icon { font-size: .95rem; }
+
+/* ── SOCIAL PROOF ── */
+.co-social-proof {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.co-viewers {
+  font-size: .82rem;
+  color: var(--muted);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.co-viewers strong { color: var(--red); }
+
+.co-timer-row {
+  font-size: .8rem;
+  color: var(--muted);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.co-timer-val {
+  color: var(--gold);
+  font-weight: 900;
+  font-family: monospace;
+  font-size: .95rem;
+}
+
+/* ── LOADING / NOT FOUND ── */
+.co-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 60px 20px;
+  color: var(--muted);
+  font-size: .88rem;
+  font-weight: 700;
+}
+
+.co-loading-spin {
+  width: 24px;
+  height: 24px;
+  border: 2.5px solid rgba(255,255,255,.08);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+
+.co-notfound {
+  text-align: center;
+  padding: 60px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+}
+
+.co-notfound a {
+  color: var(--gold);
+  font-weight: 800;
+  text-decoration: none;
+  margin-top: 6px;
+}
+
+/* ── PROGRESS IN CART (unchanged ids) ── */
+.checkout-progress {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cp-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+}
+
+.cp-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.05);
+  border: 1.5px solid rgba(255,255,255,.1);
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cp-step.done .cp-num { background: var(--green-dim); border-color: rgba(34,197,94,.4); color: var(--green); }
+.cp-step.active .cp-num { background: var(--gold-dim); border-color: rgba(245,200,66,.4); color: var(--gold); }
+.cp-step span { font-size: .62rem; color: var(--muted); font-weight: 700; }
+.cp-step.active span { color: var(--gold); }
+.cp-step.done span { color: var(--green); }
+
+.cp-line {
+  flex: 1;
+  height: 2px;
+  background: rgba(255,255,255,.06);
+  border-radius: 1px;
+  overflow: hidden;
+  margin-top: -12px;
+}
+
+.cp-line-fill { width: 0%; height: 100%; background: var(--green); transition: width .3s; }
+.cp-line.done .cp-line-fill { width: 100%; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 820px) {
+  .co-layout { grid-template-columns: 1fr; }
+  .co-summary { order: -1; }
+  .co-topbar { padding: 12px 16px; }
+  .co-steps-bar { padding: 10px 12px; }
+  .co-step-lbl { font-size: .66rem; }
+  .co-pay-grid { grid-template-columns: 1fr; }
+  .co-wrapper { padding: 16px 14px 48px; gap: 14px; }
+}
+
+@media (max-width: 480px) {
+  .co-step-lbl { display: none; }
+  .co-top-links a { font-size: .74rem; padding: 6px 10px; }
+  .co-logo { font-size: 1rem; }
+}
+
+/* ── Trust Links ── */
+.co-trust-links {
+  padding: 12px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.co-trust-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.06);
+  background: rgba(255,255,255,.02);
+  text-decoration: none;
+  transition: all .22s;
+  cursor: pointer;
+}
+
+.co-trust-link:hover {
+  background: rgba(245,200,66,.06);
+  border-color: rgba(245,200,66,.2);
+  transform: translateX(-3px);
+}
+
+.co-trust-icon {
+  font-size: 1.15rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.co-trust-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.co-trust-title {
+  font-size: .85rem;
+  font-weight: 800;
+  color: var(--txt);
+}
+
+.co-trust-sub {
+  font-size: .72rem;
+  color: var(--muted);
+}
+
+.co-trust-arrow {
+  font-size: .8rem;
+  color: var(--muted);
+  transition: color .2s, transform .2s;
+}
+
+.co-trust-link:hover .co-trust-arrow {
+  color: var(--gold);
+  transform: translateX(-3px);
+}
+</style>
+
+<script src="https://www.google.com/recaptcha/api.js?render=6LeI2QgtAAAACn0zbptwELjZ_7oanOCcxDfz9Wb"></script>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-right-wrap">
+    <button class="hamburger" id="hamburger" onclick="toggleDrawer()"><span></span><span></span><span></span></button>
+    <button class="btn-cart" id="cart-btn" onclick="openCart()">🛒 <span class="cart-count" id="cart-count">0</span></button>
+    <button class="btn-sm" id="cur-btn" onclick="toggleCurrency()">BHD</button>
+    <button class="btn-sm" id="account-nav-btn" onclick="handleAccountBtn()" title="حسابي">👤</button>
+  </div>
+  <div class="nav-center"></div>
+  <div class="nav-left">
+    <div class="logo"><a href="index.html"></a></div>
+    <ul class="nav-links">
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="products.html">المنتجات</a></li>
+      <li><a href="products.html#categories">الأقسام</a></li>
+      <li><a href="products.html#reviews">التقييمات</a></li>
+    </ul>
+  </div>
+</nav>
+<div class="nav-placeholder"></div>
+
+<div class="drawer-ov" id="drawer-ov" onclick="closeDrawer()"></div>
+<div class="side-drawer" id="side-drawer">
+  <div class="drawer-header">
+    <div style="flex:1"></div>
+    <button class="drawer-close-btn" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-nav">
+    <div class="drawer-section-lbl" id="dr-main-lbl">القائمة الرئيسية</div>
+    <a href="index.html" onclick="closeDrawer()"><span class="di">🏠</span><span>الرئيسية</span></a>
+    <a href="products.html" onclick="closeDrawer()"><span class="di">🛍️</span><span>المنتجات</span></a>
+    <a href="products.html#categories" onclick="closeDrawer()"><span class="di">🗂️</span><span>الأقسام</span></a>
+    <a href="products.html#reviews" onclick="closeDrawer()"><span class="di">⭐</span><span>التقييمات</span></a>
+    <div class="drawer-divider"></div>
+    <a href="faq.html" onclick="closeDrawer()"><span class="di">❓</span><span>الأسئلة الشائعة</span></a>
+    <a href="contact.html" onclick="closeDrawer()"><span class="di">✉️</span><span>اتصل بنا</span></a>
+  </div>
+</div>
+
+<div class="cart-ov" id="cart-ov" onclick="closeCart()"></div>
+<div class="cart-panel" id="cart-panel">
+  <div class="cart-hdr"><h3 id="cart-title">🛒 السلة</h3><button class="cart-close" onclick="closeCart()">✕</button></div>
+  <div class="checkout-progress" id="cart-progress">
+    <div class="cp-step done" id="cp-1"><div class="cp-num">✓</div><span>السلة</span></div>
+    <div class="cp-line done"><div class="cp-line-fill"></div></div>
+    <div class="cp-step active" id="cp-2"><div class="cp-num">2</div><span>الدفع</span></div>
+    <div class="cp-line" id="cp-line-2"><div class="cp-line-fill"></div></div>
+    <div class="cp-step" id="cp-3"><div class="cp-num">3</div><span>التأكيد</span></div>
+    <div class="cp-line" id="cp-line-3"><div class="cp-line-fill"></div></div>
+    <div class="cp-step" id="cp-4"><div class="cp-num">4</div><span>✅ استلام</span></div>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty" id="cart-empty"><span class="cart-empty-icon">🛒</span><div style="font-weight:700;margin-bottom:5px" id="ce-title">السلة فارغة</div><div style="font-size:.8rem" id="ce-sub">أضف منتجات للبدء</div></div>
+  </div>
+  <div class="cart-ftr" id="cart-ftr" style="display:none">
+    <div class="cart-total"><span class="cart-total-lbl" id="cart-total-lbl">المجموع</span><span class="cart-total-p" id="cart-total-p">$0.00</span></div>
+    <button class="btn-checkout" id="btn-checkout" onclick="checkoutFromCart()">💳 إتمام الطلب</button>
+    <button class="btn-clear" id="btn-clear" onclick="clearCart()">🗑️ تفريغ السلة</button>
+  </div>
+</div>
+
+<div class="co-wrapper">
+
+<!-- Steps -->
+<div class="co-steps-bar">
+  <div class="co-step-item done" id="cstep-1">
+    <div class="co-step-num">✓</div>
+    <div class="co-step-lbl">السلة</div>
+  </div>
+  <div class="co-step-item active" id="cstep-2">
+    <div class="co-step-num">2</div>
+    <div class="co-step-lbl">بياناتك</div>
+  </div>
+  <div class="co-step-item" id="cstep-3">
+    <div class="co-step-num">3</div>
+    <div class="co-step-lbl">الدفع</div>
+  </div>
+  <div class="co-step-item" id="cstep-4">
+    <div class="co-step-num">4</div>
+    <div class="co-step-lbl">التأكيد</div>
+  </div>
+</div>
+
+<!-- Layout -->
+<div class="co-layout" id="co-grid" style="display:none">
+
+  <!-- Left: Form -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+
+    <!-- Loading / Not Found -->
+    <div class="co-loading" id="co-loading">
+      <div class="co-loading-spin"></div>
+      جارٍ تحميل بيانات المنتج...
+    </div>
+    <div class="co-notfound" id="co-notfound">
+      <div style="font-size:3rem">😕</div>
+      <div style="font-weight:800;font-size:1.1rem">المنتج غير موجود</div>
+      <div>يبدو أن الرابط غير صحيح</div>
+      <a href="index.html">← العودة للمتجر</a>
+    </div>
+    <div id="co-checkout-content">
+
+    <!-- Step 2: Contact Info -->
+    <div class="co-card" id="card-contact">
+      <div class="co-card-hdr">
+        <div class="co-card-hdr-icon">📧</div>
+        <div class="co-card-hdr-title">معلومات التواصل</div>
+      </div>
+      <div class="co-card-body">
+        <!-- 👤 يظهر تلقائياً بدل الحقول لو كان العميل مسجّل دخول وعنده بريد وهاتف محفوظين — يغنيه عن إعادة كتابتهم -->
+        <div id="co-contact-logged-in" style="display:none;background:rgba(245,200,66,.06);border:1px solid rgba(245,200,66,.2);border-radius:12px;padding:12px 14px;align-items:center;gap:10px">
+          <div style="width:36px;height:36px;border-radius:50%;background:var(--gold);color:#0a0a0f;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1rem;flex-shrink:0" id="co-contact-avatar">✓</div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:.68rem;color:var(--gold);font-weight:700">مسجّل دخول</div>
+            <div style="font-size:.82rem;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="co-contact-email-display"></div>
+            <div style="font-size:.75rem;color:var(--muted);direction:ltr;text-align:right" id="co-contact-phone-display"></div>
+          </div>
+          <button type="button" onclick="coEditContactInfo()" style="background:transparent;border:1px solid rgba(255,255,255,.15);color:var(--muted);padding:6px 10px;border-radius:8px;font-size:.72rem;cursor:pointer;flex-shrink:0;white-space:nowrap">تعديل</button>
+        </div>
+        <div id="co-contact-fields">
+        <div class="co-field">
+          <label class="co-label">البريد الإلكتروني *</label>
+          <div class="co-inp-icon">
+            <input class="co-inp" id="co-email" type="email" placeholder="your@email.com"
+              autocomplete="email" inputmode="email"
+              oninput="coValidateEmail()"
+              onfocus="this.style.borderColor='rgba(245,200,66,.5)'"
+              onblur="if(!this.value)this.style.borderColor=''">
+            <span class="co-inp-suf" id="co-email-check" style="display:none">✓</span>
+          </div>
+          <div class="co-err" id="co-email-err" style="display:none">أدخل بريداً إلكترونياً صالحاً</div>
+          <div style="font-size:.72rem;color:var(--muted)">ستصلك تفاصيل الطلب على هذا البريد</div>
+        </div>
+        <div class="co-field">
+          <label class="co-label">رقم الواتساب <span style="color:var(--red)">*</span></label>
+          <input class="co-inp" id="co-phone" type="tel" placeholder="+973 3XXX XXXX"
+            autocomplete="tel" dir="ltr" required oninput="coValidatePhone()">
+          <div class="co-err" id="co-phone-err" style="display:none">أدخل رقم واتساب صالحاً</div>
+          <div id="co-save-phone-hint" style="display:none;font-size:.72rem;color:var(--muted);margin-top:4px">
+            💡 <a href="account.html#settings" target="_blank" style="color:var(--gold);text-decoration:underline">وثّق رقمك بحسابك</a> عشان ما نطلبه منك بالمرة الجاية
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Payment -->
+    <div class="co-card" id="card-payment">
+      <div class="co-card-hdr">
+        <div class="co-card-hdr-icon">💳</div>
+        <div class="co-card-hdr-title">طريقة الدفع</div>
+        <div style="margin-right:auto;display:flex;align-items:center;gap:6px">
+          <span style="font-size:.68rem;color:var(--green);background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);border-radius:20px;padding:2px 8px;display:flex;align-items:center;gap:4px">
+            <span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block;animation:pulse 1.5s infinite"></span>
+            آمن 100%
+          </span>
+        </div>
+      </div>
+      <div class="co-card-body">
+
+        <!-- اختيار طريقة الدفع -->
+        <div style="font-size:.75rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:-4px">اختر طريقة الدفع</div>
+        <div class="co-pay-grid">
+          <!-- PayPal -->
+          <div class="co-pay-opt selected" id="cop-paypal" role="button" tabindex="0" onclick="coSelectPay('paypal')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();coSelectPay('paypal');}">
+            <div class="co-pay-logo" style="background:rgba(0,70,160,.2)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="#60a5fa"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"/></svg>
+            </div>
+            <div class="co-pay-info">
+              <div class="co-pay-name">PayPal</div>
+              <div class="co-pay-sub">Visa · MasterCard · PayPal</div>
+            </div>
+            <div class="co-pay-radio"></div>
+          </div>
+          <!-- Benefit (تواصل يدوي عبر واتساب) -->
+          <div class="co-pay-opt" id="cop-benefit" role="button" tabindex="0" onclick="coSelectPay('benefit')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();coSelectPay('benefit');}">
+            <div class="co-pay-logo" style="background:rgba(245,200,66,.12)">
+              <span style="font-size:1.2rem">🏦</span>
+            </div>
+            <div class="co-pay-info">
+              <div class="co-pay-name">Benefit</div>
+              <div class="co-pay-sub">تحويل بنكي · تنسيق عبر واتساب</div>
+            </div>
+            <div class="co-pay-radio"></div>
+          </div>
+        </div>
+
+        <input type="hidden" id="co-pay-method" value="paypal">
+
+
+        <!-- ═══ PayPal Pro Panel ═══ -->
+        <div class="pp-pro-panel" id="cod-paypal" style="display:block">
+          <div class="pp-pro-header">
+            <div class="pp-pro-logo">
+              <svg viewBox="0 0 24 24"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"/></svg>
+              PayPal
+            </div>
+            <div class="pp-pro-tagline">مشفر بـ SSL · آمن 100%</div>
+          </div>
+
+          <!-- البطاقات المقبولة -->
+          <div class="pp-accepts-row">
+            <span class="pp-accepts-lbl">يقبل</span>
+            <span class="pp-card-chip">
+              <svg width="24" height="16" viewBox="0 0 38 24"><rect width="38" height="24" rx="3" fill="#1434CB"/><path d="M14.5 6.5h9v11h-9z" fill="#fff"/><path d="M15.4 12a7 7 0 0 1 3.6-6.1 7 7 0 1 0 0 12.2 7 7 0 0 1-3.6-6.1z" fill="#EB001B"/><path d="M29.4 12a7 7 0 0 1-11.4 5.4 7.01 7.01 0 0 0 0-10.8A7 7 0 0 1 29.4 12z" fill="#F79E1B"/></svg>
+              Visa / MC
+            </span>
+            <span class="pp-card-chip">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="#60a5fa"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"/></svg>
+              حساب PayPal
+            </span>
+            <span class="pp-card-chip">🇧🇭 بطاقات خليجية</span>
+          </div>
+
+          <!-- اختيار العملة -->
+          <div class="pp-currency-row" id="pp-currency-row" style="margin:10px 0 6px;display:none;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-size:.8rem;color:var(--muted)">العملة:</span>
+            <select id="pp-currency-select" onchange="ppUpdateCurrency()"
+              style="background:var(--d3);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:6px 12px;color:var(--txt);font-family:Cairo,sans-serif;font-size:.82rem;outline:none;cursor:pointer">
+              <option value="BHD">🇧🇭 BHD — د.ب</option>
+              <option value="USD" selected>🇺🇸 USD — دولار</option>
+              <option value="SAR">🇸🇦 SAR — ريال</option>
+              <option value="KWD">🇰🇼 KWD — د.ك</option>
+              <option value="AED">🇦🇪 AED — درهم</option>
+            </select>
+          </div>
+          <!-- خطوات مبسطة -->
+          <div class="pp-steps-hint">
+            <div class="pp-step-hint-item done">
+              <div class="pp-step-hint-num">✓</div>
+              <span>بياناتك</span>
+            </div>
+            <div class="pp-step-hint-arrow">←</div>
+            <div class="pp-step-hint-item" id="pp-hint-2">
+              <div class="pp-step-hint-num">2</div>
+              <span>الضغط على الزر</span>
+            </div>
+            <div class="pp-step-hint-arrow">←</div>
+            <div class="pp-step-hint-item">
+              <div class="pp-step-hint-num">3</div>
+              <span>تأكيد الدفع</span>
+            </div>
+            <div class="pp-step-hint-arrow">←</div>
+            <div class="pp-step-hint-item">
+              <div class="pp-step-hint-num">4</div>
+              <span>تسليم فوري</span>
+            </div>
+          </div>
+
+          <!-- زر PayPal -->
+          <div class="pp-btn-wrap">
+            <div id="paypal-btn-loading" class="pp-loading-skeleton">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="rgba(96,165,250,.6)"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"/></svg>
+              جارٍ تحضير خيارات الدفع...
+            </div>
+            <div id="paypal-buttons-container" style="min-height:50px"></div>
+          </div>
+
+          <!-- شريط الثقة -->
+          <div class="pp-trust-bar">
+            <div class="pp-trust-item">🔒 تشفير SSL 256-bit</div>
+            <div class="pp-trust-item">🛡️ حماية المشتري</div>
+            <div class="pp-trust-item">⚡ تسليم فوري</div>
+            <div class="pp-trust-item">↩️ ضمان استرداد</div>
+          </div>
+        </div>
+
+        <!-- ═══ Benefit Pro Panel ═══ -->
+        <div class="bnf-pro-panel" id="cod-benefit">
+          <div class="bnf-pro-header">
+            <span style="font-size:1.3rem">🏦</span>
+            <div>
+              <div style="font-size:.88rem;font-weight:900;color:var(--gold)">التحويل البنكي — Benefit</div>
+              <div style="font-size:.7rem;color:rgba(245,200,66,.6);margin-top:2px">اتبع الخطوات أدناه لإتمام طلبك</div>
+            </div>
+          </div>
+          <div class="bnf-steps">
+            <!-- خطوة 1 -->
+            <div class="bnf-step-row">
+              <div class="bnf-step-circle">1</div>
+              <div class="bnf-step-content">
+                <div class="bnf-step-title">احفظ رقم طلبك</div>
+                <div class="bnf-step-body">هذا رقمك الخاص — أرسله معنا بعد التحويل</div>
+                <div class="bnf-copy-field">
+                  <span class="bnf-copy-val" id="co-benefit-ref">—</span>
+                  <button type="button" class="bnf-copy-btn" onclick="var r=document.getElementById('co-benefit-ref').textContent;navigator.clipboard.writeText(r);this.textContent='✓ تم النسخ'">نسخ الرقم</button>
+                </div>
+                <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+                  <a id="co-benefit-track" href="#" target="_blank" class="bnf-track-btn">🔎 تتبع الطلب</a>
+                  <span style="font-size:.78rem;color:rgba(255,255,255,.7)">سيتم ربط رقم Benefit تلقائياً في تتبع الطلب</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- خطوة 2 -->
+            <div class="bnf-step-row">
+              <div class="bnf-step-circle">2</div>
+              <div class="bnf-step-content">
+                <div class="bnf-step-title">حوّل المبلغ على هذا IBAN</div>
+                <div class="bnf-step-body">بنك البحرين الإسلامي — اسم الحساب: نكستور</div>
+                <div class="bnf-copy-field">
+                  <span class="bnf-copy-val">BH97BIBB00200005403910</span>
+                  <button type="button" class="bnf-copy-btn" onclick="navigator.clipboard.writeText('BH97BIBB00200005403910');this.textContent='✓ تم'">نسخ</button>
+                </div>
+                <div class="bnf-copy-field" style="margin-top:6px">
+                  <span class="bnf-copy-val" style="font-size:.78rem;color:var(--muted)">رقم التحويل</span>
+                  <div style="display:flex;align-items:center;gap:8px">
+                    <span class="bnf-copy-val">33507769</span>
+                    <button type="button" class="bnf-copy-btn" onclick="navigator.clipboard.writeText('33507769');this.textContent='✓'">نسخ</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- خطوة 3 -->
+            <div class="bnf-step-row">
+              <div class="bnf-step-circle">3</div>
+              <div class="bnf-step-content">
+                <div class="bnf-step-title">أرسل إيصال التحويل عبر واتساب</div>
+                <div class="bnf-step-body">أرسل <strong style="color:var(--gold)">رقم طلبك</strong> + <strong style="color:var(--gold)">صورة الإيصال</strong> وسيتم تسليمك فوراً</div>
+              </div>
+            </div>
+          </div>
+
+          <a id="co-benefit-wa" href="#" target="_blank" rel="noopener noreferrer" class="bnf-wa-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+            أرسل الإيصال عبر واتساب
+          </a>
+        </div>
+
+        <!-- AI Tip -->
+        <div class="co-ai-tip" id="co-ai-tip">
+          <div class="co-ai-avatar">🤖</div>
+          <div style="flex:1;line-height:1.6">
+            <span id="co-ai-msg"></span>
+            <span class="co-typing" id="co-ai-typing" style="display:none"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Promo -->
+    <div class="co-card">
+      <div class="co-card-hdr">
+        <div class="co-card-hdr-icon">🎟️</div>
+        <div class="co-card-hdr-title">كود الخصم</div>
+      </div>
+      <div class="co-card-body">
+        <div class="co-field">
+          <div class="co-promo-row">
+            <input class="co-inp" id="co-promo" placeholder="NEXTOR10" style="flex:1"
+              oninput="this.value=this.value.toUpperCase()">
+            <button type="button" class="co-promo-btn" onclick="coApplyPromo()">تطبيق</button>
+          </div>
+          <div id="co-promo-msg" style="display:none;font-size:.78rem"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Terms + Submit -->
+    <div class="co-card">
+      <div class="co-card-body">
+        <div class="co-terms-row">
+          <input type="checkbox" id="co-terms" onchange="coUpdateSubmitState()">
+          <label for="co-terms">
+            أوافق على <a href="terms.html" target="_blank" rel="noopener noreferrer">شروط الخدمة</a>
+            و<a href="policy.html" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a>
+          </label>
+        </div>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:10px;line-height:1.6">
+          الدفع آمن ومشفر، ويمكنك استرداد المبلغ خلال 7 أيام إذا لم يتم تسليم المنتج كما تم الاتفاق عليه.
+        </div>
+
+        <div class="co-error-bar" id="co-err-msg" role="alert" aria-live="assertive" aria-atomic="true"></div>
+
+        <button type="button" class="co-submit" id="co-submit-btn" onclick="coSubmit()" disabled>
+          <span id="co-submit-txt">ادفع الآن بأمان</span>
+          <span style="font-size:.75rem;opacity:.7" id="co-submit-price"></span>
+          <div class="co-spin" id="co-submit-spin"></div>
+        </button>
+
+        <div class="co-security">
+          <div class="co-sec-item"><span class="co-sec-icon">🔒</span> تشفير SSL</div>
+          <div class="co-sec-item"><span class="co-sec-icon">⚡</span> تسليم فوري</div>
+          <div class="co-sec-item"><span class="co-sec-icon">🛡️</span> ضمان 7 أيام</div>
+          <div class="co-sec-item"><span class="co-sec-icon">💬</span> دعم 24/7</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success screen -->
+    <div class="co-card co-success" id="co-success">
+      <div class="co-success-icon">🎉</div>
+      <div class="co-success-title">تم استلام طلبك!</div>
+      <div class="co-success-sub" id="co-success-msg">شكراً لثقتك في نكستور</div>
+      <div style="font-size:.8rem;color:var(--muted)" id="co-success-email"></div>
+      <a class="co-success-wa" href="https://wa.me/97333507769" id="co-success-wa" target="_blank" rel="noopener noreferrer">
+        📱 تواصل معنا لاستلام المنتج
+      </a>
+      <a href="index.html" style="font-size:.82rem;color:var(--muted);text-decoration:none;margin-top:4px">← العودة للمتجر</a>
+    </div>
+    </div>
+
+  </div>
+
+  <!-- Right: Summary -->
+  <div class="co-summary" id="co-summary-panel">
+    <div class="co-card">
+
+      <!-- Product -->
+      <div class="co-prod-card" id="co-prod-card">
+        <div class="co-prod-icon" id="co-icon">📦</div>
+        <div class="co-prod-info">
+          <div class="co-prod-name" id="co-name">—</div>
+          <div class="co-prod-desc" id="co-desc"></div>
+        </div>
+        <div class="co-prod-price" id="co-price">—</div>
+      </div>
+      <div class="co-summary-note">
+        <div class="co-summary-note-row"><span>السعر النهائي</span><strong>يشمل كل الرسوم</strong></div>
+        <div class="co-summary-note-row"><span>الشحن</span><strong>مجاني</strong></div>
+        <div class="co-summary-note-row"><span>التسليم</span><strong>فوري بعد تأكيد الدفع</strong></div>
+        <div class="co-summary-note-row"><span>الضمان</span><strong>استرداد 7 أيام</strong></div>
+        <div class="co-total-note">لا توجد رسوم خفية. سيصل الطلب إليك مباشرة بعد الدفع.</div>
+      </div>
+
+      <!-- Price breakdown -->
+      <div class="co-price-rows">
+        <div class="co-price-row">
+          <span class="co-price-lbl">السعر</span>
+          <span class="co-price-val" id="co-sum-price">—</span>
+        </div>
+        <div class="co-price-row discount" id="co-sum-promo-row" style="display:none">
+          <span class="co-price-lbl">خصم الكود</span>
+          <span class="co-price-val" id="co-sum-discount" style="color:var(--green)">—</span>
+        </div>
+        <div class="co-price-row discount" id="xp-discount-row" style="display:none">
+          <span class="co-price-lbl">خصم XP</span>
+          <span class="co-price-val" id="xp-discount-display" style="color:var(--green)">—</span>
+        </div>
+        <div class="co-price-row">
+          <span class="co-price-lbl">رسوم المعالجة</span>
+          <span class="co-price-val" style="color:var(--green)">مجاناً</span>
+        </div>
+        <div class="co-price-row total">
+          <span class="co-price-lbl">الإجمالي</span>
+          <span class="co-price-val" id="co-sum-total">—</span>
+        </div>
+      </div>
+
+      <!-- Badges -->
+      <div class="co-badges">
+        <div class="co-badge-item"><span class="co-badge-icon">⚡</span> تسليم فوري بعد تأكيد الدفع</div>
+        <div class="co-badge-item"><span class="co-badge-icon">🛡️</span> ضمان ذهبي استرداد 7 أيام</div>
+        <div class="co-badge-item"><span class="co-badge-icon">🔒</span> دفع آمن ومشفر بالكامل</div>
+        <div class="co-badge-item"><span class="co-badge-icon">💬</span> دعم فني 24/7 عبر واتساب</div>
+        <div class="co-badge-item"><span class="co-badge-icon">⭐</span> مُعتمد من آلاف المشترين وبتقييمات موثوقة</div>
+
+      <!-- Trust Links -->
+      <div class="co-trust-links">
+        <a href="warranty.html" target="_blank" class="co-trust-link">
+          <span class="co-trust-icon">🛡️</span>
+          <div class="co-trust-info">
+            <span class="co-trust-title">الضمان الذهبي</span>
+            <span class="co-trust-sub">استرداد كامل خلال 7 أيام</span>
+          </div>
+          <span class="co-trust-arrow">←</span>
+        </a>
+        <a href="about.html" target="_blank" class="co-trust-link">
+          <span class="co-trust-icon">🏢</span>
+          <div class="co-trust-info">
+            <span class="co-trust-title">من نحن</span>
+            <span class="co-trust-sub">نكستور — المتجر الرقمي الأول بالبحرين</span>
+          </div>
+          <span class="co-trust-arrow">←</span>
+        </a>
+        <a href="refund.html" target="_blank" class="co-trust-link">
+          <span class="co-trust-icon">↩️</span>
+          <div class="co-trust-info">
+            <span class="co-trust-title">سياسة الاسترداد</span>
+            <span class="co-trust-sub">سياسة شفافة وعادلة</span>
+          </div>
+          <span class="co-trust-arrow">←</span>
+        </a>
+        <a href="terms.html" target="_blank" class="co-trust-link">
+          <span class="co-trust-icon">📋</span>
+          <div class="co-trust-info">
+            <span class="co-trust-title">الشروط والأحكام</span>
+            <span class="co-trust-sub">اقرأ قبل الشراء</span>
+          </div>
+          <span class="co-trust-arrow">←</span>
+        </a>
+        <a href="privacy.html" target="_blank" class="co-trust-link">
+          <span class="co-trust-icon">🔒</span>
+          <div class="co-trust-info">
+            <span class="co-trust-title">سياسة الخصوصية</span>
+            <span class="co-trust-sub">بياناتك آمنة معنا</span>
+          </div>
+          <span class="co-trust-arrow">←</span>
+        </a>
+      </div>
+
+      <!-- Social proof -->
+      <div class="co-social-proof">
+        <div class="co-viewers" id="co-viewer-count">🔥 <strong>3</strong> أشخاص يشاهدون هذا المنتج الآن</div>
+        <div class="co-timer-row">
+          ⏳ السعر محجوز لك لـ <span class="co-timer-val" id="co-timer">15:00</span>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div><!-- /co-layout -->
+</div><!-- /co-wrapper -->
+
+
+<!-- Toast -->
+<div id="toast" style="position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e1e2e;border:1px solid var(--border);color:var(--txt);padding:11px 22px;border-radius:12px;font-size:.85rem;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;font-family:'Cairo',sans-serif;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.5)"><span></span></div>
+
+<script src="data.js"></script>
+<script src="navbar.js"></script>
+<script src="shared.js"></script>
+<script src="xp-professional-system.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+<script type="module" src="firebase.js"></script>
+<script>
+// ════════════════════════════════════════════════
+// Checkout Logic — نكستور v3
+// ════════════════════════════════════════════════
+var _coProd = null;
+var _coDiscount = 0;
+var _coAppliedCode = ''; // ← الكود الفعلي المطبّق (يُرسَل للسيرفر ليتحقق منه بنفسه)
+var _coXpDiscount = 0;
+var _coTimerSec = 900;
+var _coTimerInt = null;
+var _coViewers = 3;
+
+// ── Load ──
+var _coLoaded = false;
+var _coCartItems = null; // سلة متعددة
+
+function _coLoad() {
+  if (_coLoaded) return;
+  var params = new URLSearchParams(location.search);
+  var pid = params.get('product');
+  var saved = null;
+  try { saved = JSON.parse(NxStore.getItem('checkout_product') || 'null'); } catch(e) {}
+
+  // ✅ فحص السلة المتعددة أولاً
+  var cartItems = null;
+  try { cartItems = JSON.parse(NxStore.getItem('nx_cart_checkout') || 'null'); } catch(e) {}
+
+  // لو في معرف منتج في الـ URL = شراء مفرد → احذف السلة المخزنة
+  if (pid) {
+    try { NxStore.removeItem('nx_cart_checkout'); } catch(e) {}
+    cartItems = null;
+  }
+
+  if (cartItems && cartItems.length > 0) {
+    // سلة متعددة — عرض جميع المنتجات
+    try { NxStore.removeItem('nx_cart_checkout'); } catch(e) {}
+    document.getElementById('co-loading').style.display = 'none';
+    document.getElementById('co-notfound').style.display = 'none';
+    var contentEl = document.getElementById('co-checkout-content');
+    if (contentEl) contentEl.style.display = 'block';
+    var summaryEl = document.getElementById('co-summary-panel');
+    if (summaryEl) summaryEl.style.display = 'block';
+    _coCartItems = cartItems;
+    _coLoadCartMode(cartItems);
+    return;
+  }
+
+  var payParam = params.get('pay');
+  if (payParam) payParam = payParam.toLowerCase();
+
+  var productSources = (window.products && window.products.length) ? window.products : ((typeof DEFAULT_PRODUCTS !== 'undefined' && DEFAULT_PRODUCTS.length) ? DEFAULT_PRODUCTS : []);
+  if (pid && productSources.length) {
+    _coProd = productSources.find(function(p) { return String(p.id) === String(pid); });
+    if (_coProd && saved && String(saved.id) === String(_coProd.id)) {
+      _coProd.quantity = Number(saved.quantity || saved.qty || 1);
+    }
+  }
+  if (pid && !productSources.length) {
+    window._coLoadRetryCount = (window._coLoadRetryCount || 0) + 1;
+    if (window._coLoadRetryCount < 8) {
+      setTimeout(_coLoad, 300);
+      return;
+    }
+  }
+  if (!_coProd) {
+    try {
+      var cached = JSON.parse(NxStore.getItem('nx_product_' + pid) || 'null');
+      if (cached) {
+        _coProd = cached;
+      }
+    } catch(e) {}
+  }
+  if (_coProd && (_coProd.quantity===undefined || _coProd.quantity===null)) {
+    _coProd.quantity = 1;
+  }
+  if (!_coProd && saved) {
+    _coProd = saved;
+    _coProd.quantity = Number(_coProd.quantity || _coProd.qty || 1);
+  }
+
+  var loadingEl = document.getElementById('co-loading');
+  if (loadingEl) loadingEl.style.display = 'none';
+
+  if (!_coProd) {
+    if (pid && !window._coLoadRetryCount) {
+      window._coLoadRetryCount = 1;
+      setTimeout(_coLoad, 300);
+      return;
+    }
+    var notFoundEl = document.getElementById('co-notfound');
+    if (notFoundEl) notFoundEl.style.display = 'flex';
+    var contentEl = document.getElementById('co-checkout-content');
+    if (contentEl) contentEl.style.display = 'none';
+    var summaryEl = document.getElementById('co-summary-panel');
+    if (summaryEl) summaryEl.style.display = 'none';
+    var gridEl = document.getElementById('co-grid');
+    if (gridEl) gridEl.style.display = 'grid';
+    return;
+  }
+
+  var notFoundEl = document.getElementById('co-notfound');
+  if (notFoundEl) notFoundEl.style.display = 'none';
+  var contentEl = document.getElementById('co-checkout-content');
+  if (contentEl) contentEl.style.display = 'block';
+  var summaryEl = document.getElementById('co-summary-panel');
+  if (summaryEl) summaryEl.style.display = 'block';
+
+  _coLoaded = true;
+  _coRender();
+  _coStartTimer();
+  _coStartViewers();
+  setTimeout(_coAiTip, 2500);
+  setTimeout(_coApplyPendingCoupon, 1200);
+
+  if (payParam === 'paypal' || payParam === 'visa') {
+    // اختر PayPal تلقائياً وحمّل SDK مسبقاً
+    setTimeout(function() { coSelectPay('paypal'); }, 150);
+  }
+}
+
+// ── وضع السلة المتعددة ──
+function _coLoadCartMode(cartItems) {
+  _coLoaded = true;
+  document.getElementById('co-loading').style.display = 'none';
+  document.getElementById('co-notfound').style.display = 'none';
+  document.getElementById('co-grid').style.display = 'grid';
+  var contentEl = document.getElementById('co-checkout-content');
+  if (contentEl) contentEl.style.display = 'block';
+  var summaryEl = document.getElementById('co-summary-panel');
+  if (summaryEl) summaryEl.style.display = 'block';
+
+  var totalQty = cartItems.reduce(function(s,i){ return s + Number(i.quantity||1); }, 0);
+  var total    = cartItems.reduce(function(s,i){ return s + (Number(i.priceUSD||0) * Number(i.quantity||1)); }, 0);
+  var totalBHD = (total * 0.377).toFixed(3);
+
+    // ── تعديل كارد المنتج لعرض قائمة السلة ──
+    var prodCard = document.getElementById('co-prod-card');
+    if (prodCard) {
+      prodCard.innerHTML = `
+        <div class="co-prod-icon">🛒</div>
+        <div class="co-prod-info">
+          <div class="co-prod-name">سلة التسوق — ${totalQty} قطعة</div>
+          <div class="co-prod-desc">${cartItems.length} منتج مختلف</div>
+        </div>
+        <div class="co-prod-price">${totalBHD} د.ب</div>
+      `;
+    }
+
+    // ── إضافة قائمة تفصيلية للمنتجات تحت البانل ──
+    var summaryCard = document.querySelector('.co-summary .co-card');
+    if (summaryCard) {
+      var cartDetailsHTML = `
+        <div style="border-top:1px solid rgba(255,255,255,.06);padding-top:16px;margin-top:16px">
+          <div style="font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px">
+            تفاصيل المنتجات
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            ${cartItems.map(function(item) {
+              var qty      = Number(item.quantity || 1);
+              var unitBHD  = (Number(item.priceUSD||0) * 0.377).toFixed(3);
+              var itemBHD  = (Number(item.priceUSD||0) * qty * 0.377).toFixed(3);
+              return `
+                <div style="display:flex;align-items:center;gap:12px;padding:12px;background:rgba(255,255,255,.03);border-radius:10px;border:1px solid rgba(255,255,255,.06)">
+                  <div style="width:44px;height:44px;background:rgba(245,200,66,.08);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0">
+                    ${item.icon || '📦'}
+                  </div>
+                  <div style="flex:1;min-width:0">
+                    <div style="font-size:.88rem;font-weight:800;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px">
+                      ${item.name || 'منتج'}
+                    </div>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <span style="background:rgba(245,200,66,.15);color:var(--gold);border-radius:5px;padding:2px 8px;font-size:.72rem;font-weight:800">
+                        × ${qty}
+                      </span>
+                      <span style="font-size:.76rem;color:var(--muted)">
+                        ${unitBHD} د.ب / قطعة
+                      </span>
+                    </div>
+                  </div>
+                  <div style="text-align:left;flex-shrink:0">
+                    <div style="font-size:.96rem;font-weight:900;color:var(--gold)">
+                      ${itemBHD} د.ب
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      summaryCard.insertAdjacentHTML('beforeend', cartDetailsHTML);
+    }
+
+    // ── تحديث الأرقام ──
+    var totalEl    = document.getElementById('co-sum-total');
+    var priceEl    = document.getElementById('co-sum-price');
+    var submitPrEl = document.getElementById('co-submit-price');
+    var submitTxt  = document.getElementById('co-submit-txt');
+    if (totalEl)    totalEl.textContent    = totalBHD + ' د.ب';
+    if (priceEl)    priceEl.textContent    = totalQty + ' قطعة';
+    if (submitPrEl) submitPrEl.textContent = '— ' + totalBHD + ' د.ب';
+    if (submitTxt)  submitTxt.textContent  = '💳 دفع جميع المنتجات عبر PayPal';
+
+    // ── تحديد PayPal تلقائياً وعرض قسم الدفع ──
+    setTimeout(function() {
+      coSelectPay('paypal');
+      // إضافة قائمة منتجات السلة بشكل أنيق تحت الهيدر
+      var pp3hint = document.getElementById('pp-hint-2');
+      if (pp3hint) {
+        var cartChips = cartItems.map(function(i){
+          return '<span style="background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.18);border-radius:6px;padding:2px 8px;font-size:.7rem;color:#60a5fa;margin:2px">'
+            + (i.icon||'📦') + ' ' + i.name + '</span>';
+        }).join('');
+        var cartRow = document.createElement('div');
+        cartRow.style.cssText = 'padding:6px 18px 0;display:flex;flex-wrap:wrap;gap:5px';
+        cartRow.innerHTML = cartChips;
+        pp3hint.closest('.pp-steps-hint').insertAdjacentElement('afterend', cartRow);
+      }
+    }, 200);
+
+    _coStartTimer();
+    _coStartViewers();
+    coUpdateSubmitState();
+    setTimeout(_coApplyPendingCoupon, 1200);
+  }
+
+// ── كوبون محفوظ من محادثة المساعد الذكي (لو العميل طلب كود قبل ما يوصل
+// صفحة الدفع) — نطبّقه تلقائياً هنا أول ما تجهز الصفحة والكوبونات المحمّلة ──
+function _coApplyPendingCoupon() {
+  var code = null;
+  try { code = NxStore.getItem('nx_pending_coupon'); } catch(e) {}
+  if (!code) return;
+  try { NxStore.removeItem('nx_pending_coupon'); } catch(e) {}
+  var input = document.getElementById('co-promo');
+  if (!input) return;
+  input.value = code;
+  coApplyPromo();
+}
+
+// ── Render ──
+function _coRender() {
+  var p = _coProd;
+  var qty = Number(p.quantity || p.qty || 1);
+  var fmtP = (typeof fmt === 'function') ? fmt(Number(p.priceUSD || 0)) : (Number(p.priceUSD || 0) * 0.377).toFixed(3) + ' د.ب';
+  document.getElementById('co-icon').textContent  = p.icon || '📦';
+  document.getElementById('co-name').textContent  = p.name || '';
+  document.getElementById('co-desc').textContent  = p.desc || p.description || '';
+  document.getElementById('co-price').textContent = fmtP + (qty > 1 ? ' ×' + qty : '');
+  document.getElementById('co-sum-price').textContent = fmtP;
+  document.getElementById('co-sum-total').textContent = fmtP;
+  document.getElementById('co-submit-price').textContent = '— ' + fmtP;
+  var notFoundEl = document.getElementById('co-notfound');
+  if (notFoundEl) notFoundEl.style.display = 'none';
+  var gridEl = document.getElementById('co-grid');
+  if (gridEl) gridEl.style.display = 'grid';
+  var contentEl = document.getElementById('co-checkout-content');
+  if (contentEl) contentEl.style.display = 'block';
+  var summaryEl = document.getElementById('co-summary-panel');
+  if (summaryEl) summaryEl.style.display = 'block';
+  _coXpDiscount = typeof window.xpGetDiscount === 'function' ? window.xpGetDiscount() : 0;
+  if (_coXpDiscount > 0) {
+    document.getElementById('xp-discount-row').style.display = 'flex';
+    document.getElementById('xp-discount-display').textContent = '-' + _coXpDiscount + '%';
+    _coUpdateTotal();
+  }
+
+  // إذا كانت PayPal هي الخيار الافتراضي، حمّل SDK مبكراً لتسريع التجربة
+  if (document.getElementById('co-pay-method')?.value === 'paypal') {
+    setTimeout(_initPayPalSDK, 120);
+  }
+  coUpdateSubmitState();
+}
+
+// ── Update total ──
+function _coUpdateTotal() {
+  if (!_coProd) return;
+  var base = Number(_coProd.priceUSD || 0);
+  var qty = Number(_coProd.quantity || _coProd.qty || 1);
+  var disc = _coDiscount + _coXpDiscount;
+  var total = base * qty * (1 - disc / 100);
+  var fmtT = (typeof fmt === 'function') ? fmt(total) : (total * 0.377).toFixed(3) + ' د.ب';
+  document.getElementById('co-sum-total').textContent = fmtT;
+  document.getElementById('co-submit-price').textContent = '— ' + fmtT;
+}
+
+// ── Generate Benefit ref ──
+function _coGenBenefitRef() {
+  var ts = Date.now().toString(36).toUpperCase();
+  var rand = Math.random().toString(36).substr(2,4).toUpperCase();
+  return 'BNF-' + rand + '-' + ts;
+}
+
+function _coGetStoredOrders() {
+  var orders = [];
+  try { orders = JSON.parse(NxStore.getItem('orders') || '[]'); } catch(e) { orders = []; }
+  if (!Array.isArray(orders)) orders = [];
+  if (!orders.length) {
+    try {
+      var stats = JSON.parse(NxStore.getItem('nextor_stats_v1') || '{}');
+      if (Array.isArray(stats.orders)) orders = stats.orders;
+    } catch(e) {}
+  }
+  return orders;
+}
+
+function _coSaveOrderLocal(order) {
+  if (!order || !order.id) return;
+  order = Object.assign({}, order, {
+    id: order.id,
+    status: order.status || 'pending',
+    email: order.email || '',
+    phone: order.phone || '',
+    productName: order.productName || order.product || '',
+    date: order.date || order.createdAt || new Date().toISOString(),
+    customer: order.customer || (order.email ? order.email.split('@')[0] : ''),
+    finalPrice: Number(order.finalPrice || order.priceUSD || order.amountBHD || 0) || 0,
+    amountBHD: order.amountBHD || order.finalPrice || order.amount || '',
+    items: order.items || []
+  });
+  try {
+    var orders = _coGetStoredOrders();
+    var idx = orders.findIndex(function(o){ return o.id === order.id; });
+    if (idx >= 0) orders[idx] = Object.assign({}, orders[idx], order);
+    else orders.unshift(order);
+    NxStore.setItem('orders', JSON.stringify(orders));
+    var stats = JSON.parse(NxStore.getItem('nextor_stats_v1') || '{}');
+    stats.orders = orders;
+    NxStore.setItem('nextor_stats_v1', JSON.stringify(stats));
+  } catch(e) {
+    console.warn('coSaveOrderLocal:', e.message);
+  }
+}
+
+// ── Select payment ──
+function coSelectPay(method) {
+  document.getElementById('co-pay-method').value = method;
+  ['paypal','benefit'].forEach(function(m) {
+    var opt = document.getElementById('cop-' + m);
+    if (opt) opt.classList.toggle('selected', m === method);
+    var det = document.getElementById('cod-' + m);
+    if (det) det.style.display = m === method ? 'block' : 'none';
+  });
+  // تحميل PayPal SDK عند اختياره
+  if (method === 'paypal') { _initPayPalSDK(); coUpdateSubmitState(); }
+
+  // Benefit ref
+  if (method === 'benefit' && _coProd) {
+    if (!window._coBenefitRef) window._coBenefitRef = _coGenBenefitRef();
+    var refEl = document.getElementById('co-benefit-ref');
+    if (refEl) refEl.textContent = window._coBenefitRef;
+    var trackEl = document.getElementById('co-benefit-track');
+    if (trackEl) {
+      trackEl.href = 'login.html?track=' + encodeURIComponent(window._coBenefitRef);
+      trackEl.textContent = '🔎 تتبع الطلب';
+    }
+    var price = (typeof fmt === 'function') ? fmt(Number(_coProd.priceUSD || 0)) : (Number(_coProd.priceUSD || 0) * 0.377).toFixed(3) + ' د.ب';
+    var waEl = document.getElementById('co-benefit-wa');
+    if (waEl) {
+      var waMsg = encodeURIComponent('مرحباً 👋\nأريد إتمام الدفع عبر Benefit\n\n🔖 رقم الطلب: ' + window._coBenefitRef + '\n🛒 المنتج: ' + (_coProd.name||'') + '\n💰 المبلغ: ' + price);
+      waEl.href = 'https://wa.me/97333507769?text=' + waMsg;
+    }
+    coUpdateSubmitState();
+    // Save BNF session
+    try {
+      var sessions = JSON.parse(NxStore.getItem('nextor_bnf_sessions') || '[]');
+      if (!sessions.some(function(s){ return s.ref === window._coBenefitRef; })) {
+        sessions.push({ ref: window._coBenefitRef, ts: Date.now(), productName: _coProd.name||'', productId: _coProd.id||'', amountBHD: (Number(_coProd.priceUSD||0)*0.377).toFixed(3), status: 'pending' });
+        NxStore.setItem('nextor_bnf_sessions', JSON.stringify(sessions.slice(-50)));
+        if (typeof window.fb_saveBnfSessions === 'function') window.fb_saveBnfSessions(sessions.slice(-50)).catch(function(){});
+      }
+    } catch(e) {}
+  }
+}
+
+// ── Error helpers ──
+function coSetError(message) {
+  var errEl = document.getElementById('co-err-msg');
+  if (!errEl) return;
+  errEl.textContent = message;
+  errEl.style.display = 'block';
+}
+function coClearError() {
+  var errEl = document.getElementById('co-err-msg');
+  if (!errEl) return;
+  errEl.style.display = 'none';
+  errEl.textContent = '';
+}
+function coShowError(message) {
+  coSetError(message);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function coValidateCheckout() {
+  var email = (document.getElementById('co-email')?.value || '').trim();
+  var phone = (document.getElementById('co-phone')?.value || '').trim();
+  var terms = document.getElementById('co-terms')?.checked;
+  if (!coIsValidEmail(email)) {
+    document.getElementById('co-email')?.classList.add('error');
+    document.getElementById('co-email-err')?.style.setProperty('display', 'block');
+    return { valid:false, message:'⚠️ أدخل بريداً إلكترونياً صالحاً قبل المتابعة.' };
+  }
+  if (!coIsValidPhone(phone)) {
+    document.getElementById('co-phone')?.classList.add('error');
+    document.getElementById('co-phone-err')?.style.setProperty('display', 'block');
+    return { valid:false, message:'⚠️ أدخل رقم واتساب صالحاً قبل المتابعة.' };
+  }
+  if (!terms) {
+    return { valid:false, message:'⚠️ يجب الموافقة على شروط الخدمة قبل المتابعة.' };
+  }
+  return { valid:true };
+}
+
+// ── Validate email ──
+var _coLastXpCheckedEmail = '';
+function coValidateEmail() {
+  var inp = document.getElementById('co-email');
+  var err = document.getElementById('co-email-err');
+  var chk = document.getElementById('co-email-check');
+  var v = inp.value;
+  var valid = v.includes('@') && v.includes('.') && v.length > 4;
+  inp.classList.toggle('valid', valid);
+  inp.classList.toggle('error', v.length > 4 && !valid);
+  err.style.display = (v.length > 4 && !valid) ? 'block' : 'none';
+  chk.style.display = valid ? 'inline' : 'none';
+  chk.className = 'co-inp-suf' + (valid ? ' valid' : '');
+  coUpdateSubmitState();
+
+  // ── جلب خصم XP الحقيقي بمجرد التأكد من صحة الإيميل (مرة واحدة لكل إيميل) ──
+  if (valid && v.trim().toLowerCase() !== _coLastXpCheckedEmail) {
+    _coLastXpCheckedEmail = v.trim().toLowerCase();
+    _coFetchRealXPDiscount(_coLastXpCheckedEmail);
+  }
+}
+
+async function _coFetchRealXPDiscount(email) {
+  try {
+    var resp = await fetch('/.netlify/functions/manage-xp?email=' + encodeURIComponent(email));
+    if (!resp.ok) return;
+    var data = await resp.json();
+    if (email !== _coLastXpCheckedEmail) return; // العميل غيّر الإيميل بينما كان الطلب جارٍ
+    _coXpDiscount = Number(data.discount || 0);
+    var row = document.getElementById('xp-discount-row');
+    if (_coXpDiscount > 0 && row) {
+      row.style.display = 'flex';
+      document.getElementById('xp-discount-display').textContent = '-' + _coXpDiscount + '%';
+    } else if (row) {
+      row.style.display = 'none';
+    }
+    _coUpdateTotal();
+  } catch (e) { /* لا يوجد رصيد XP أو تعذّر الجلب — نتجاهل بصمت، السعر يبقى بدون خصم XP */ }
+}
+
+function coIsValidEmail(value) {
+  return typeof value === 'string' && value.trim().length > 4 && value.includes('@') && value.includes('.');
+}
+
+function coIsValidPhone(value) {
+  if (typeof value !== 'string') return false;
+  var digits = value.replace(/[^0-9]/g, '');
+  return digits.length >= 8;
+}
+
+function coValidatePhone() {
+  var inp = document.getElementById('co-phone');
+  var err = document.getElementById('co-phone-err');
+  var v = inp.value;
+  var valid = coIsValidPhone(v);
+  inp.classList.toggle('valid', valid);
+  inp.classList.toggle('error', v.length > 4 && !valid);
+  err.style.display = (v.length > 4 && !valid) ? 'block' : 'none';
+  coUpdateSubmitState();
+}
+
+// ═══════════════════════════════════════════════════════
+// 👤 تعبئة معلومات التواصل تلقائياً للعميل المسجّل دخول
+// ─────────────────────────────────────────────────────
+// لو العميل مسجّل دخول بحسابه (عبر Google أو البريد بصفحة "حسابي") وعنده
+// بريد وهاتف محفوظين مسبقاً بملفه الشخصي، نعبّئهم تلقائياً هنا بدل ما نطلب
+// منه إعادة كتابتهم — مع خيار "تعديل" واضح لو أراد يستخدم بيانات تواصل
+// مختلفة لهذا الطلب تحديداً (مثلاً يشتري كهدية لشخص ثاني).
+// ═══════════════════════════════════════════════════════
+window._coContactAutoFilled = false;
+
+function coApplyContactInfo(email, phone) {
+  var emailInp = document.getElementById('co-email');
+  var phoneInp = document.getElementById('co-phone');
+  var hasEmail = !!(email && coIsValidEmail(email));
+  var hasPhone = !!(phone && coIsValidPhone(phone));
+  if (!hasEmail && !hasPhone) return; // ما فيه شي نعبّيه — نسيب الحقول فارغة للعميل يكتبها
+
+  if (hasEmail) { emailInp.value = email; coValidateEmail(); }
+  if (hasPhone) { phoneInp.value = phone; coValidatePhone(); }
+  else if (hasEmail) {
+    // مسجّل دخول لكن ما حفظ رقمه بعد بحسابه — نلفت نظره أنه يقدر يحفظه لمرة وحدة
+    var hint = document.getElementById('co-save-phone-hint');
+    if (hint) hint.style.display = 'block';
+  }
+
+  // نعرض الشارة المضغوطة فقط لو الاثنين متوفرين (هذا اللي طلبه أحمد تحديداً:
+  // "لا يطلب منه تعبئة الإيميل ورقم الهاتف" — لو ناقص واحد نسيب الحقول ظاهرة
+  // حتى يكمّل الناقص بنفسه).
+  if (hasEmail && hasPhone) {
+    window._coContactAutoFilled = true;
+    document.getElementById('co-contact-email-display').textContent = email;
+    document.getElementById('co-contact-phone-display').textContent = phone;
+    document.getElementById('co-contact-fields').style.display = 'none';
+    var badge = document.getElementById('co-contact-logged-in');
+    badge.style.display = 'flex';
+  }
+}
+
+function coEditContactInfo() {
+  window._coContactAutoFilled = false;
+  document.getElementById('co-contact-logged-in').style.display = 'none';
+  document.getElementById('co-contact-fields').style.display = 'block';
+}
+
+(async function coInitContactAutoFill() {
+  var retries = 0;
+  while (typeof window.fb_onAuthChange !== 'function' && retries < 25) {
+    await new Promise(function(r){ setTimeout(r, 200); });
+    retries++;
+  }
+  if (typeof window.fb_onAuthChange !== 'function') return; // فيرباس ما تحمّل — نسيب الحقول عادية
+
+  window.fb_onAuthChange(async function(user) {
+    if (!user || !user.email) return; // زائر (guest) أو مسجّل دخول بالهاتف بدون بريد — ما نلمس الحقول
+    var phone = user.phoneNumber || '';
+    // نجيب رقم الهاتف من ملفه الشخصي بـ Firestore لو ما كان محفوظاً مباشرة بحساب المصادقة
+    if (!phone && window.db && window.getDoc && window.doc) {
+      try {
+        var snap = await window.getDoc(window.doc(window.db, 'users', user.uid));
+        if (snap.exists()) phone = snap.data().phone || '';
+      } catch (e) { /* صامت — نكمل بدون رقم الهاتف لو فشل الجلب */ }
+    }
+    coApplyContactInfo(user.email, phone);
+  });
+})();
+
+
+function coUpdateSubmitState() {
+  var email = document.getElementById('co-email')?.value || '';
+  var phone = document.getElementById('co-phone')?.value || '';
+  var terms = document.getElementById('co-terms')?.checked;
+  var submitBtn = document.getElementById('co-submit-btn');
+  var submitTxt = document.getElementById('co-submit-txt');
+  var submitPrice = document.getElementById('co-submit-price');
+  var payMethod = document.getElementById('co-pay-method')?.value || 'paypal';
+  var total = document.getElementById('co-sum-total')?.textContent || '';
+  var validEmail = coIsValidEmail(email);
+  var validPhone = coIsValidPhone(phone);
+  if (submitBtn) {
+    submitBtn.disabled = !(validEmail && validPhone && terms);
+    // ⚠️ مع PayPal: زر PayPal Smart Buttons (فوق) هو الوحيد المسموح يكمل الدفع.
+    // الزر العام كان يشغّل مسار PayPal القديم (webscr) اللي يعرض "نجاح" بدون أي تحقق فعلي من الدفع.
+    submitBtn.style.display = (payMethod === 'paypal') ? 'none' : 'flex';
+  }
+  if (submitTxt) {
+    submitTxt.textContent = payMethod === 'benefit' ? 'ابدأ الدفع عبر Benefit' : 'ادفع الآن بأمان';
+  }
+  if (submitPrice) {
+    submitPrice.textContent = total ? '— ' + total : '';
+  }
+}
+
+// ── Promo ──
+// ⚠️ قبل هذا التعديل كان الكود يتحقق من قائمة ثابتة بالكود (_coCodes) منفصلة
+// تماماً عن الكوبونات اللي تُدار من لوحة الإدارة (discountCodes) — يعني أي
+// كوبون تسويه بالأدمن ما كان يشتغل هنا إطلاقاً. الحين نتحقق من نفس المصدر
+// الحقيقي (window.discountCodes، المُحمَّل من Firestore) بنفس قواعد applyCoupon()
+// بـ shared.js تماماً (active/expiry/maxUses/perUser)، وندعم النوعين percent وfixed.
+function coApplyPromo() {
+  var code = document.getElementById('co-promo').value.trim().toUpperCase();
+  var msg = document.getElementById('co-promo-msg');
+  var row = document.getElementById('co-sum-promo-row');
+  if (!code) return;
+
+  function showInvalid(text) {
+    msg.style.cssText = 'display:block;color:var(--red);font-size:.78rem';
+    msg.textContent = text;
+    _coDiscount = 0; _coAppliedCode = '';
+    row.style.display = 'none';
+    _coUpdateTotal();
+    coUpdateSubmitState();
+  }
+
+  var list = window.discountCodes || [];
+  var coupon = list.find(function(c){ return String(c.code||'').toUpperCase() === code && c.active !== false; });
+  if (!coupon) return showInvalid('✗ كود غير صالح');
+
+  if (coupon.expiry) {
+    var today = new Date().toISOString().slice(0,10);
+    if (today > coupon.expiry) return showInvalid('✗ انتهت صلاحية هذا الكود');
+  }
+  // بعض الكوبونات القديمة (عجلة الحظ، اختبار A/B) تستخدم maxUse بدل maxUses
+  var maxUses = coupon.maxUses != null ? coupon.maxUses : coupon.maxUse;
+  if (maxUses != null && Number(coupon.uses||0) >= Number(maxUses)) {
+    return showInvalid('✗ هذا الكود وصل للحد الأقصى من الاستخدام');
+  }
+  if (coupon.perUser) {
+    var userEmail = (document.getElementById('co-email')?.value || '').trim().toLowerCase();
+    if (userEmail) {
+      var used = (coupon.userUses||{})[userEmail] || 0;
+      if (used >= coupon.perUser) return showInvalid('✗ لقد استخدمت هذا الكود من قبل');
+    }
+  }
+
+  // نحسب النسبة الفعلية — coupon.type يدعم percent أو fixed (مبلغ USD ثابت)
+  var isCart = _coCartItems && _coCartItems.length > 0;
+  var subtotalUSD = isCart
+    ? _coCartItems.reduce(function(s,i){ return s + Number(i.priceUSD||0)*Number(i.quantity||i.qty||1); }, 0)
+    : (_coProd ? Number(_coProd.priceUSD||0) : 0);
+  var disc;
+  if (coupon.type === 'fixed') {
+    disc = subtotalUSD > 0 ? Math.min(100, (Math.min(Number(coupon.value||0), subtotalUSD) / subtotalUSD) * 100) : 0;
+  } else {
+    disc = Math.min(100, Number(coupon.value||0));
+  }
+  disc = +disc.toFixed(2);
+
+  _coDiscount = disc;
+  _coAppliedCode = code; // ← يُرسَل للسيرفر ليعيد التحقق بنفسه وقت الدفع (لا نثق بـ _coDiscount وحده)
+  msg.style.cssText = 'display:block;color:var(--green);font-size:.78rem';
+  msg.textContent = '✓ خصم ' + disc + '% مطبّق!';
+  row.style.display = 'flex';
+  document.getElementById('co-sum-discount').textContent = '-' + disc + '%';
+  _coUpdateTotal();
+  coUpdateSubmitState();
+}
+
+// ── AI tip ──
+async function _coAiTip() {
+  if (!_coProd) return;
+  var box = document.getElementById('co-ai-tip');
+  var msg = document.getElementById('co-ai-msg');
+  var typing = document.getElementById('co-ai-typing');
+  box.style.display = 'flex';
+  typing.style.display = 'inline';
+  msg.textContent = '';
+  try {
+    var res = await fetch('/.netlify/functions/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'المستخدم على صفحة الدفع لشراء: ' + _coProd.name + '. أعطه جملة تشجيعية مختصرة جداً (جملة واحدة فقط).', context: { products: [], store: { currency: 'USD' } } })
+    });
+    var data = await res.json();
+    typing.style.display = 'none';
+    msg.textContent = data?.answer || ('✅ ' + (_coProd.name||'هذا المنتج') + ' من أكثر منتجاتنا مبيعاً — تسليم فوري!');
+  } catch(e) {
+    typing.style.display = 'none';
+    msg.textContent = '✅ اختيار ممتاز! ' + (_coProd.name||'') + ' — تسليم فوري بعد الدفع.';
+  }
+}
+
+// ── Steps ──
+function _coStep(n) {
+  for (var i = 1; i <= 4; i++) {
+    var el = document.getElementById('cstep-' + i);
+    if (!el) continue;
+    el.className = 'co-step-item' + (i < n ? ' done' : i === n ? ' active' : '');
+  }
+}
+
+// ── Timer ──
+function _coStartTimer() {
+  _coTimerInt = setInterval(function() {
+    _coTimerSec--;
+    if (_coTimerSec <= 0) { clearInterval(_coTimerInt); return; }
+    var m = Math.floor(_coTimerSec / 60);
+    var s = _coTimerSec % 60;
+    var el = document.getElementById('co-timer');
+    if (el) el.textContent = m + ':' + (s < 10 ? '0' : '') + s;
+  }, 1000);
+}
+
+// ── Viewers ──
+function _coStartViewers() {
+  setInterval(function() {
+    _coViewers = Math.max(2, Math.min(12, _coViewers + (Math.random() > .5 ? 1 : -1)));
+    var el = document.getElementById('co-viewer-count');
+    if (el) el.innerHTML = '🔥 <strong>' + _coViewers + '</strong> أشخاص يشاهدون هذا المنتج الآن';
+  }, 4000);
+}
+
+// ── Confetti ──
+function _coConfetti() {
+  var colors = ['#f5c842','#4ade80','#60a5fa','#f87171','#c084fc'];
+  for (var i = 0; i < 70; i++) {
+    (function(i) {
+      setTimeout(function() {
+        var el = document.createElement('div');
+        el.className = 'co-confetti';
+        el.style.cssText = 'left:' + Math.random()*100 + 'vw;background:' + colors[i%colors.length] + ';animation-duration:' + (2+Math.random()*2) + 's;animation-delay:' + Math.random()*.5 + 's;transform:rotate(' + Math.random()*360 + 'deg)';
+        document.body.appendChild(el);
+        setTimeout(function() { if (el.parentNode) el.parentNode.removeChild(el); }, 4500);
+      }, i * 35);
+    })(i);
+  }
+}
+
+// ── SUBMIT ──
+async function coSubmit() {
+  var email    = (document.getElementById('co-email')?.value  || '').trim();
+  var phone    = (document.getElementById('co-phone')?.value  || '').trim();
+  var payMethod = document.getElementById('co-pay-method')?.value || 'paypal';
+  var terms    = document.getElementById('co-terms')?.checked;
+  var errEl    = document.getElementById('co-err-msg');
+  errEl.style.display = 'none';
+
+  // ── Validation ──
+  coClearError();
+  var validation = coValidateCheckout();
+  if (!validation.valid) {
+    coShowError(validation.message);
+    return;
+  }
+
+  var SITE_URL = 'https://nextorstore.netlify.app';
+  var PAYPAL   = 'fiter2729@gmail.com';
+
+  // ── هل وضع سلة أم منتج واحد؟ ──
+  var isCartMode = _coCartItems && _coCartItems.length > 0;
+  var disc       = _coDiscount + _coXpDiscount;
+  var totalUSD   = isCartMode
+    ? _coCartItems.reduce(function(s,i){ return s + Number(i.priceUSD||0)*Number(i.quantity||1); }, 0) * (1 - disc/100)
+    : (_coProd ? Number(_coProd.priceUSD||0) * (1 - disc/100) : 0);
+  var totalBHD   = (totalUSD * 0.377).toFixed(3);
+  var productName = isCartMode
+    ? _coCartItems.map(function(i){ return i.name; }).join(' + ')
+    : (_coProd ? _coProd.name : '');
+
+  // ── إنشاء رقم الطلب ──
+  var orderId = 'NXT-' + Date.now().toString(36).toUpperCase() + '-' + (function(){try{var a=new Uint8Array(8);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return (x%36).toString(36);}).join('').toUpperCase();}catch(e){return Math.random().toString(36).substr(2,8).toUpperCase();}})();
+
+  // ── Loading UI ──
+  var btn = document.getElementById('co-submit-btn');
+  document.getElementById('co-submit-txt').style.display  = 'none';
+  document.getElementById('co-submit-price').style.display = 'none';
+  document.getElementById('co-submit-spin').style.display  = 'block';
+  btn.disabled = true;
+  _coStep(3);
+
+  // ── حفظ الطلب في Firebase + localStorage ──
+  var items = isCartMode
+    ? _coCartItems.map(function(i){ return { id: i.id, name: i.name, priceUSD: Number(i.priceUSD||0), quantity: Number(i.quantity||1), desc: i.desc||i.description||'' }; })
+    : (_coProd ? [{ id: _coProd.id, name: _coProd.name, priceUSD: Number(_coProd.priceUSD||0), quantity: Number(_coProd.quantity||1), desc: _coProd.desc||_coProd.description||'' }] : []);
+
+  var orderData = {
+    id: orderId,
+    email,
+    phone,
+    customer: email.split('@')[0],
+    productName,
+    amountBHD: totalBHD,
+    priceUSD: totalUSD.toFixed(2),
+    finalPrice: totalUSD,
+    payMethod: payMethod || 'paypal',
+    discount: disc,
+    status: 'pending',
+    createdAt: new Date().toISOString(),
+    date: new Date().toISOString(),
+    ts: Date.now(),
+    source: isCartMode ? 'cart' : 'single',
+    items: items
+  };
+  _coSaveOrderLocal(orderData);
+  if (typeof window.fb_saveCartOrder === 'function') {
+    window.fb_saveCartOrder(orderId, orderData).catch(function(){});
+  }
+  // ✅ حفظ موثوق عبر السيرفر (Admin SDK) — لا يعتمد على تسجيل دخول Firebase Auth،
+  // لأن الشراء كضيف (بدون حساب) لا يحقق request.auth بقواعد أمان Firestore، وهذا
+  // كان يمنع حفظ الطلب فعلياً خصوصاً لطريقة Benefit اليدوية (ما فيها أي حفظ آخر لاحقاً).
+  //
+  // ⚠️ (فحص أمني) كان هذا الاستدعاء "أطلق وانسَ" (بدون await) وبعده مباشرة
+  // send-order-email تُستدعى بالتوازي بدون أي ترتيب مضمون — سباق حقيقي بين
+  // طلبين شبكة منفصلين. الآن send-order-email تتحقق سيرفر-سايد إن الطلب
+  // موجود فعلاً قبل الإرسال (حماية من إساءة الاستخدام)، فلازم ننتظر نجاح
+  // الحفظ هنا أولاً وإلا نرفض تأكيد حقيقي بالغلط بسبب توقيت سباق الشبكة.
+  try {
+    await fetch('/.netlify/functions/record-manual-order', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+      body: JSON.stringify({
+        orderId, email, phone,
+        productId: isCartMode ? null : (_coProd ? _coProd.id : null),
+        productName, quantity: isCartMode ? items.reduce(function(s,i){return s+i.quantity;},0) : 1,
+        amountBHD: totalBHD, payMethod: payMethod || 'paypal'
+      })
+    });
+  } catch(e) { /* نكمل حتى لو فشل — العميل ما يوقف بسببه */ }
+  try {
+    NxStore.setItem('nextor_last_order', JSON.stringify({
+      id: orderId, email, product: productName,
+      finalPrice: totalUSD, payMethod, ts: Date.now()
+    }));
+  } catch(e) {}
+
+  // ── إرسال إيميل تأكيد (بعد التأكد من حفظ الطلب فعلياً أعلاه) ──
+  fetch('/.netlify/functions/send-order-email', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ orderId, email })
+  }).catch(function(){});
+
+  // ── XP ──
+  if (typeof window.xpAwardPurchase === 'function') {
+    window.xpAwardPurchase(totalUSD).catch(function(){});
+  }
+
+  clearInterval(_coTimerInt);
+
+  // ════════════════════════════════════════════════
+  // ── PayPal ──
+  // ════════════════════════════════════════════════
+  if (!payMethod || payMethod === 'paypal') {
+    // ⚠️ حماية أمان: الدفع عبر PayPal ما يصير من هنا إطلاقاً.
+    // الزر العام يُخفى تلقائياً عند اختيار PayPal (coUpdateSubmitState).
+    // الدفع الفعلي حصراً عبر PayPal Smart Buttons بالأعلى (createOrder + onApprove)
+    // اللي تتحقق من السعر الحقيقي وتؤكد الدفع الفعلي عبر PayPal قبل أي انتقال لصفحة الشكر.
+    coShowError('⚠️ اضغط زر PayPal بالأعلى لإتمام الدفع بأمان.');
+    document.getElementById('co-submit-txt').style.display  = 'block';
+    document.getElementById('co-submit-price').style.display = 'block';
+    document.getElementById('co-submit-spin').style.display  = 'none';
+    btn.disabled = false;
+    return;
+  }
+
+  // ════════════════════════════════════════════════
+  // ── Benefit ──
+  // ════════════════════════════════════════════════
+  if (payMethod === 'benefit') {
+    // ⚠️ ما نعرض أي "نجاح" هنا — العميل لسا ما أرسل المبلغ فعلياً، وأحمد لسا
+    // ما أكد الاستلام. ننتقل لصفحة الشكر بحالة "بانتظار التأكيد" فقط،
+    // وما تتحول الصفحة لواجهة "تم الدفع بنجاح" إلا بعد ما تتأكد الحالة
+    // فعلياً من السيرفر (Firestore) — نفس مبدأ مسار PayPal بالضبط.
+    // 🔒 البريد/الجوال لا يوضعان بالرابط (يصلان لتحليلات جوجل وسجل المتصفح وسجلات السيرفر) —
+    // نمرّر البريد عبر sessionStorage (thankyou.html يقرؤه من nx_last_email).
+    try { sessionStorage.setItem('nx_last_email', email); } catch (e) {}
+    setTimeout(function() {
+      window.location.href = '/thankyou.html?order=' + encodeURIComponent(orderId) +
+        '&src=benefit&status=pending' +
+        '&pn=' + encodeURIComponent(productName) +
+        '&amt=' + encodeURIComponent(totalBHD + ' د.ب');
+    }, 500);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// PayPal Smart Buttons — Professional Integration
+// ═══════════════════════════════════════════════════════
+var _ppSDKLoaded  = false;
+var _ppSDKLoading = false;
+
+// استدعاء تلقائي عند اختيار PayPal
+var _origCoSelectPay = coSelectPay;
+coSelectPay = function(method) {
+  _origCoSelectPay(method);
+  if (method === 'paypal') {
+    setTimeout(_initPayPalSDK, 100);
+  }
+};
+
+
+// ════════════════════════════════════════════════════════════════
+//  Multi-Currency + PayPal Fee Calculator
+// ════════════════════════════════════════════════════════════════
+var _coSelectedCurrency = 'USD';
+// ⚠️ أسعار الصرف والرسوم والتحويل تتم حصراً بالسيرفر (netlify/functions/currency-helper.js
+// + paypal-create-order.js) — لا تكرّر جداول أسعار هنا. الواجهة تعرض فقط العملات التي
+// يعلن السيرفر أنها مفعّلة (GET paypal-create-order → currencies)، والافتراضي USD.
+function _ppApplyServerCurrencies(list) {
+  var sel = document.getElementById('pp-currency-select');
+  var row = document.getElementById('pp-currency-row');
+  if (!sel || !row) return;
+  var allowed = (Array.isArray(list) && list.length) ? list : ['USD'];
+  Array.prototype.slice.call(sel.options).forEach(function (o) {
+    if (allowed.indexOf(o.value) === -1) o.parentNode.removeChild(o);
+  });
+  if (!sel.options.length) {
+    var o = document.createElement('option'); o.value = 'USD'; o.textContent = 'USD'; sel.appendChild(o);
+  }
+  var stillOk = false;
+  Array.prototype.slice.call(sel.options).forEach(function (o) { if (o.value === sel.value) stillOk = true; });
+  if (!stillOk) sel.value = sel.options[0].value;
+  _coSelectedCurrency = sel.value;
+  row.style.display = sel.options.length > 1 ? 'flex' : 'none';
+}
+
+function ppUpdateCurrency() {
+  var sel = document.getElementById('pp-currency-select');
+  if (!sel) return;
+  var cur = sel.value;
+  _coSelectedCurrency = cur;
+
+  // إذا SDK محمّل بالفعل، يجب إعادة تحميله بعملة جديدة
+  if (window._ppSDKLoaded) {
+    window._ppSDKLoaded   = false;
+    window._ppSDKLoading  = false;
+    var old = document.querySelector('script[src*="paypal.com/sdk"]');
+    if (old) old.remove();
+    delete window.paypal;
+    document.getElementById('paypal-buttons-container').innerHTML = '';
+    _initPayPalSDK();
+  }
+}
+
+function _initPayPalSDK() {
+  if (_ppSDKLoaded || _ppSDKLoading) return;
+  _ppSDKLoading = true;
+
+  // جلب CLIENT_ID من env عبر Netlify Function
+  fetch('/.netlify/functions/paypal-create-order', { method: 'GET' })
+    .then(async function(r) {
+      var data = {};
+      try { data = await r.json(); } catch(e) { data = {}; }
+      try { _ppApplyServerCurrencies(r.ok ? data.currencies : null); } catch(e) {}
+      if (r.ok && (data.sdkUrl || data.clientId)) {
+        _loadPayPalScript(data.clientId || data.sdkUrl);
+      } else {
+        _loadPayPalScript(null);
+      }
+    })
+    .catch(function() {
+      _loadPayPalScript(null);
+    });
+}
+
+function _loadPayPalScript(clientId) {
+  // إذا SDK محمّل بالفعل
+  if (window.paypal) { _renderPayPalButtons(); return; }
+
+  var script = document.createElement('script');
+  var src = clientId && clientId.toString().startsWith('http')
+    ? clientId
+    : 'https://www.paypal.com/sdk/js?client-id=' + (clientId || 'sb') +
+      '&currency=' + (_coSelectedCurrency || 'USD') +
+      '&locale=ar_EG&components=buttons&disable-funding=venmo,paylater&enable-funding=card';
+  script.src = src;
+  script.setAttribute('data-sdk-integration-source', 'developer-studio');
+  script.async = true;
+  script.onload = function() { 
+    _ppSDKLoaded = true; 
+    _ppSDKLoading = false; 
+    _renderPayPalButtons(); 
+  };
+  script.onerror = function() { 
+    _ppSDKLoading = false; 
+    console.error('PayPal SDK failed to load');
+    _showPayPalFallback(); 
+  };
+  document.head.appendChild(script);
+}
+
+function _renderPayPalButtons() {
+  var container = document.getElementById('paypal-buttons-container');
+  var loading   = document.getElementById('paypal-btn-loading');
+  if (!container || !window.paypal) { _showPayPalFallback(); return; }
+  if (loading) loading.style.display = 'none';
+  container.innerHTML = '';
+
+  window.paypal.Buttons({
+    style: {
+      layout:  'vertical',
+      color:   'gold',
+      shape:   'rect',
+      label:   'pay',
+      height:  48,
+    },
+
+    // ── إنشاء الطلب ──
+    onClick: function(data, actions) {
+      var validation = coValidateCheckout();
+      if (!validation.valid) {
+        coShowError(validation.message);
+        return actions.reject();
+      }
+      return actions.resolve();
+    },
+    createOrder: async function() {
+      var email  = (document.getElementById('co-email')?.value || '').trim();
+      var phone  = (document.getElementById('co-phone')?.value || '').trim();
+      var terms  = document.getElementById('co-terms')?.checked;
+      var errEl  = document.getElementById('co-err-msg');
+      errEl.style.display = 'none';
+
+      if (!email || !email.includes('@')) {
+        errEl.textContent = '⚠️ أدخل بريداً إلكترونياً صالحاً'; errEl.style.display = 'block';
+        document.getElementById('co-email')?.focus(); throw new Error('invalid email');
+      }
+      if (!phone || phone.replace(/[^0-9]/g,'').length < 8) {
+        errEl.textContent = '⚠️ أدخل رقم الواتساب'; errEl.style.display = 'block';
+        document.getElementById('co-phone')?.focus(); throw new Error('invalid phone');
+      }
+      if (!terms) {
+        errEl.textContent = '⚠️ يجب الموافقة على شروط الخدمة'; errEl.style.display = 'block';
+        throw new Error('terms');
+      }
+
+      var orderId = 'NXT-' + Date.now().toString(36).toUpperCase() + '-' + (function(){try{var a=new Uint8Array(8);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return (x%36).toString(36);}).join('').toUpperCase();}catch(e){return Math.random().toString(36).substr(2,8).toUpperCase();}})();
+      window._currentOrderId = orderId;
+      window._currentEmail   = email;
+      window._currentPhone   = phone;
+
+      var isCart = _coCartItems && _coCartItems.length > 0;
+      var disc   = _coDiscount + _coXpDiscount;
+      // ═══ تحقق من السعر — fallback لو priceUSD فارغ ═══
+      function _toUSD(item) {
+        var p = Number(item.priceUSD || 0);
+        if (p <= 0) p = Number(item.price || 0) * 2.652;   // BHD→USD fallback
+        if (p <= 0) p = Number(item.finalPrice || 0);
+        return Math.max(0.01, p);
+      }
+      var items  = isCart
+        ? _coCartItems.map(function(i) { return { id: i.id, name: i.name || 'منتج رقمي', priceUSD: _toUSD(i), quantity: Math.max(1, Number(i.quantity||i.qty||1)), desc: i.desc||i.description||'' }; })
+        : (_coProd ? [{ id: _coProd.id, name: _coProd.name || 'منتج رقمي', priceUSD: _toUSD(_coProd), quantity: 1, desc: _coProd.desc||_coProd.description||'' }] : []);
+
+      // ── reCAPTCHA v3: تنفيذ صامت (بدون مربع اختيار) والحصول على توكن ──
+      var recaptchaToken = '';
+      try {
+        if (typeof grecaptcha !== 'undefined' && grecaptcha.execute) {
+          recaptchaToken = await grecaptcha.execute('6LeI2QgtAAAACn0zbptwELjZ_7oanOCcxDfz9Wb', { action: 'checkout' });
+        }
+      } catch(e) { console.warn('reCAPTCHA execute failed:', e.message); }
+
+      var resp = await fetch('/.netlify/functions/paypal-create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items, email, phone, orderId,
+          currency: _coSelectedCurrency || 'USD',
+          discount: _coDiscount || 0,
+          couponCode: _coAppliedCode || '',
+          xpDiscount: _coXpDiscount || 0,
+          includeFees: false,
+          country: (navigator.language||'').slice(3,5).toUpperCase() || 'BH',
+          recaptchaToken: recaptchaToken
+        })
+      });
+      var text = await resp.text();
+      var data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch(e) { throw new Error('Invalid JSON from PayPal order creation'); }
+      if (!resp.ok) {
+        if (data.code === 'RECAPTCHA_FAILED') {
+          throw new Error('تعذّر التحقق الأمني. حدّث الصفحة وحاول مرة ثانية');
+        }
+        throw new Error(data.error || data.message || 'Order creation failed');
+      }
+      if (!data.id) throw new Error(data.error || 'Order creation failed');
+      return data.id;
+    },
+
+    // ── بعد موافقة العميل ──
+    onApprove: async function(data) {
+      _coStep(3);
+      var btn = document.getElementById('co-submit-btn');
+      if (btn) btn.disabled = true;
+
+      var isCart    = _coCartItems && _coCartItems.length > 0;
+      var disc      = _coDiscount + _coXpDiscount;
+      var items     = isCart
+        ? _coCartItems.map(function(i){return{id:i.id,name:i.name,priceUSD:Number(i.priceUSD||0),quantity:Number(i.quantity||1)};})
+        : (_coProd ? [{id:_coProd.id,name:_coProd.name,priceUSD:Number(_coProd.priceUSD||0),quantity:1}] : []);
+      var totalUSD  = items.reduce(function(s,i){return s+i.priceUSD*i.quantity;},0) * (1-disc/100);
+      var totalBHD  = (totalUSD*0.377).toFixed(3);
+      var pName     = isCart ? items.map(function(i){return i.name;}).join(' + ') : (_coProd?_coProd.name:'');
+
+      var errEl2 = document.getElementById('co-err-msg');
+      var captureBody = JSON.stringify({
+        paypalOrderId: data.orderID,
+        orderId:       window._currentOrderId,
+        email:         window._currentEmail,
+        phone:         window._currentPhone,
+        productName:   pName,
+        amountBHD:     totalBHD,
+        items
+      });
+
+      // ── إعادة محاولة مع تراجع تصاعدي (exponential backoff) ──
+      // لو انقطع النت أو تأخر السيرفر لحظياً، ما نستسلم من أول محاولة —
+      // العميل غالباً يكون دفع فعلاً عند PayPal، فالفشل الصامت يخليه يحس إنه خسر فلوسه.
+      var maxAttempts = 4;
+      var result = null;
+      for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+        if (errEl2) {
+          errEl2.style.display = 'block';
+          errEl2.style.color = 'var(--gold, #f5c842)';
+          errEl2.textContent = attempt === 1
+            ? '⏳ جاري تأكيد الدفع وتسليم الأكواد...'
+            : '⏳ جاري إعادة المحاولة (' + attempt + '/' + maxAttempts + ')... الدفع تم، فقط نأكّد التسليم';
+        }
+        try {
+          var resp = await fetch('/.netlify/functions/paypal-capture-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: captureBody
+          });
+          result = await resp.json();
+          if (result && (result.success || result.alreadyProcessed)) break;
+          // رد واضح من السيرفر برفض حقيقي (مو مشكلة شبكة) — لا داعي لإعادة المحاولة
+          if (resp.status >= 400 && resp.status < 500) break;
+        } catch (netErr) {
+          result = null; // فشل شبكي — جرّب مرة ثانية
+        }
+        if (attempt < maxAttempts) {
+          await new Promise(function(r){ setTimeout(r, attempt * 1500); }); // 1.5s, 3s, 4.5s
+        }
+      }
+
+      if (result && (result.success || result.alreadyProcessed)) {
+        _coSaveOrderLocal({
+          id: window._currentOrderId,
+          email: window._currentEmail,
+          phone: window._currentPhone,
+          customer: window._currentEmail.split('@')[0],
+          productName: pName,
+          amountBHD: totalBHD,
+          priceUSD: totalUSD.toFixed(2),
+          finalPrice: totalUSD,
+          payMethod: 'paypal',
+          discount: disc,
+          status: 'paid',
+          createdAt: new Date().toISOString(),
+          date: new Date().toISOString(),
+          ts: Date.now(),
+          source: isCart ? 'cart' : 'single',
+          items: items
+        });
+        // Update order status in Firebase
+        if (typeof window.fb_updateOrderStatus === 'function') {
+          window.fb_updateOrderStatus(window._currentOrderId, 'paid').catch(function(){});
+        }
+        if (typeof window.xpAwardPurchase === 'function') window.xpAwardPurchase(totalUSD).catch(function(){});
+
+        NxStore.setItem('nextor_last_order', JSON.stringify({
+          id: window._currentOrderId, email: window._currentEmail,
+          product: pName, finalPrice: totalUSD, payMethod: 'paypal', ts: Date.now()
+        }));
+
+        // انتقل لصفحة الشكر مع كل البيانات
+        try { sessionStorage.setItem('nx_last_email', window._currentEmail || ''); } catch (e) {}
+        window.location.href = '/thankyou.html?order=' + encodeURIComponent(window._currentOrderId) +
+          '&src=paypal&status=paid' +
+          '&pn=' + encodeURIComponent(pName) +
+          '&amt=' + encodeURIComponent(totalBHD + ' د.ب');
+      } else {
+        // ⚠️ كل المحاولات فشلت — نطمئن العميل بدل ما نخليه يحس إنه خسر فلوسه.
+        // الدفع على الأغلب تم فعلاً عند PayPal (وافق بالنافذة)، والويب هوك
+        // ووظيفة التسوية التلقائية (reconcile-pending-orders) بيحاولون يسلّمون
+        // تلقائياً خلال دقائق حتى لو صفحة العميل ما قدرت تأكد.
+        if (errEl2) {
+          errEl2.style.color = 'var(--red, #ef4444)';
+          errEl2.style.display = 'block';
+          errEl2.innerHTML = '⚠️ صار انقطاع أثناء تأكيد التسليم، لكن الدفع غالباً تم بنجاح.<br>' +
+            'رقم طلبك: <b>' + window._currentOrderId + '</b> — احتفظ فيه.<br>' +
+            'راح نتأكد تلقائياً ونرسل أكوادك بالإيميل خلال دقائق. لو ما وصلتك خلال 15 دقيقة، تواصل معنا على واتساب مع رقم الطلب.';
+        }
+        if (btn) btn.disabled = false;
+      }
+    },
+
+    onCancel: function() {
+      var errEl = document.getElementById('co-err-msg');
+      if (errEl) { errEl.textContent = '⚠️ تم إلغاء الدفع. يمكنك المحاولة مجدداً.'; errEl.style.display = 'block'; }
+    },
+
+    onError: function(err) {
+      console.error('PayPal Error:', err);
+      _showPayPalFallback();
+    }
+
+  }).render('#paypal-buttons-container');
+}
+
+function _showPayPalFallback() {
+  var container = document.getElementById('paypal-buttons-container');
+  var loading   = document.getElementById('paypal-btn-loading');
+  if (loading) loading.style.display = 'none';
+  if (!container) return;
+  container.innerHTML = 
+    '<button onclick="coSubmit()" style="width:100%;background:linear-gradient(135deg,#0070ba,#003087);color:#fff;border:none;padding:14px;border-radius:10px;font-weight:800;font-size:.92rem;cursor:pointer;font-family:Cairo,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px">' +
+      '<svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19c-.524 0-.968.382-1.05.9l-1.12 7.106zm14.146-14.42a3.35 3.35 0 0 0-.607-.541c-.013.076-.026.175-.041.254-.93 4.778-4.005 7.201-9.138 7.201h-2.19a.563.563 0 0 0-.556.479l-1.187 7.527h-.506l-.24 1.516a.56.56 0 0 0 .554.647h3.882c.46 0 .85-.334.922-.788.06-.26.76-4.852.816-5.09a.932.932 0 0 1 .923-.788h.58c3.76 0 6.705-1.528 7.565-5.946.36-1.847.174-3.388-.777-4.471z"/></svg>' +
+      'الدفع عبر PayPal' +
+    '</button>';
+}
+
+// تحميل PayPal عند فتح الصفحة لو PayPal هو الطريقة الافتراضية
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    if (_coCartItems && _coCartItems.length > 0) {
+      // في وضع السلة — تحميل تلقائي
+      _initPayPalSDK();
+    }
+    coUpdateSubmitState();
+  }, 600);
+});
+
+
+// ── Init ──
+document.addEventListener('DOMContentLoaded', function() { setTimeout(_coLoad, 300); });
+setTimeout(_coLoad, 800);
+setTimeout(_coLoad, 1600);
+</script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>

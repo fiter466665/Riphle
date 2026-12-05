@@ -1,0 +1,127 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>المدونة - نكستور</title>
+<meta name="description" content="أحدث الأخبار والنصائح حول الألعاب والاشتراكات الرقمية">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="navbar.css">
+<style>
+body{background:var(--d1);color:var(--txt);font-family:'Cairo',sans-serif;margin:0 auto;padding:clamp(88px,11vh,118px) 5% clamp(40px,6vh,60px);max-width:1100px;}
+.blog-post{margin-bottom:30px;border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:20px;background:rgba(255,255,255,.02);}
+.blog-title{font-size:clamp(1.1rem,2.5vw,1.4rem);font-weight:700;margin-bottom:10px;color:var(--gold);}
+.blog-date{color:var(--muted);font-size:.8rem;margin-bottom:10px;}
+.blog-content{line-height:1.6;}
+</style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+<nav>
+  <div class="nav-left">
+    <a href="index.html" class="logo">🛍️</a>
+  </div>
+  <div class="nav-center">
+    <ul class="nav-links">
+      <li><a href="index.html">الرئيسية</a></li>
+      <li><a href="products.html">المنتجات</a></li>
+      <li><a href="about.html">من نحن</a></li>
+      <li><a href="terms.html">الشروط</a></li>
+      <li><a href="contact.html">اتصل بنا</a></li>
+      <li><a href="blog.html" style="color:var(--gold)">المدونة</a></li>
+    </ul>
+  </div>
+  <div class="nav-right-wrap">
+    <button class="hamburger" id="hamburger" onclick="toggleDrawer()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="drawer-ov" id="drawer-ov" onclick="closeDrawer()"></div>
+<div class="side-drawer" id="side-drawer">
+  <div class="drawer-header">
+    <div onclick="location.href='index.html'" style="cursor:pointer;font-family:'Tajawal',sans-serif;font-size:1.4rem;font-weight:900;color:var(--gold)">🛍️</div>
+    <button class="drawer-close-btn" onclick="closeDrawer()">✕</button>
+  </div>
+  <div class="drawer-nav">
+    <a href="index.html"><span class="di">🏠</span><span>الرئيسية</span></a>
+    <a href="products.html"><span class="di">🛍️</span><span>المنتجات</span></a>
+    <a href="about.html"><span class="di">ℹ️</span><span>من نحن</span></a>
+    <a href="terms.html"><span class="di">⚖️</span><span>الشروط</span></a>
+    <a href="contact.html"><span class="di">📞</span><span>اتصل بنا</span></a>
+    <a href="blog.html" style="color:var(--gold)"><span class="di">📝</span><span>المدونة</span></a>
+  </div>
+  <div class="drawer-footer">
+    <a href="https://wa.me/97333507769" target="_blank"><span>📱</span><span>واتساب</span></a>
+    <a href="https://www.instagram.com/nextorsto" target="_blank"><span>📸</span><span>انستغرام</span></a>
+    <a href="https://www.tiktok.com/@nextor.store" target="_blank"><span>🎬</span><span>تيك توك</span></a>
+  </div>
+</div>
+<h1 style="text-align:center;color:#f5c842;margin-bottom:30px;">المدونة</h1>
+
+<div class="blog-post">
+<div class="blog-title">أفضل ألعاب PS5 لهذا العام</div>
+<div class="blog-date">2025-03-15</div>
+<div class="blog-content">
+هذا العام شهد إصدار العديد من الألعاب الرائعة لجهاز PS5. من بينها Spider-Man 2 وEA FC 25. في هذا المقال نستعرض أفضل العروض والأسعار.
+</div>
+</div>
+
+<div class="blog-post">
+<div class="blog-title">كيفية الحصول على اشتراك ChatGPT بسعر أقل</div>
+<div class="blog-date">2025-03-10</div>
+<div class="blog-content">
+اشتراك ChatGPT Plus أصبح أساسياً للعديد من المستخدمين. تعرف على أفضل العروض والخصومات المتاحة في نكستور.
+</div>
+</div>
+
+<div class="blog-post">
+<div class="blog-title">دليل شراء الألعاب الرقمية بأمان</div>
+<div class="blog-date">2025-03-05</div>
+<div class="blog-content">
+نصائح لشراء الألعاب الرقمية بأمان، مع التركيز على الضمان والاسترداد.
+</div>
+</div>
+
+<p style="text-align:center;margin-top:40px;"><a href='index.html' style='color:#f5c842;'>العودة للرئيسية</a></p>
+<script src="navbar.js" defer></script>
+<script type="module" src="firebase.js"></script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted,#8888aa);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold,#f5c842)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold,#f5c842);color:var(--d1,#0a0a0f);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3,#1a1a26);border:1px solid rgba(255,255,255,.1);color:var(--muted,#8888aa);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+<script>
+// نسخة مستقلة خفيفة (بدون shared.js) بنفس مفتاح التخزين nextor_cookies —
+// عشان الموافقة تبقى متسقة مع باقي صفحات الموقع بغض النظر عن أي صفحة زارها أولاً
+(function(){
+  function choice(){ try{ return localStorage.getItem('nextor_cookies'); }catch(e){ return null; } }
+  function hide(){
+    var b=document.getElementById('cookie-banner'); if(!b) return;
+    b.style.transform='translateY(100%)'; setTimeout(function(){ b.style.display='none'; }, 450);
+  }
+  window.acceptCookies = function(){
+    try{ localStorage.setItem('nextor_cookies','1'); }catch(e){}
+    var b=document.getElementById('cookie-banner'); if(b) b.style.borderTopColor='#22c55e';
+    setTimeout(hide, 300);
+  };
+  window.declineCookies = function(){
+    try{ localStorage.setItem('nextor_cookies','0'); }catch(e){}
+    hide();
+  };
+  if(!choice()){
+    setTimeout(function(){
+      var b=document.getElementById('cookie-banner');
+      if(b){ b.style.display='flex'; requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.style.transform='translateY(0)'; }); }); }
+    }, 2000);
+  }
+})();
+</script>
+</body>
+</html>

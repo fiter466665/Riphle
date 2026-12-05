@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الدخول | نكستور</title>
+<meta name="description" content="سجّل دخولك في نكستور لمتابعة طلباتك والاستفادة من العروض الحصرية">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://nextorstore.netlify.app/login.html">
+<meta property="og:title" content="الدخول | نكستور">
+<meta property="og:description" content="سجّل دخولك في نكستور لمتابعة طلباتك والاستفادة من العروض الحصرية">
+<meta property="og:url" content="https://nextorstore.netlify.app/login.html">
+<meta property="og:image" content="https://nextorstore.netlify.app/preview.jpg">
+<meta property="og:locale" content="ar_BH">
+<meta name="theme-color" content="#f5c842">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+
+<style>
+  body{background:var(--d1);color:var(--txt);font-family:'Cairo',sans-serif;min-height:100vh}
+
+  /* ── شاشة تحقق أولية بسيطة (بينما نتحقق هل المستخدم مسجّل دخول مسبقاً) ── */
+  #lg-check{min-height:80vh;display:flex;align-items:center;justify-content:center}
+  #lg-check .ring{width:34px;height:34px;border:2px solid rgba(245,200,66,.2);border-top-color:var(--gold);border-radius:50%;animation:lgspin .7s linear infinite}
+  @keyframes lgspin{to{transform:rotate(360deg)}}
+
+  /* ── صندوق الدخول ── */
+  #lg-wrap{display:none;min-height:80vh;align-items:center;justify-content:center;padding:60px 5% 40px}
+  .lg-box{background:var(--d2);border:1px solid rgba(245,200,66,.15);border-radius:20px;padding:36px 30px;width:100%;max-width:420px}
+  .lg-logo{font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.6rem;color:var(--gold);text-align:center;margin-bottom:4px}
+  .lg-tagline{font-size:.8rem;color:var(--muted);text-align:center;margin-bottom:26px}
+  .lg-tabs{display:flex;gap:1px;background:rgba(255,255,255,.06);border-radius:10px;padding:3px;margin-bottom:22px}
+  .lg-tab{flex:1;padding:9px;text-align:center;font-size:.82rem;font-weight:800;cursor:pointer;color:var(--muted);border:none;background:transparent;border-radius:8px;transition:.2s;font-family:'Cairo',sans-serif}
+  .lg-tab.active{background:var(--gold);color:var(--d1)}
+  .lg-panel{display:none}
+  .lg-panel.show{display:block}
+  .lg-lbl{display:block;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+  .lg-inp{width:100%;background:var(--d3);border:1px solid rgba(255,255,255,.09);border-radius:10px;padding:12px 14px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:.92rem;outline:none;transition:.2s;box-sizing:border-box}
+  .lg-inp:focus{border-color:rgba(245,200,66,.4)}
+  .lg-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),#c9971f);color:var(--d1);border:none;border-radius:10px;font-family:'Cairo',sans-serif;font-size:.9rem;font-weight:900;cursor:pointer;transition:.2s;margin-top:18px}
+  .lg-btn:hover{opacity:.9;transform:translateY(-1px)}
+  .lg-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:.72rem}
+  .lg-divider::before,.lg-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08)}
+  .lg-google{width:100%;padding:11px;background:transparent;border:1px solid rgba(255,255,255,.1);border-radius:10px;color:var(--txt);font-family:'Cairo',sans-serif;font-size:.86rem;font-weight:700;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
+  .lg-google:hover{border-color:rgba(245,200,66,.4)}
+  .lg-forgot{font-size:.75rem;color:var(--muted);text-align:center;cursor:pointer;margin-top:14px;transition:.2s}
+  .lg-forgot:hover{color:var(--gold)}
+  .lg-err{font-size:.8rem;color:var(--red);padding:10px 14px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);border-radius:9px;margin-bottom:14px;display:none}
+  .lg-err.show{display:block}
+  .lg-track-link{text-align:center;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.06);font-size:.8rem;color:var(--muted);cursor:pointer;transition:.2s}
+  .lg-track-link:hover{color:var(--gold)}
+</style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+
+<!-- شاشة تحقق مبدئية: هل المستخدم مسجّل دخول أصلاً؟ -->
+<div id="lg-check"><div class="ring"></div></div>
+
+<!-- صندوق الدخول / التسجيل -->
+<div id="lg-wrap">
+  <div class="lg-box">
+    <div class="lg-logo">نكستور ⚡</div>
+    <div class="lg-tagline">المتجر الرقمي الأول في البحرين</div>
+    <div id="lg-err" class="lg-err"></div>
+
+    <div class="lg-tabs">
+      <button class="lg-tab active" id="lg-tab-login" onclick="switchLgTab('login')">تسجيل الدخول</button>
+      <button class="lg-tab" id="lg-tab-signup" onclick="switchLgTab('signup')">حساب جديد</button>
+    </div>
+
+    <!-- تسجيل الدخول -->
+    <div class="lg-panel show" id="lg-panel-login">
+      <label class="lg-lbl">البريد الإلكتروني</label>
+      <input class="lg-inp" id="lg-login-email" type="email" placeholder="example@email.com" dir="ltr" onkeydown="if(event.key==='Enter')lgDoLogin()">
+      <label class="lg-lbl">كلمة المرور</label>
+      <input class="lg-inp" id="lg-login-pw" type="password" placeholder="••••••••" dir="ltr" onkeydown="if(event.key==='Enter')lgDoLogin()">
+      <button class="lg-btn" onclick="lgDoLogin()">دخول ←</button>
+      <div class="lg-divider">أو</div>
+      <button class="lg-google" onclick="lgDoGoogleLogin()">🔵 الدخول بحساب Google</button>
+      <div class="lg-forgot" onclick="lgShowForgotPassword()">نسيت كلمة المرور؟</div>
+    </div>
+
+    <!-- حساب جديد -->
+    <div class="lg-panel" id="lg-panel-signup">
+      <label class="lg-lbl">الاسم الكامل</label>
+      <input class="lg-inp" id="lg-signup-name" type="text" placeholder="اسمك الكريم">
+      <label class="lg-lbl">البريد الإلكتروني</label>
+      <input class="lg-inp" id="lg-signup-email" type="email" placeholder="example@email.com" dir="ltr">
+      <label class="lg-lbl">كلمة المرور</label>
+      <input class="lg-inp" id="lg-signup-pw" type="password" placeholder="8 أحرف على الأقل" dir="ltr">
+      <button class="lg-btn" onclick="lgDoSignup()">إنشاء الحساب ←</button>
+      <div class="lg-divider">أو</div>
+      <button class="lg-google" onclick="lgDoGoogleLogin()">🔵 التسجيل بحساب Google</button>
+    </div>
+
+    <div class="lg-track-link" onclick="if(typeof openOrderTracker==='function')openOrderTracker()">🔍 تتبع طلبك بدون تسجيل دخول</div>
+  </div>
+</div>
+
+<!-- ORDER TRACKER MODAL -->
+<div id="order-tracker-bg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:700;align-items:center;justify-content:center;backdrop-filter:blur(8px)" onclick="if(event.target===this)closeOrderTracker()">
+  <div id="tracker-box" class="tracker-box-in" style="background:var(--d2);border:1px solid rgba(245,200,66,.25);border-radius:20px;padding:28px;max-width:460px;width:92%;position:relative;max-height:85vh;overflow-y:auto">
+    <button onclick="closeOrderTracker()" style="position:absolute;top:12px;left:12px;background:rgba(255,255,255,.08);border:none;color:var(--muted);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.9rem">✕</button>
+    <h3 style="font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.2rem;margin-bottom:6px;text-align:center">🔍 تتبع طلبك</h3>
+    <!-- Tabs: رقم الطلب | البريد -->
+    <div style="display:flex;gap:6px;margin-bottom:16px;background:var(--d3);border-radius:10px;padding:4px">
+      <button id="tracker-tab-id" onclick="switchTrackerTab('id')" style="flex:1;padding:7px;border:none;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif;background:var(--gold);color:var(--d1);transition:all .2s">رقم الطلب / Benefit</button>
+      <button id="tracker-tab-email" onclick="switchTrackerTab('email')" style="flex:1;padding:7px;border:none;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif;background:transparent;color:var(--muted);transition:all .2s">البريد الإلكتروني</button>
+    </div>
+    <!-- By Order ID or Benefit Ref (unified) -->
+    <div id="tracker-panel-id">
+      <p style="color:var(--muted);font-size:.78rem;margin-bottom:10px">أدخل رقم الطلب <span style="color:var(--gold);font-family:monospace">NXT-...</span> أو رقم Benefit <span style="color:#a855f7;font-family:monospace">BNF-...</span></p>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input id="tracker-inp" type="text" placeholder="NXT-20260315-0001  أو  BNF-XXXXXX"
+          style="flex:1;background:var(--d4);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;color:var(--txt);font-size:1rem;outline:none;font-family:monospace;transition:border .2s"
+          onfocus="this.style.borderColor='rgba(245,200,66,.4)'" onblur="this.style.borderColor='rgba(255,255,255,.1)'"
+          oninput="this.value=this.value.toUpperCase()"
+          onkeydown="if(event.key==='Enter')trackWithCaptcha('id')">
+        <button onclick="trackWithCaptcha('id')" style="background:var(--gold);color:var(--d1);border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:'Cairo',sans-serif;white-space:nowrap">بحث</button>
+      </div>
+      <div style="font-size:.67rem;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:4px">🛡️ محمي بـ reCAPTCHA</div>
+    </div>
+    <!-- By Email -->
+    <div id="tracker-panel-email" style="display:none">
+      <p style="color:var(--muted);font-size:.79rem;margin-bottom:10px">أدخل بريدك الإلكتروني لاسترجاع جميع طلباتك</p>
+      <div style="display:flex;gap:8px;margin-bottom:8px">
+        <input id="tracker-email-inp" type="email" placeholder="example@email.com"
+          style="flex:1;background:var(--d4);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:10px 14px;color:var(--txt);font-size:1rem;outline:none;font-family:'Cairo',sans-serif;transition:border .2s"
+          onfocus="this.style.borderColor='rgba(245,200,66,.4)'" onblur="this.style.borderColor='rgba(255,255,255,.1)'"
+          onkeydown="if(event.key==='Enter')trackWithCaptcha('email')">
+        <button onclick="trackWithCaptcha('email')" style="background:var(--gold);color:var(--d1);border:none;padding:10px 18px;border-radius:8px;font-weight:700;font-size:.85rem;cursor:pointer;font-family:'Cairo',sans-serif;white-space:nowrap">بحث</button>
+      </div>
+      <div style="font-size:.67rem;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:4px">🛡️ محمي بـ reCAPTCHA</div>
+    </div>
+    <div id="tracker-result" style="min-height:40px"></div>
+    <!-- My orders shortcut -->
+    <div id="tracker-my-orders" style="margin-top:14px;display:none">
+      <div style="font-size:.76rem;color:var(--muted);margin-bottom:8px;font-weight:700">طلباتك السابقة:</div>
+      <div id="tracker-my-list" style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script src="xp-professional-system.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+<script src="navbar.js"></script>
+
+<!-- تبديل تبويبات صندوق الدخول -->
+<script>
+function switchLgTab(tab){
+  document.getElementById('lg-tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('lg-tab-signup').classList.toggle('active', tab==='signup');
+  document.getElementById('lg-panel-login').classList.toggle('show', tab==='login');
+  document.getElementById('lg-panel-signup').classList.toggle('show', tab==='signup');
+  lgShowErr('');
+}
+function lgShowErr(msg){
+  var el = document.getElementById('lg-err');
+  el.textContent = msg;
+  el.classList.toggle('show', !!msg);
+}
+</script>
+
+<!-- وحدة Firebase — تحقق الجلسة + الدخول/التسجيل + إعادة التوجيه -->
+<script type="module">
+import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {
+  getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  signInWithPopup, signInWithRedirect, getRedirectResult,
+  GoogleAuthProvider, onAuthStateChanged,
+  updateProfile, sendPasswordResetEmail, sendEmailVerification
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+import {
+  getFirestore, doc, setDoc, getDoc
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const FB_CONFIG = {
+  apiKey:"AIzaSyD6M7WqG1gFJ-GJNXffPk22MY2FAl9J4HI",
+  authDomain:"nextor-store.firebaseapp.com",
+  projectId:"nextor-store",
+  storageBucket:"nextor-store.firebasestorage.app",
+  messagingSenderId:"99016098621",
+  appId:"1:99016098621:web:83cbe52e0a776ed88bbb54"
+};
+
+const app  = getApps().length ? getApp() : initializeApp(FB_CONFIG);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// ── وجهة إعادة التوجيه بعد الدخول ──
+function lgRedirectTarget(){
+  const params = new URLSearchParams(window.location.search);
+  const r = params.get('redirect');
+  if(r && r.startsWith('/')===false && r.indexOf('//')===-1 && !/^https?:/i.test(r)){
+    return r; // مسار داخلي نسبي فقط — حماية من Open Redirect
+  }
+  return 'account.html';
+}
+
+function lgGoToRedirect(){
+  window.location.href = lgRedirectTarget();
+}
+
+onAuthStateChanged(auth, async (user) => {
+  const check = document.getElementById('lg-check');
+  const wrap  = document.getElementById('lg-wrap');
+  if (user) {
+    // المستخدم مسجّل دخول أصلاً — لا داعي لعرض النموذج، حوّله مباشرة
+    lgGoToRedirect();
+    return;
+  }
+  try {
+    const result = await getRedirectResult(auth);
+    if (result?.user) { lgGoToRedirect(); return; }
+  } catch(e) {}
+  check.style.display = 'none';
+  wrap.style.display = 'flex';
+});
+
+window.lgDoLogin = async function() {
+  const email = document.getElementById('lg-login-email').value.trim();
+  const pw    = document.getElementById('lg-login-pw').value;
+  lgShowErr('');
+  if (!email||!pw){ lgShowErr('أدخل البريد الإلكتروني وكلمة المرور'); return; }
+  try {
+    await signInWithEmailAndPassword(auth, email, pw);
+    lgGoToRedirect();
+  } catch(e) {
+    const m = {'auth/user-not-found':'❌ لا يوجد حساب بهذا البريد','auth/wrong-password':'❌ كلمة المرور غلط','auth/invalid-credential':'❌ البريد أو كلمة المرور غلط','auth/too-many-requests':'⚠️ محاولات كثيرة — حاول لاحقاً'};
+    lgShowErr(m[e.code]||'❌ '+e.message);
+  }
+};
+
+window.lgDoSignup = async function() {
+  const name  = document.getElementById('lg-signup-name').value.trim();
+  const email = document.getElementById('lg-signup-email').value.trim();
+  const pw    = document.getElementById('lg-signup-pw').value;
+  lgShowErr('');
+  if (!name){ lgShowErr('أدخل اسمك الكامل'); return; }
+  if (!email||!email.includes('@')){ lgShowErr('أدخل بريداً إلكترونياً صحيحاً'); return; }
+  if (!pw||pw.length<8){ lgShowErr('كلمة المرور 8 أحرف على الأقل'); return; }
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pw);
+    await updateProfile(cred.user, {displayName: name});
+    // email من الحساب نفسه (يطابق token.email حرفياً — قاعدة users تتحقق منه)
+    await setDoc(doc(db,'users',cred.user.uid), {name, email:cred.user.email, createdAt:Date.now()});
+    // 🔒 تأكيد البريد: بدونه لا تُعرض طلبات الحساب ولا تُمنح أي صلاحية مبنية على البريد
+    try { await sendEmailVerification(cred.user); alert('📧 أرسلنا رابط تأكيد إلى بريدك — اضغطه لتظهر طلباتك بحسابك.'); } catch(_) {}
+    lgGoToRedirect();
+  } catch(e) {
+    const m = {'auth/email-already-in-use':'⚠️ هذا البريد مسجّل — سجّل دخولاً','auth/weak-password':'❌ كلمة المرور ضعيفة','auth/invalid-email':'❌ البريد غير صحيح'};
+    lgShowErr(m[e.code]||'❌ '+e.message);
+  }
+};
+
+window.lgDoGoogleLogin = async function() {
+  const provider = new GoogleAuthProvider();
+  provider.addScope('email'); provider.addScope('profile');
+  const isMobile = /iPhone|Android|iPad/i.test(navigator.userAgent);
+  try {
+    if (isMobile) { await signInWithRedirect(auth, provider); }
+    else {
+      const result = await signInWithPopup(auth, provider);
+      if (result.user) {
+        const snap = await getDoc(doc(db,'users',result.user.uid));
+        if (!snap.exists()) await setDoc(doc(db,'users',result.user.uid), {name:result.user.displayName, email:result.user.email, createdAt:Date.now()});
+        lgGoToRedirect();
+      }
+    }
+  } catch(e) { if(e.code!=='auth/popup-closed-by-user') lgShowErr('❌ '+e.message); }
+};
+
+window.lgShowForgotPassword = async function() {
+  const email = prompt('أدخل بريدك الإلكتروني:');
+  if (!email) return;
+  try { await sendPasswordResetEmail(auth, email); if(typeof showToast==='function') showToast('✅ تم إرسال رابط إعادة التعيين'); }
+  catch(e) { if(typeof showToast==='function') showToast('❌ '+e.message); else alert('خطأ: '+e.message); }
+};
+</script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>

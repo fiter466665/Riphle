@@ -1,0 +1,63 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="root">
+<head>
+<script src="/nx-store.js"></script>
+<script src="/sentry-client.js"></script>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الصفحة غير موجودة | نكستور</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f5c842">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/shared.css">
+<style>
+.notfound-wrap{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;gap:20px}
+.notfound-code{font-family:'Tajawal',sans-serif;font-size:clamp(6rem,20vw,10rem);font-weight:900;color:var(--gold);line-height:1;text-shadow:0 0 60px rgba(245,200,66,.3);animation:nxFloat 4s ease-in-out infinite}
+.notfound-emoji{font-size:3rem;margin-top:-10px}
+.notfound-title{font-family:'Tajawal',sans-serif;font-size:1.6rem;font-weight:900;color:var(--txt)}
+.notfound-sub{color:var(--muted);font-size:.95rem;max-width:400px;line-height:1.7}
+.notfound-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.notfound-btns a{padding:12px 28px;border-radius:12px;font-family:'Cairo',sans-serif;font-weight:700;font-size:.9rem;text-decoration:none;transition:all .2s}
+.notfound-btn-home{background:var(--gold);color:var(--d1)}
+.notfound-btn-home:hover{background:var(--gold2,#ffe87a);transform:translateY(-2px)}
+.notfound-btn-back{background:transparent;border:2px solid var(--gold);color:var(--gold)}
+.notfound-btn-back:hover{background:rgba(245,200,66,.1);transform:translateY(-2px)}
+</style>
+  <link rel="stylesheet" href="/navbar.css">
+<link rel="stylesheet" href="/smart-notifications.css">
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+<script src="/data.js"></script>
+<script src="/shared.js"></script>
+<script src="/xp-professional-system.js"></script>
+<script src="/referral.js"></script>
+<script src="/order-tracker.js"></script>
+<script src="/smart-notifications.js" defer></script>
+<script src="/refund-chat-widget.js" defer></script>
+<script type="module" src="/firebase.js"></script>
+<div class="notfound-wrap">
+  <div class="notfound-code">404</div>
+  <div class="notfound-emoji">😕</div>
+  <div class="notfound-title">عذراً، الصفحة غير موجودة</div>
+  <p class="notfound-sub">الرابط الذي وصلت إليه غير صحيح أو تم نقل الصفحة.<br>جرّب العودة للرئيسية أو تصفّح منتجاتنا.</p>
+  <div class="notfound-btns">
+    <a class='notfound-btn-home' href='/index.html'>🏠 الرئيسية</a>
+    <a href="javascript:history.back()" class="notfound-btn-back">→ الصفحة السابقة</a>
+  </div>
+</div>
+  <script src="/navbar.js"></script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="/privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>
+

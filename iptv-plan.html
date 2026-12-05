@@ -1,0 +1,333 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تفاصيل باقة IPTV | IPTV رياضي</title>
+  <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css" />
+  <link rel="stylesheet" href="xp-professional-styles.css" />
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; min-height: 100vh; font-family: 'Cairo', sans-serif; background: radial-gradient(circle at top left, rgba(245,200,66,.08), transparent 26%), #060a13; color: #f4f4f4; }
+    button, a { font-family: 'Cairo', sans-serif; }
+    nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 20px 24px; position: sticky; top: 0; background: rgba(6,10,19,.96); backdrop-filter: blur(16px); z-index: 50; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .nav-left, .nav-right { display: flex; align-items: center; gap: 0.85rem; }
+    .nav-logo { color: var(--gold); font-size: 1.3rem; font-weight: 900; letter-spacing: .12em; text-decoration: none; }
+    .nav-btn, .nav-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; border: 1px solid rgba(255,255,255,.1); border-radius: 16px; padding: 12px 16px; color: #f4f4f4; background: rgba(255,255,255,.04); cursor: pointer; text-decoration: none; transition: all .25s ease; }
+    .nav-btn:hover, .nav-btn-secondary:hover { transform: translateY(-1px); border-color: rgba(245,200,66,.3); }
+    .drawer-ov { position: fixed; inset: 0; background: rgba(0,0,0,.5); opacity: 0; visibility: hidden; transition: opacity .28s ease, visibility .28s ease; z-index: 40; }
+    .drawer-ov.open { opacity: 1; visibility: visible; }
+    .side-drawer { position: fixed; inset: 0 auto 0 0; width: 280px; max-width: 100%; background: rgba(8,12,22,.98); transform: translateX(100%); transition: transform .28s ease; z-index: 45; display: flex; flex-direction: column; padding: 24px 18px; gap: 22px; }
+    .side-drawer.open { transform: translateX(0); }
+    .drawer-close button { width: 46px; height: 46px; border-radius: 16px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.05); color: #f4f4f4; cursor: pointer; }
+    .drawer-links { display: grid; gap: 12px; }
+    .drawer-links a { display: flex; align-items: center; gap: 12px; padding: 16px 14px; border-radius: 18px; color: #f4f4f4; text-decoration: none; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); transition: all .25s ease; }
+    .drawer-links a:hover { background: rgba(245,200,66,.14); border-color: rgba(245,200,66,.28); }
+    .drawer-links .di { font-size: 1rem; }
+    .pd-wrap { max-width: 1160px; margin: 32px auto 48px; padding: 0 24px; }
+    .pd-bc { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: .88rem; margin-bottom: 24px; }
+    .pd-bc a { color: var(--muted); text-decoration: none; transition: color .2s; }
+    .pd-bc a:hover { color: var(--gold); }
+    .pd-bc .cur { color: #fff; }
+    .pd-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: 32px; align-items: start; }
+    @media (max-width: 960px) { .pd-grid { grid-template-columns: 1fr; } }
+    .pd-img { position: relative; background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.01)); border: 1px solid rgba(245,200,66,.14); box-shadow: 0 28px 78px rgba(0,0,0,.35); border-radius: 30px; padding: 34px; min-height: 520px; display: grid; place-items: center; overflow: hidden; }
+    .pd-img::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at top right, rgba(245,200,66,.18), transparent 24%); pointer-events: none; }
+    .pd-img::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at bottom left, rgba(59,130,246,.12), transparent 18%); pointer-events: none; }
+    .pd-img-card { position: relative; width: 100%; height: 100%; max-width: 560px; border-radius: 30px; background: linear-gradient(135deg, rgba(8,14,28,.95), rgba(21,32,57,.98)); border: 1px solid rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.03); display: grid; place-items: center; }
+    .pd-img-icon { font-size: 130px; line-height: 1; }
+    .pd-img-badge { position: absolute; top: 22px; right: 22px; background: linear-gradient(135deg, var(--gold), #facc15); color: #0c0c10; font-size: .78rem; font-weight: 900; padding: 12px 16px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.24); }
+    .pd-info { display: flex; flex-direction: column; gap: 18px; }
+    .pd-cat { color: var(--gold); font-size: .78rem; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
+    .pd-title { font-family: 'Tajawal', sans-serif; font-weight: 900; font-size: clamp(2rem, 3vw, 3.2rem); line-height: 1.05; margin: 0; letter-spacing: .02em; }
+    .pd-meta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: .87rem; color: var(--muted); background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06); border-radius: 16px; padding: 14px 16px; }
+    .pd-price-row { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+    .pd-price-el { font-family: 'Tajawal', sans-serif; font-weight: 900; font-size: 3rem; color: var(--gold); }
+    .pd-desc-el { background: linear-gradient(135deg, rgba(124,58,237,.12), rgba(245,200,66,.05)); border-left: 4px solid var(--gold); border-radius: 18px; padding: 20px 22px; color: #f4f4f4; line-height: 1.85; }
+    .pd-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(140px, 1fr)); gap: 14px; margin-top: 4px; }
+    .pd-quick-card { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 16px; min-height: 98px; }
+    .pd-quick-card div { font-size: .78rem; color: var(--muted); margin-bottom: 8px; }
+    .pd-quick-card strong { display: block; font-size: 1rem; color: #fff; }
+    .pd-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
+    .pd-btn-buy, .pd-btn-cart { border-radius: 16px; border: none; padding: 16px 0; font-weight: 900; min-width: 160px; cursor: pointer; transition: all .2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .pd-btn-buy { background: var(--gold); color: #07090e; }
+    .pd-btn-buy:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgba(245,200,66,.2); }
+    .pd-btn-cart { background: rgba(255,255,255,.07); color: #f4f4f4; border: 1px solid rgba(255,255,255,.12); }
+    .pd-btn-cart:hover { transform: translateY(-2px); background: rgba(245,200,66,.1); }
+    .pd-share-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; font-size: .84rem; color: var(--muted); }
+    .pd-share-btn { padding: 12px 16px; border-radius: 14px; border: 1px solid rgba(255,255,255,.1); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: all .2s ease; }
+    .pd-share-wa { background: rgba(37,211,102,.16); color: #25d366; }
+    .pd-share-link { background: rgba(245,200,66,.14); color: var(--gold); }
+    .pd-share-btn:hover { transform: translateY(-1px); }
+    .pd-why-buy { background: rgba(124,58,237,.08); border: 1px solid rgba(124,58,237,.2); border-radius: 18px; padding: 18px 20px; margin-top: 30px; }
+    .pd-why-buy h3 { margin: 0 0 12px; color: var(--txt); font-size: 1rem; }
+    .pd-why-buy ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .pd-why-buy li { position: relative; padding-left: 22px; color: var(--muted); line-height: 1.7; }
+    .pd-why-buy li:before { content: '✓'; position: absolute; left: 0; top: 0; color: var(--gold); font-size: .92rem; }
+    .pd-tabpanel { background: var(--d3); border: 1px solid rgba(245,200,66,.14); border-radius: 16px; padding: 20px; color: var(--txt); line-height: 1.8; font-size: .92rem; margin-top: 18px; }
+    .pd-tabpanel ul { margin: 0; padding-right: 18px; }
+    .pd-tabpanel li { margin-bottom: 10px; color: var(--muted); }
+    .pd-tabpanel strong { color: var(--txt); }
+    .feature-card { display: flex; align-items: flex-start; gap: 10px; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px 16px; opacity:0; animation: pdFeatureIn .5s ease forwards; transition: border-color .25s ease, transform .25s ease; }
+    .feature-card:hover { border-color: rgba(245,200,66,.3); transform: translateY(-2px); }
+    @keyframes pdFeatureIn { from{ opacity:0; transform: translateY(10px); } to{ opacity:1; transform: translateY(0); } }
+    .feature-card strong { color: var(--gold); font-size: .92rem; margin-top: 2px; }
+    .feature-card span { color: #e7e7e7; line-height: 1.75; }
+    .pd-price-el { animation: pdPriceGlow 3s ease-in-out infinite; }
+    @keyframes pdPriceGlow { 0%,100%{ text-shadow: 0 0 0 rgba(245,200,66,0); } 50%{ text-shadow: 0 0 24px rgba(245,200,66,.45); } }
+    .pd-img-badge { animation: pdBadgeFloat 3.4s ease-in-out infinite; }
+    @keyframes pdBadgeFloat { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-4px); } }
+    .pd-img-icon { animation: pdIconBreathe 4s ease-in-out infinite; }
+    @keyframes pdIconBreathe { 0%,100%{ transform: scale(1); filter: drop-shadow(0 0 16px rgba(245,200,66,.15)); } 50%{ transform: scale(1.05); filter: drop-shadow(0 0 32px rgba(245,200,66,.35)); } }
+    .pd-btn-pulse { animation: pdBtnPulse .5s ease; }
+    @keyframes pdBtnPulse { 0%{ transform: scale(1); } 40%{ transform: scale(1.06); } 100%{ transform: scale(1); } }
+    .pd-info, .pd-img { opacity:0; animation: pdSectionIn .6s ease forwards; }
+    .pd-img { animation-delay: .05s; }
+    .pd-info { animation-delay: .15s; }
+    @keyframes pdSectionIn { from{ opacity:0; transform: translateY(14px); } to{ opacity:1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) {
+      .feature-card, .pd-price-el, .pd-img-badge, .pd-img-icon, .pd-info, .pd-img { animation: none !important; opacity:1 !important; }
+    }
+    .cart-panel { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(24px); width: min(450px,calc(100% - 32px)); background: rgba(9,12,21,.98); border: 1px solid rgba(245,200,66,.16); border-radius: 24px; box-shadow: 0 24px 90px rgba(0,0,0,.35); opacity: 0; pointer-events: none; transition: all .28s ease; z-index: 60; }
+    .cart-panel.open { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+    .cart-header { display: flex; justify-content: space-between; align-items: center; padding: 18px 18px 12px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .cart-header h2 { margin: 0; font-size: 1.05rem; letter-spacing: .01em; }
+    .cart-header button { width: 42px; height: 42px; border-radius: 14px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.05); color: #f4f4f4; cursor: pointer; }
+    .cart-body { max-height: 320px; overflow-y: auto; padding: 16px 18px; display: grid; gap: 12px; }
+    .cart-item { background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 16px; display: grid; gap: 10px; }
+    .cart-item h4 { margin: 0; font-size: .96rem; color: #fff; }
+    .cart-item span { color: var(--muted); font-size: .9rem; }
+    .cart-item-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .cart-item-controls button { width: 34px; height: 34px; border-radius: 12px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.05); color: #f4f4f4; cursor: pointer; }
+    .cart-footer { padding: 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .cart-total { font-size: .96rem; color: var(--muted); }
+    .checkout-btn { background: var(--gold); color: #07090e; border: none; border-radius: 16px; padding: 14px 22px; font-weight: 900; cursor: pointer; }
+    .cart-empty { color: var(--muted); text-align: center; padding: 24px 0; }
+    @media (max-width: 860px) { .pd-grid { gap: 24px; } }
+    @media (max-width: 640px) {
+      nav { padding: 16px; }
+      .nav-left, .nav-right { width: 100%; justify-content: space-between; }
+      .pd-wrap { margin-top: 20px; padding: 0 14px; }
+      .pd-img { min-height: 220px; padding: 14px; border-radius: 20px; }
+      .pd-img-card { border-radius: 20px; }
+      .pd-img-icon { font-size: 64px; }
+      .pd-img-badge { top: 12px; right: 12px; font-size: .64rem; padding: 8px 10px; border-radius: 10px; }
+      .pd-title { font-size: 1.5rem; }
+      .pd-meta { font-size: .74rem; padding: 10px 12px; gap: 8px; }
+      .pd-price-el { font-size: 1.9rem; }
+      .pd-desc-el { padding: 12px 14px; font-size: .82rem; border-radius: 14px; }
+      .pd-quick-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .pd-quick-card { padding: 10px; min-height: auto; border-radius: 12px; }
+      .pd-quick-card div { font-size: .68rem; margin-bottom: 4px; }
+      .pd-quick-card strong { font-size: .84rem; }
+      .pd-actions { gap: 8px; }
+      .pd-btn-buy, .pd-btn-cart { padding: 12px 0; min-width: 130px; font-size: .84rem; }
+      .pd-share-row { font-size: .74rem; }
+      .pd-share-btn { padding: 9px 12px; font-size: .78rem; }
+      .pd-why-buy { padding: 14px 16px; margin-top: 20px; }
+      .pd-tabpanel { padding: 14px; font-size: .82rem; }
+    }
+  </style>
+  <link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+  <nav>
+    <div class="nav-left">
+      <button class="nav-btn" type="button" onclick="toggleDrawer()">☰</button>
+      <a href="sports-iptv.html" class="nav-logo">IPTV رياضي</a>
+    </div>
+    <div class="nav-right">
+      <button class="nav-btn" type="button" onclick="openCart()">🛒 <span id="cart-count">0</span></button>
+    </div>
+  </nav>
+
+  <div class="drawer-ov" id="drawer-ov" onclick="closeDrawer()"></div>
+  <div class="side-drawer" id="side-drawer">
+    <div class="drawer-close"><button type="button" onclick="closeDrawer()">✕</button></div>
+    <div class="drawer-links">
+      <a href="sports-iptv.html"><span class="di">🏠</span><span>الرئيسية</span></a>
+      <a href="products.html"><span class="di">🎮</span><span>المنتجات</span></a>
+      <a href="about.html"><span class="di">ℹ️</span><span>من نحن</span></a>
+      <a href="contact.html"><span class="di">📞</span><span>اتصل بنا</span></a>
+    </div>
+  </div>
+
+  <main class="pd-wrap">
+    <div class="pd-bc"><a href="sports-iptv.html">IPTV رياضي</a><span>›</span><span class="cur" id="pd-bc-name">تفاصيل الباقة</span></div>
+    <div class="pd-grid">
+      <section class="pd-img">
+        <div class="pd-img-card">
+          <div class="pd-img-icon">⚽</div>
+          <div class="pd-img-badge" id="pd-img-badge">باقة مميزة</div>
+        </div>
+      </section>
+      <section class="pd-info">
+        <span class="pd-cat">IPTV رياضي</span>
+        <h1 class="pd-title" id="pd-name">باقة IPTV عالمية</h1>
+        <div class="pd-meta">
+          <span class="pd-stars-el" id="pd-stars">★★★★☆</span>
+          <span class="pd-rev-count" id="pd-revcount">4.8 تقييم</span>
+          <span class="pd-avail"><span class="avail-dot"></span><span>متاحة الآن</span></span>
+          <span class="pd-sold-el" id="pd-sold">تم تفعيل 14,823 اشتراك</span>
+        </div>
+        <div class="pd-price-row">
+          <span class="pd-price-el" id="pd-price">— د.ب</span>
+        </div>
+        <div class="pd-desc-el" id="pd-description">احصل على تجربة بث رياضية عالمية بجودة 4K وتقنيات حماية متقدمة، مع تفعيل فوري ودعم فني مباشر لكل مباراة.</div>
+        <div class="pd-quick-grid">
+          <div class="pd-quick-card"><div>المدة</div><strong id="pd-duration">1 شهر</strong></div>
+          <div class="pd-quick-card"><div>الأجهزة</div><strong id="pd-device">جهاز واحد</strong></div>
+          <div class="pd-quick-card"><div>الجودة</div><strong id="pd-quality">4K Ultra HD</strong></div>
+          <div class="pd-quick-card"><div>التفعيل</div><strong id="pd-activate">فوري</strong></div>
+        </div>
+        <div class="pd-actions">
+          <button class="pd-btn-buy" id="buy-now-btn" type="button">💳 اشترِ الآن</button>
+          <button class="pd-btn-cart" id="add-to-cart-btn" type="button">🛒 أضف إلى السلة</button>
+          <button class="pd-btn-cart" type="button" onclick="window.location.href='sports-iptv.html'">العودة للباقات</button>
+        </div>
+        <div class="pd-share-row">
+          <span>شارك الباقة:</span>
+          <a class="pd-share-btn pd-share-wa" href="https://wa.me/?text=باقات%20IPTV%20الرياضية%20العالمية" target="_blank">WhatsApp</a>
+          <button class="pd-share-btn pd-share-link" type="button" onclick="copyLink()">نسخ الرابط</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="pd-why-buy">
+      <h3>لماذا هذه الباقة؟</h3>
+      <ul>
+        <li>أفضل سعر ودعم فني فوري لجميع المباريات.</li>
+        <li>تفعيل آمن وسريع مع حماية أجهزة متعددة.</li>
+        <li>تدعم البث المباشر للبطولات العالمية والكأس.</li>
+        <li>صُممت للألعاب الرياضية ومتابعة القنوات العالمية.</li>
+      </ul>
+    </section>
+
+    <section class="pd-tabpanel">
+      <strong>مزايا الباقة:</strong>
+      <ul class="pd-features-grid" id="plan-features"></ul>
+    </section>
+  </main>
+
+  <script type="module" src="firebase.js"></script>
+  <script src="data.js"></script>
+  <script src="shared.js"></script>
+<script src="xp-professional-system.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+  <script>
+    // ⚠️ قبل هذا التعديل، هذي الصفحة كان عندها نظام سلة منفصل تماماً
+    // (مفتاح تخزين 'cart') غير مرتبط إطلاقاً بسلة الموقع الحقيقية (مفتاحها
+    // الفعلي 'nextor_cart_v1' بـ shared.js) — يعني أي إضافة هنا ما تظهر
+    // بسلة الموقع ولا بصفحة الدفع الموحّدة. الآن نستخدم addById/buyDirect
+    // الحقيقيتين مباشرة، مربوطتين بمنتجات IPTV المضافة لكتالوج data.js.
+    const plans = {
+      basic: {
+        title: 'BASIC', productId: 'iptv-basic',
+        description: 'باقة أساسية للمشاهدات اليومية بجودة Full HD وسعر مناسب لكل مباراة.',
+        duration: '1 شهر', price: 15,
+        badge: 'تفعيل فوري', device: 'جهاز واحد', quality: 'Full HD',
+        features: ['جودة Full HD', 'جهاز واحد', 'دعم فني 24/7', 'تفعيل فوري']
+      },
+      premium: {
+        title: 'PREMIUM', productId: 'iptv-premium',
+        description: 'الباقة الأكثر توازناً لعشاق المباريات العالمية مع جودة 4K ودعم VIP.',
+        duration: '3 أشهر', price: 40,
+        badge: 'الأفضل لمتابعة البطولات', device: 'حتى 2 أجهزة', quality: '4K Ultra HD',
+        features: ['جودة 4K Ultra HD', 'حتى 2 أجهزة', 'كأس العالم 2026', 'بطولات عالمية مباشرة', 'دعم VIP']
+      },
+      vip: {
+        title: 'VIP', productId: 'iptv-vip',
+        description: 'أقوى باقة للمستخدمين المتميزين مع تغطية كاملة وخصومات خاصة قبل المباريات.',
+        duration: '12 شهر', price: 120,
+        badge: 'تحكم متعدد', device: 'حتى 4 أجهزة', quality: '4K Ultra HD',
+        features: ['4K Ultra HD', 'حتى 4 أجهزة', 'دعم كامل لكأس العالم', 'تحكم متعدد وحماية للجلسات', 'خصم خاص قبل المباراة']
+      }
+    };
+
+    function getCurrentPlan() {
+      const params = new URLSearchParams(window.location.search);
+      const planKey = (params.get('plan') || 'basic').toLowerCase();
+      const plan = plans[planKey] || plans.basic;
+      // ⚠️ plan.price كانت رقماً ثابتاً (15/40/120) لا يطابق الكتالوج الحقيقي
+      // إطلاقاً (السعر الفعلي المُتحقَّق منه سيرفر-سايد أعلى من كذا بكثير) —
+      // نجيب السعر الحقيقي من نفس كتالوج المنتجات (window.products) بدل ما
+      // نعرض رقم مختلف عمّا سيُحسب فعلياً عند الدفع.
+      const real = (window.products || []).find(function(p){ return p.id === plan.productId; });
+      plan.price = real ? +(Number(real.priceUSD || 0) * 0.377).toFixed(3) : plan.price;
+      return plan;
+    }
+
+    function renderPlan() {
+      const plan = getCurrentPlan();
+      document.getElementById('pd-bc-name').textContent = 'تفاصيل باقة ' + plan.title;
+      document.getElementById('pd-name').textContent = 'باقة ' + plan.title + ' الاحترافية';
+      document.getElementById('pd-price').textContent = plan.price + ' د.ب';
+      document.getElementById('pd-description').textContent = plan.description;
+      document.getElementById('pd-duration').textContent = plan.duration;
+      document.getElementById('pd-device').textContent = plan.device;
+      document.getElementById('pd-quality').textContent = plan.quality;
+      document.getElementById('pd-activate').textContent = 'فوري';
+      document.getElementById('pd-img-badge').textContent = plan.badge;
+      document.getElementById('pd-img-badge').style.background = plan.title === 'VIP' ? 'linear-gradient(135deg,#d97706,#facc15)' : 'var(--gold)';
+
+      const features = document.getElementById('plan-features');
+      features.innerHTML = '';
+      plan.features.forEach(function(feature, i){
+        const item = document.createElement('li');
+        item.className = 'feature-card';
+        item.style.animationDelay = (i * 0.08) + 's'; // 🎬 دخول متتابع لكل ميزة (بدل الظهور الجماعي الثابت)
+        item.innerHTML = '<strong>✔</strong><span>' + feature + '</span>';
+        features.appendChild(item);
+      });
+
+      document.getElementById('add-to-cart-btn').textContent = 'أضف ' + plan.title + ' إلى السلة';
+    }
+
+    function copyLink() {
+      navigator.clipboard.writeText(window.location.href).then(() => { alert('تم نسخ الرابط'); }).catch(() => { prompt('انسخ الرابط يدوياً:', window.location.href); });
+    }
+
+    function buyNow() {
+      const plan = getCurrentPlan();
+      if (typeof buyDirect === 'function') buyDirect(plan.productId);
+    }
+
+    function addToCart() {
+      const plan = getCurrentPlan();
+      if (typeof addById === 'function') addById(plan.productId);
+      const btn = document.getElementById('add-to-cart-btn');
+      const original = btn.textContent;
+      btn.textContent = '✅ أُضيف للسلة';
+      btn.classList.add('pd-btn-pulse');
+      setTimeout(function(){ btn.textContent = original; btn.classList.remove('pd-btn-pulse'); }, 1600);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPlan();
+      document.getElementById('buy-now-btn').addEventListener('click', buyNow);
+      document.getElementById('add-to-cart-btn').addEventListener('click', addToCart);
+      // زر السلة بالنافبار يفتح صفحة السلة الحقيقية الموحّدة الآن
+      const cartBtn = document.querySelector('.nav-right .nav-btn[onclick="openCart()"]');
+      if (cartBtn) cartBtn.setAttribute('onclick', "window.location.href='cart.html'");
+      if (typeof updateCount === 'function') updateCount();
+    });
+  </script>
+  <script src="navbar.js"></script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>
+

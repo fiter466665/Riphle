@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="root">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سياسة الاسترجاع — نكستور</title>
+<meta name="description" content="سياسة الاسترجاع في نكستور — نضمن حقك الكامل في الاسترداد خلال 7 أيام من تاريخ الشراء.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+<style>
+:root { --gold:#f5c842; --muted:#7070a0; --grn:#22c55e; --red:#ef4444; --txt:#f0f0f5; --d1:#050810; --d2:#090916; --d3:#0f0f1e; --ac:#7c3aed; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--d1); color: var(--txt); font-family: 'Cairo', sans-serif; }
+
+/* Ambient */
+.rf-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 40% at 20% -10%, rgba(245,200,66,.055) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 40% at 80% 110%, rgba(124,58,237,.05) 0%, transparent 55%);
+}
+
+/* ── Page wrapper ── */
+.rf-page { position: relative; z-index: 1; max-width:860px; margin: 0 auto; padding:clamp(28px,4vw,44px) 5% clamp(56px,8vw,88px); }
+
+/* ── Hero ── */
+.rf-hero {
+  text-align: center;
+  padding:clamp(90px,12vh,130px) 5% clamp(44px,6vh,66px);
+}
+
+.rf-hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.3);
+  border-radius: 999px; padding: 7px 20px;
+  font-size: .78rem; font-weight: 800; color: #22c55e;
+  margin-bottom: 22px; letter-spacing: .04em; text-transform: uppercase;
+}
+
+.rf-hero h1 {
+  font-family: 'Tajawal', sans-serif;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 900; line-height: 1.1; margin-bottom: 16px;
+  background: linear-gradient(135deg, #fff 30%, #f5c842 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+
+.rf-hero p {
+  color: rgba(232,232,244,.6); font-size: .95rem;
+  max-width: 560px; margin: 0 auto 40px; line-height: 1.8;
+}
+
+/* ── Guarantee banner ── */
+.rf-guarantee {
+  display: flex; align-items: center; gap: 20px;
+  background: linear-gradient(135deg, rgba(34,197,94,.12), rgba(34,197,94,.04));
+  border: 1.5px solid rgba(34,197,94,.35);
+  border-radius: 20px; padding: 24px 28px; margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+
+.rf-gua-icon {
+  width: 64px; height: 64px; border-radius: 18px;
+  background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; flex-shrink: 0;
+}
+
+.rf-gua-info { flex: 1; min-width: 200px; }
+
+.rf-gua-title {
+  font-family: 'Tajawal', sans-serif; font-size: 1.15rem;
+  font-weight: 900; color: #22c55e; margin-bottom: 6px;
+}
+
+.rf-gua-desc { font-size: .88rem; color: rgba(232,232,244,.6); line-height: 1.7; }
+
+.rf-gua-badge {
+  background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.35);
+  color: #22c55e; padding: 10px 22px; border-radius: 12px;
+  font-size: .9rem; font-weight: 900; white-space: nowrap;
+}
+
+/* ── Cards ── */
+.rf-card {
+  background: linear-gradient(145deg, rgba(9,9,22,.98), rgba(6,6,16,1));
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 22px; padding: 28px; margin-bottom: 20px;
+  box-shadow: 0 8px 40px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+  transition: border-color .3s;
+}
+.rf-card:hover { border-color: rgba(245,200,66,.12); }
+
+.rf-card-title {
+  display: flex; align-items: center; gap: 12px;
+  font-family: 'Tajawal', sans-serif; font-size: 1.05rem;
+  font-weight: 900; color: var(--gold); margin-bottom: 20px;
+  padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,.06);
+}
+
+.rf-card-icon {
+  width: 40px; height: 40px; border-radius: 12px;
+  background: rgba(245,200,66,.1); border: 1px solid rgba(245,200,66,.2);
+  display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+}
+
+/* ── Condition list ── */
+.rf-conditions { display: flex; flex-direction: column; gap: 12px; }
+
+.rf-condition {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 14px 16px; border-radius: 14px;
+  border: 1px solid transparent;
+  transition: all .25s;
+}
+
+.rf-condition.allowed {
+  background: rgba(34,197,94,.05);
+  border-color: rgba(34,197,94,.15);
+}
+
+.rf-condition.denied {
+  background: rgba(239,68,68,.05);
+  border-color: rgba(239,68,68,.12);
+}
+
+.rf-condition-dot {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .85rem; flex-shrink: 0; margin-top: 1px;
+}
+
+.rf-condition.allowed .rf-condition-dot { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.3); color: #22c55e; }
+.rf-condition.denied .rf-condition-dot  { background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.25); color: var(--red); }
+
+.rf-condition-text { font-size: .88rem; color: rgba(232,232,244,.75); line-height: 1.7; flex: 1; }
+.rf-condition-text strong { color: var(--txt); font-weight: 800; }
+
+/* ── Steps ── */
+.rf-steps { display: flex; flex-direction: column; gap: 0; }
+
+.rf-step {
+  display: flex; gap: 18px; align-items: flex-start;
+  padding: 18px 0; position: relative;
+}
+
+.rf-step::before {
+  content: ''; position: absolute;
+  top: 50px; right: 19px;
+  width: 2px; height: calc(100% - 50px);
+  background: linear-gradient(180deg, rgba(245,200,66,.3), transparent);
+}
+
+.rf-step:last-child::before { display: none; }
+
+.rf-step-num {
+  width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+  background: linear-gradient(135deg, rgba(245,200,66,.2), rgba(245,200,66,.06));
+  border: 2px solid rgba(245,200,66,.45);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: .88rem; color: var(--gold);
+  position: relative; z-index: 1;
+  box-shadow: 0 0 16px rgba(245,200,66,.1);
+}
+
+.rf-step-content { flex: 1; padding-top: 8px; }
+.rf-step-title { font-size: .95rem; font-weight: 900; color: var(--txt); margin-bottom: 6px; }
+.rf-step-desc { font-size: .82rem; color: rgba(232,232,244,.55); line-height: 1.7; }
+
+/* ── Timeline ── */
+.rf-timeline {
+  display: flex; gap: 0; margin: 4px 0 8px;
+  border: 1px solid rgba(255,255,255,.07); border-radius: 14px; overflow: hidden;
+}
+
+.rf-tl-item {
+  flex: 1; padding: 14px 12px; text-align: center;
+  border-left: 1px solid rgba(255,255,255,.07); background: rgba(255,255,255,.02);
+  transition: background .2s;
+}
+
+.rf-tl-item:last-child { border-left: none; }
+.rf-tl-item:hover { background: rgba(255,255,255,.04); }
+.rf-tl-item.highlight { background: rgba(34,197,94,.06); border-color: rgba(34,197,94,.15); }
+
+.rf-tl-num { font-family: 'Tajawal', sans-serif; font-size: 1.4rem; font-weight: 900; color: var(--gold); line-height: 1; }
+.rf-tl-item.highlight .rf-tl-num { color: #22c55e; }
+.rf-tl-label { font-size: .7rem; color: rgba(232,232,244,.45); margin-top: 4px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+
+/* ── CTA Box ── */
+.rf-cta {
+  background: linear-gradient(135deg, rgba(124,58,237,.1), rgba(245,200,66,.06));
+  border: 1px solid rgba(245,200,66,.2);
+  border-radius: 22px; padding: 36px; text-align: center; margin-top: 28px;
+}
+
+.rf-cta h3 { font-family: 'Tajawal', sans-serif; font-size: 1.3rem; font-weight: 900; color: var(--txt); margin-bottom: 10px; }
+.rf-cta p { color: rgba(232,232,244,.55); font-size: .88rem; margin-bottom: 24px; line-height: 1.7; }
+
+.rf-cta-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+.btn-wa {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: linear-gradient(135deg, #25d366, #128c7e);
+  color: #fff; padding: 14px 28px; border-radius: 14px;
+  font-weight: 900; font-size: .92rem; text-decoration: none;
+  transition: all .22s; box-shadow: 0 6px 20px rgba(37,211,102,.25);
+}
+.btn-wa:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(37,211,102,.35); }
+
+.btn-outline {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,.05); border: 1.5px solid rgba(255,255,255,.12);
+  color: var(--txt); padding: 14px 28px; border-radius: 14px;
+  font-weight: 700; font-size: .88rem; text-decoration: none;
+  transition: all .22s;
+}
+.btn-outline:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); transform: translateY(-1px); }
+
+/* ── FAQ ── */
+.rf-faq { border: 1px solid rgba(255,255,255,.07); border-radius: 22px; overflow: hidden; margin-bottom: 20px; background: linear-gradient(145deg, rgba(9,9,22,.98), rgba(6,6,16,1)); }
+.rf-faq-item { border-bottom: 1px solid rgba(255,255,255,.05); cursor: pointer; }
+.rf-faq-item:last-child { border-bottom: none; }
+.rf-faq-q { display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; font-size: .9rem; font-weight: 800; gap: 16px; transition: color .2s; }
+.rf-faq-item:hover .rf-faq-q { color: var(--gold); }
+.rf-faq-ic { font-size: 1.2rem; color: rgba(232,232,244,.3); transition: transform .3s; flex-shrink: 0; }
+.rf-faq-item.open .rf-faq-ic { transform: rotate(45deg); color: var(--gold); }
+.rf-faq-a { max-height: 0; overflow: hidden; transition: max-height .35s ease, padding .35s; font-size: .84rem; color: rgba(232,232,244,.55); line-height: 1.8; padding: 0 24px; }
+.rf-faq-item.open .rf-faq-a { max-height: 220px; padding: 0 24px 18px; }
+
+/* ── Footer note ── */
+.rf-footer-note { text-align: center; color: rgba(232,232,244,.3); font-size: .75rem; margin-top: 24px; line-height: 1.7; }
+.rf-footer-note a { color: var(--gold); text-decoration: none; }
+
+@media (max-width: 600px) {
+  .rf-hero { padding: 70px 16px 40px; }
+  .rf-guarantee { padding: 18px; }
+  .rf-timeline { flex-direction: column; }
+  .rf-tl-item { border-left: none; border-bottom: 1px solid rgba(255,255,255,.07); }
+}
+</style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+<div id="nx-loader" style="position:fixed;inset:0;background:#050810;z-index:9999;display:flex;align-items:center;justify-content:center">
+  <div class="nx-loader-ring"></div>
+</div>
+<div class="rf-bg"></div>
+<div id="scroll-progress"></div>
+
+<!-- NAVBAR -->
+<nav id="main-nav">
+  <button class="hamburger" id="hamburger" onclick="toggleDrawer()"><span></span><span></span><span></span></button>
+  <div class="logo"><a href="index.html" style="color:var(--gold);text-decoration:none;font-weight:900">نكستور</a></div>
+  <div class="nav-center"></div>
+  <div class="nav-right-wrap">
+    <button class="btn-cart" id="cart-btn" onclick="openCart()">🛒 <span class="cart-count" id="cart-count">0</span></button>
+    <button class="btn-sm" id="account-nav-btn" onclick="handleAccountBtn()"><span id="acct-nav-label">👤</span></button>
+  </div>
+</nav>
+<ul class="nav-links">
+  <li><a href="index.html">الرئيسية</a></li>
+  <li><a href="products.html">المنتجات</a></li>
+  <li><a href="about.html">من نحن</a></li>
+  <li><a href="refund.html" style="color:var(--gold)">سياسة الاسترجاع</a></li>
+</ul>
+<div class="drawer-ov" id="drawer-ov" onclick="closeDrawer()"></div>
+<div class="side-drawer" id="side-drawer">
+  <div class="drawer-header">
+    <div style="display:flex;align-items:center;gap:10px;flex:1">
+      <div style="width:36px;height:36px;border-radius:10px;background:rgba(245,200,66,.1);display:flex;align-items:center;justify-content:center">🛍️</div>
+      <span style="font-weight:900;color:var(--txt)">نكستور</span>
+    </div>
+    <button class="drawer-close-btn" onclick="closeDrawer()">✕</button>
+  </div>
+  <nav class="drawer-nav">
+    <a href="index.html"><span class="di">🏠</span>الرئيسية</a>
+    <a href="products.html"><span class="di">🛍️</span>المنتجات</a>
+    <a href="about.html"><span class="di">ℹ️</span>من نحن</a>
+    <a href="refund.html" style="color:var(--gold)"><span class="di">↩️</span>سياسة الاسترجاع</a>
+    <a href="warranty.html"><span class="di">🛡️</span>الضمان الذهبي</a>
+    <a href="terms.html"><span class="di">📋</span>الشروط والأحكام</a>
+    <a href="contact.html"><span class="di">💬</span>تواصل معنا</a>
+  </nav>
+</div>
+
+<main>
+<div class="rf-page">
+
+  <!-- HERO -->
+  <div class="rf-hero">
+    <div class="rf-hero-badge">↩️ سياسة استرجاع موثوقة وشفافة</div>
+    <h1>نضمن حقك<br>بالاسترجاع الكامل 🛡️</h1>
+    <p>رضاك غاية نهائية — إذا لم تكن راضياً عن منتجك نسترد لك المبلغ كاملاً ضمن الشروط المحددة أدناه</p>
+  </div>
+
+  <!-- GUARANTEE BANNER -->
+  <div class="rf-guarantee">
+    <div class="rf-gua-icon">🏅</div>
+    <div class="rf-gua-info">
+      <div class="rf-gua-title">ضمان الاسترجاع خلال 7 أيام</div>
+      <div class="rf-gua-desc">إذا واجهت أي مشكلة في المنتج خلال 7 أيام من تاريخ الشراء، تواصل معنا وسنحل المشكلة أو نرد لك المبلغ فوراً دون تعقيدات</div>
+    </div>
+    <div class="rf-gua-badge">✓ 7 أيام ضمان</div>
+  </div>
+
+  <!-- Timeline -->
+  <div class="rf-timeline">
+    <div class="rf-tl-item highlight">
+      <div class="rf-tl-num">1-3</div>
+      <div class="rf-tl-label">أيام المعالجة</div>
+    </div>
+    <div class="rf-tl-item highlight">
+      <div class="rf-tl-num">7</div>
+      <div class="rf-tl-label">أيام الضمان</div>
+    </div>
+    <div class="rf-tl-item">
+      <div class="rf-tl-num">24/7</div>
+      <div class="rf-tl-label">دعم مستمر</div>
+    </div>
+    <div class="rf-tl-item">
+      <div class="rf-tl-num">100%</div>
+      <div class="rf-tl-label">استرداد كامل</div>
+    </div>
+  </div>
+
+  <!-- WHEN REFUND ALLOWED -->
+  <div class="rf-card">
+    <div class="rf-card-title">
+      <div class="rf-card-icon">✅</div>
+      حالات الاسترجاع المقبولة
+    </div>
+    <div class="rf-conditions">
+      <div class="rf-condition allowed">
+        <div class="rf-condition-dot">✓</div>
+        <div class="rf-condition-text"><strong>الكود/الاشتراك لا يعمل</strong> — إذا أرسلنا لك كوداً مستخدماً مسبقاً أو منتجاً معطلاً</div>
+      </div>
+      <div class="rf-condition allowed">
+        <div class="rf-condition-dot">✓</div>
+        <div class="rf-condition-text"><strong>منتج مختلف عن الوصف</strong> — إذا كان المنتج مختلفاً عما وصفناه بشكل جوهري</div>
+      </div>
+      <div class="rf-condition allowed">
+        <div class="rf-condition-dot">✓</div>
+        <div class="rf-condition-text"><strong>عدم التسليم</strong> — إذا لم تصلك تفاصيل المنتج خلال 24 ساعة من تأكيد الدفع</div>
+      </div>
+      <div class="rf-condition allowed">
+        <div class="rf-condition-dot">✓</div>
+        <div class="rf-condition-text"><strong>خطأ في الطلب من طرفنا</strong> — إذا أرسلنا منتجاً خاطئاً نتيجة خطأ في نظامنا</div>
+      </div>
+      <div class="rf-condition allowed">
+        <div class="rf-condition-dot">✓</div>
+        <div class="rf-condition-text"><strong>الطلب خلال 7 أيام</strong> — يجب تقديم طلب الاسترجاع خلال <strong>7 أيام</strong> من تاريخ الشراء</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHEN REFUND DENIED -->
+  <div class="rf-card">
+    <div class="rf-card-title">
+      <div class="rf-card-icon">❌</div>
+      حالات لا ينطبق عليها الاسترجاع
+    </div>
+    <div class="rf-conditions">
+      <div class="rf-condition denied">
+        <div class="rf-condition-dot">✗</div>
+        <div class="rf-condition-text"><strong>استخدام المنتج</strong> — إذا تم استخدام الكود أو تفعيل الاشتراك مسبقاً</div>
+      </div>
+      <div class="rf-condition denied">
+        <div class="rf-condition-dot">✗</div>
+        <div class="rf-condition-text"><strong>انقضاء مدة الضمان</strong> — الطلبات المقدمة بعد 7 أيام من تاريخ الشراء</div>
+      </div>
+      <div class="rf-condition denied">
+        <div class="rf-condition-dot">✗</div>
+        <div class="rf-condition-text"><strong>خطأ في البيانات من المشتري</strong> — إذا أدخلت إيميلاً خاطئاً أو بيانات غير صحيحة</div>
+      </div>
+      <div class="rf-condition denied">
+        <div class="rf-condition-dot">✗</div>
+        <div class="rf-condition-text"><strong>تغيير الرأي</strong> — ندم المشتري أو تغيير الرأي بعد الاستلام السليم</div>
+      </div>
+      <div class="rf-condition denied">
+        <div class="rf-condition-dot">✗</div>
+        <div class="rf-condition-text"><strong>المنتجات المجانية</strong> — العروض والمنتجات الممنوحة مجاناً</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO REQUEST -->
+  <div class="rf-card">
+    <div class="rf-card-title">
+      <div class="rf-card-icon">📋</div>
+      كيف تطلب الاسترجاع؟
+    </div>
+    <div class="rf-steps">
+      <div class="rf-step">
+        <div class="rf-step-num">1</div>
+        <div class="rf-step-content">
+          <div class="rf-step-title">تواصل معنا فوراً</div>
+          <div class="rf-step-desc">أرسل رسالة على واتساب أو راسلنا على الإيميل مع رقم الطلب وشرح المشكلة بوضوح</div>
+        </div>
+      </div>
+      <div class="rf-step">
+        <div class="rf-step-num">2</div>
+        <div class="rf-step-content">
+          <div class="rf-step-title">إرسال المستندات</div>
+          <div class="rf-step-desc">أرسل لقطة شاشة للمشكلة + رقم الطلب + إيميل الشراء لنتمكن من مراجعة طلبك بسرعة</div>
+        </div>
+      </div>
+      <div class="rf-step">
+        <div class="rf-step-num">3</div>
+        <div class="rf-step-content">
+          <div class="rf-step-title">المراجعة والتحقق</div>
+          <div class="rf-step-desc">نراجع طلبك خلال 24 ساعة ونتحقق من المشكلة — وقد نطلب معلومات إضافية</div>
+        </div>
+      </div>
+      <div class="rf-step">
+        <div class="rf-step-num">4</div>
+        <div class="rf-step-content">
+          <div class="rf-step-title">استلام الاسترداد</div>
+          <div class="rf-step-desc">بعد الموافقة يُعاد المبلغ لطريقة الدفع الأصلية خلال 1-3 أيام عمل حسب المصرف</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="rf-faq">
+    <div class="rf-faq-item" onclick="this.classList.toggle('open')">
+      <div class="rf-faq-q">كم يستغرق وصول المبلغ المسترد؟ <span class="rf-faq-ic">+</span></div>
+      <div class="rf-faq-a">بعد الموافقة على الاسترجاع، يعود المبلغ لطريقة الدفع الأصلية خلال 1-3 أيام عمل في حالة PayPal، وقد يصل إلى 7 أيام في حالة بطاقات الائتمان حسب سياسة البنك.</div>
+    </div>
+    <div class="rf-faq-item" onclick="this.classList.toggle('open')">
+      <div class="rf-faq-q">هل يمكنني استبدال المنتج بدلاً من الاسترجاع؟ <span class="rf-faq-ic">+</span></div>
+      <div class="rf-faq-a">نعم! في أغلب الحالات نفضل إرسال بديل صحيح لك فوراً بدلاً من انتظار الاسترجاع. تواصل معنا وسنجد الحل الأسرع.</div>
+    </div>
+    <div class="rf-faq-item" onclick="this.classList.toggle('open')">
+      <div class="rf-faq-q">ماذا لو كان الكود يعمل جزئياً؟ <span class="rf-faq-ic">+</span></div>
+      <div class="rf-faq-a">إذا كان المنتج يعمل جزئياً نحاول إصلاح المشكلة أولاً. في حال عدم الحل نقدم بديلاً أو نرد المبلغ كاملاً حسب ما تفضل.</div>
+    </div>
+    <div class="rf-faq-item" onclick="this.classList.toggle('open')">
+      <div class="rf-faq-q">هل يمكنني الاسترجاع بعد 7 أيام في حالات استثنائية؟ <span class="rf-faq-ic">+</span></div>
+      <div class="rf-faq-a">نفهم أن هناك حالات استثنائية. تواصل معنا وسنراجع كل حالة بعين الاعتبار — رضاك أولوية دائماً.</div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="rf-cta">
+    <div style="font-size:2.5rem;margin-bottom:14px">💬</div>
+    <h3>هل لديك مشكلة في طلبك؟</h3>
+    <p>فريق الدعم متاح 7 أيام في الأسبوع لمساعدتك في أسرع وقت ممكن</p>
+    <div class="rf-cta-btns">
+      <button onclick="openSelfRefundModal()" class="btn-wa" style="border:none;cursor:pointer;font-family:Cairo,sans-serif;font-size:inherit">📝 قدّم طلب استرداد الآن</button>
+      <a href="https://wa.me/97333507769" target="_blank" class="btn-wa">📱 تواصل عبر واتساب</a>
+      <a href="contact.html" class="btn-outline">📧 صفحة التواصل</a>
+    </div>
+  </div>
+
+  <div class="rf-footer-note">
+    آخر تحديث: مايو 2026 &nbsp;·&nbsp;
+    <a href="terms.html">الشروط والأحكام</a> &nbsp;·&nbsp;
+    <a href="warranty.html">الضمان الذهبي</a> &nbsp;·&nbsp;
+    <a href="privacy.html">سياسة الخصوصية</a>
+  </div>
+
+</div>
+</main>
+
+<footer style="background:rgba(5,8,16,.95);border-top:1px solid rgba(255,255,255,.06);padding:24px 4%;margin-top:40px;text-align:center">
+  <div style="color:rgba(232,232,244,.3);font-size:.8rem">جميع الحقوق محفوظة © نكستور 2026</div>
+</footer>
+
+<script src="data.js"></script>
+<script type="module" src="firebase.js"></script>
+<script src="shared.js"></script>
+<script src="xp-professional-system.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+  <script src="navbar.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// 📝 طلب استرداد ذاتي — Self-Service Refund Request
+// ═══════════════════════════════════════════════════════════════
+const SR_REASONS = ['Customer request','Duplicate payment','Fraud','Product unavailable','Payment error','Accidental purchase','Other'];
+const SR_REASON_AR = {'Customer request':'غيّرت رأيي','Duplicate payment':'دفعة مكررة بالخطأ','Fraud':'عملية غير مصرّح بها','Product unavailable':'المنتج غير متوفر / لا يعمل','Payment error':'خطأ بالدفع','Accidental purchase':'اشتريت بالخطأ','Other':'سبب آخر'};
+
+function openSelfRefundModal(){
+  document.getElementById('sr-modal')?.remove();
+  const modal = document.createElement('div');
+  modal.className = 'modal-bg show';
+  modal.id = 'sr-modal';
+  modal.innerHTML = `
+    <div class="modal" style="max-width:440px">
+      <div class="modal-header"><h3>📝 طلب استرداد</h3><button class="modal-close" onclick="this.closest('.modal-bg').remove()">✕</button></div>
+      <div style="padding:20px" id="sr-body">
+        <div class="form-group"><label class="form-label">رقم الطلب</label><input class="form-input" id="sr-order-id" placeholder="مثال: NX-XXXXXXXX"></div>
+        <div class="form-group"><label class="form-label">البريد الإلكتروني المستخدم بالشراء</label><input class="form-input" id="sr-email" type="email" placeholder="you@example.com"></div>
+        <div class="form-group"><label class="form-label">سبب الاسترداد</label>
+          <select class="form-input" id="sr-reason" onchange="document.getElementById('sr-reason-other-g').style.display=this.value==='Other'?'block':'none'">
+            ${SR_REASONS.map(r=>`<option value="${r}">${SR_REASON_AR[r]}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-group" id="sr-reason-other-g" style="display:none"><label class="form-label">حدد السبب</label><input class="form-input" id="sr-reason-other" placeholder="اكتب السبب..."></div>
+        <div class="form-group"><label class="form-label">تفاصيل إضافية (اختياري)</label><textarea class="form-input" id="sr-details" style="min-height:70px;resize:vertical" placeholder="اشرح المشكلة بالتفصيل..."></textarea></div>
+        <div style="font-size:.75rem;color:var(--muted);margin-bottom:12px">💡 سيتم مراجعة طلبك يدوياً من فريق الدعم والرد عليك خلال 24 ساعة.</div>
+        <button class="btn-submit" style="width:100%" onclick="submitSelfRefundRequest()">إرسال الطلب</button>
+      </div>
+    </div>`;
+  document.body.appendChild(modal);
+}
+
+async function submitSelfRefundRequest(){
+  const orderId = document.getElementById('sr-order-id').value.trim();
+  const email = document.getElementById('sr-email').value.trim();
+  const reason = document.getElementById('sr-reason').value;
+  const reasonOther = document.getElementById('sr-reason-other')?.value.trim() || '';
+  const details = document.getElementById('sr-details').value.trim();
+
+  if(!orderId || !email){ alert('يرجى إدخال رقم الطلب والبريد الإلكتروني'); return; }
+  if(reason==='Other' && !reasonOther){ alert('يرجى تحديد السبب'); return; }
+
+  const body = document.getElementById('sr-body');
+  body.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted)">⏳ جارٍ إرسال الطلب...</div>';
+
+  try{
+    const r = await fetch('/.netlify/functions/refund-request', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ orderId, email, reason, reasonOther, details })
+    });
+    const d = await r.json();
+    if(r.ok && d.success){
+      // 💬 نحفظ رقم التذكرة محلياً عشان نقدر نعرض له لاحقاً حالة محادثته
+      // ونشعره برد جديد — قبل هذا التعديل، رقم الطلب كان يُعرض له مرة وحدة
+      // وينتهي، وما فيه أي طريقة يرجع يشوف بها الرد لاحقاً.
+      try{
+        const tickets = JSON.parse(NxStore.getItem('nx_refund_tickets')||'[]');
+        if(!tickets.find(t=>t.requestId===d.requestId)){
+          tickets.push({ requestId: d.requestId, email, ts: Date.now() });
+          NxStore.setItem('nx_refund_tickets', JSON.stringify(tickets.slice(-10))); // آخر 10 تذاكر كحد أقصى
+        }
+        if(typeof window.nxRefreshRefundBadge==='function') window.nxRefreshRefundBadge();
+      }catch(e){}
+      body.innerHTML = `<div style="text-align:center;padding:20px">
+        <div style="font-size:2.5rem;margin-bottom:10px">📩</div>
+        <div style="font-weight:800;margin-bottom:8px;color:var(--gold)">تم استلام طلبك</div>
+        <div style="color:var(--muted);font-size:.85rem">${d.message||''}</div>
+        <div style="color:var(--muted);font-size:.78rem;margin-top:10px">رقم التذكرة: <b style="color:var(--txt)">${d.requestId}</b> — يمكنك متابعة الرد من أيقونة 💬 بالقائمة</div>
+      </div>`;
+    } else {
+      body.innerHTML = `<div style="text-align:center;padding:20px;color:#ef4444">${d.error||'حدث خطأ، حاول مجدداً'}</div>
+        <button class="btn-submit" style="width:100%;margin-top:10px" onclick="openSelfRefundModal()">حاول مرة أخرى</button>`;
+    }
+  }catch(e){
+    body.innerHTML = `<div style="text-align:center;padding:20px;color:#ef4444">خطأ بالاتصال: ${e.message}</div>`;
+  }
+}
+</script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>

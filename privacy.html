@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سياسة الخصوصية | نكستور</title>
+<meta name="description" content="سياسة الخصوصية الكاملة لمتجر نكستور — كيف نجمع بياناتك ونستخدمها ونحميها.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#f5c842">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="navbar.css">
+<style>
+  /* ═══════════════════════════════════════════════════════
+     سياسة الخصوصية — أُعيد بناؤها بالكامل (٢٠٢٦)
+     النسخة السابقة كانت مؤرخة أبريل ٢٠٢٥، بتصميم مصغّر منفصل عن
+     هوية الموقع، وتحتوي ادعاء غير دقيق ("لا نستخدم cookies للتتبع")
+     رغم وجود Google Analytics (gtag) فعلياً على ١٠ صفحات بالموقع.
+     هذي النسخة تفصح بدقة عن كل ما يجمعه الموقع فعلياً بعد المراجعة
+     الكاملة لكل الأنظمة (الدفع، الإشعارات، توثيق الهاتف، إلخ). ═══ */
+  body{background:var(--d1);}
+  .pp-hero{padding:90px 5% 50px;text-align:center;background:radial-gradient(circle at 50% 0%, rgba(245,200,66,.08), transparent 55%);}
+  .pp-hero h1{font-family:'Tajawal',sans-serif;font-weight:900;font-size:clamp(1.8rem,4vw,2.6rem);margin:0 0 10px;color:var(--gold);}
+  .pp-hero p{color:var(--muted);font-size:.92rem;}
+  .pp-wrap{max-width:820px;margin:0 auto;padding:0 5% 80px;}
+  .pp-updated{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--muted);font-size:.78rem;padding:6px 14px;border-radius:999px;margin-bottom:30px;}
+  .pp-toc{background:var(--d2);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:20px 22px;margin-bottom:36px;}
+  .pp-toc b{display:block;color:var(--gold);font-size:.9rem;margin-bottom:10px;}
+  .pp-toc ol{margin:0;padding-inline-start:20px;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .pp-toc a{color:#dcdce6;text-decoration:none;font-size:.85rem;}
+  .pp-toc a:hover{color:var(--gold);}
+  .pp-section{margin-bottom:32px;scroll-margin-top:20px;}
+  .pp-section h2{font-family:'Tajawal',sans-serif;font-size:1.15rem;font-weight:900;color:var(--txt);margin:0 0 12px;padding-right:14px;border-right:3px solid var(--gold);display:flex;align-items:center;gap:8px;}
+  .pp-section p{color:#c7c7d3;font-size:.92rem;line-height:1.9;margin-bottom:10px;}
+  .pp-section ul{color:#c7c7d3;font-size:.92rem;line-height:1.9;padding-inline-start:20px;margin-bottom:10px;}
+  .pp-section li{margin-bottom:6px;}
+  .pp-section li b{color:var(--txt);}
+  .pp-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.85rem;}
+  .pp-table th,.pp-table td{text-align:right;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08);}
+  .pp-table th{color:var(--gold);font-weight:800;background:rgba(245,200,66,.05);}
+  .pp-table td{color:#c7c7d3;}
+  .pp-note{background:rgba(124,58,237,.07);border:1px solid rgba(124,58,237,.2);border-radius:12px;padding:14px 16px;font-size:.85rem;color:#d8d0f5;margin:14px 0;}
+  .pp-note b{color:#c4a8ff;}
+  .pp-contact{background:linear-gradient(135deg,rgba(245,200,66,.08),rgba(124,58,237,.05));border:1px solid rgba(245,200,66,.2);border-radius:18px;padding:24px;text-align:center;}
+  .pp-contact a{color:var(--gold);font-weight:800;text-decoration:none;}
+  footer.pp-footer{text-align:center;padding:30px;color:var(--muted);font-size:.8rem;border-top:1px solid rgba(255,255,255,.06);margin-top:40px;}
+  @media (max-width:640px){ .pp-toc ol{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+
+<section class="pp-hero">
+  <h1>🔒 سياسة الخصوصية</h1>
+  <p>كيف نجمع بياناتك، نستخدمها، ونحميها عند تعاملك مع نكستور</p>
+</section>
+
+<div class="pp-wrap">
+  <span class="pp-updated">🗓️ آخر تحديث: يوليو 2026</span>
+
+  <div class="pp-toc">
+    <b>محتويات الصفحة</b>
+    <ol>
+      <li><a href="#s1">مقدمة</a></li>
+      <li><a href="#s2">البيانات التي نجمعها</a></li>
+      <li><a href="#s3">كيف نستخدم بياناتك</a></li>
+      <li><a href="#s4">مشاركة البيانات مع أطراف ثالثة</a></li>
+      <li><a href="#s5">الإشعارات والتواصل</a></li>
+      <li><a href="#s6">ملفات تعريف الارتباط والتخزين المحلي</a></li>
+      <li><a href="#s7">أمان البيانات</a></li>
+      <li><a href="#s8">الاحتفاظ بالبيانات</a></li>
+      <li><a href="#s9">حقوقك</a></li>
+      <li><a href="#s10">خصوصية القُصّر</a></li>
+      <li><a href="#s11">التغييرات على هذه السياسة</a></li>
+      <li><a href="#s12">التواصل معنا</a></li>
+    </ol>
+  </div>
+
+  <div class="pp-section" id="s1">
+    <h2>١. مقدمة</h2>
+    <p>نكستور ("نحن"، "المتجر") يلتزم بحماية خصوصية عملائه. توضح هذه السياسة بدقة وشفافية كيفية جمع بياناتك واستخدامها وحمايتها عند استخدامك لموقع nextorstore.netlify.app وخدماته (المتجر، الدعم، الإشعارات).</p>
+  </div>
+
+  <div class="pp-section" id="s2">
+    <h2>٢. البيانات التي نجمعها</h2>
+    <p>نجمع فقط البيانات اللازمة لتشغيل الخدمة وتحسينها:</p>
+    <table class="pp-table">
+      <tr><th>نوع البيانات</th><th>الغرض</th></tr>
+      <tr><td>البريد الإلكتروني</td><td>تأكيد الطلب، تسليم المنتج، الدعم الفني</td></tr>
+      <tr><td>رقم الواتساب</td><td>التواصل، تسليم المنتج، توثيق الحساب (اختياري)</td></tr>
+      <tr><td>تفاصيل الطلبات</td><td>المنتجات المشتراة، المبالغ، تاريخ الطلب</td></tr>
+      <tr><td>معرّف جهاز مجهول</td><td>ربط السلة والمفضلة بجهازك دون تسجيل دخول إجباري</td></tr>
+      <tr><td>اشتراك إشعارات المتصفح</td><td>إرسال تنبيهات (حالة الطلب، عروض) لو فعّلتها بنفسك</td></tr>
+      <tr><td>بيانات الدفع</td><td>تُعالَج بالكامل عبر PayPal / Benefit Pay — لا نُخزّن أي بيانات بطاقة مصرفية على خوادمنا إطلاقاً</td></tr>
+    </table>
+    <p>لا نطلب منك أبداً بيانات غير ضرورية مثل رقم الهوية أو تفاصيل بطاقتك البنكية الكاملة.</p>
+  </div>
+
+  <div class="pp-section" id="s3">
+    <h2>٣. كيف نستخدم بياناتك</h2>
+    <ul>
+      <li>معالجة الطلبات وتسليم المنتجات الرقمية فوراً</li>
+      <li>إرسال تأكيدات الطلبات وتحديثات حالة الطلب (بريد إلكتروني / واتساب / إشعار داخل الموقع)</li>
+      <li>الرد على استفساراتك وطلبات الاسترداد عبر مركز الدعم</li>
+      <li>تحسين خدماتنا وتجربة الاستخدام (عبر إحصاءات مجهولة الهوية)</li>
+      <li>حماية المتجر من الاحتيال وإساءة الاستخدام</li>
+    </ul>
+  </div>
+
+  <div class="pp-section" id="s4">
+    <h2>٤. مشاركة البيانات مع أطراف ثالثة</h2>
+    <p>لا نبيع بياناتك أبداً. نشاركها فقط مع مزوّدي الخدمة الضروريين لتشغيل المتجر:</p>
+    <ul>
+      <li><b>PayPal / Benefit Pay</b> — لمعالجة المدفوعات مباشرة، لا تمر بياناتك البنكية عبر خوادمنا</li>
+      <li><b>Google Firebase</b> — لتخزين بيانات الطلبات والحسابات بأمان (خوادم Google السحابية)</li>
+      <li><b>Google Analytics</b> — إحصاءات استخدام مجهّلة (الصفحات الأكثر زيارة، المنتجات الأكثر مبيعاً) لتحسين المتجر</li>
+      <li><b>Resend</b> — لإرسال إيميلات تأكيد الطلبات والتحديثات</li>
+      <li><b>Google reCAPTCHA</b> — لحماية نماذج الموقع من الرسائل الآلية المزعجة (Spam)</li>
+      <li>إذا طلبت الجهات القانونية المختصة ذلك بموجب القانون</li>
+    </ul>
+  </div>
+
+  <div class="pp-section" id="s5">
+    <h2>٥. الإشعارات والتواصل</h2>
+    <p>لو فعّلت "إشعارات المتصفح"، نحتفظ ببيانات الاشتراك التقنية (endpoint) اللازمة لإرسال الإشعار لجهازك فقط — نستخدمها حصرياً لإرسال تنبيهات طلبك أو عروض اخترت الاشتراك بها، ويمكنك إلغاء التفعيل بنفسك في أي وقت من إعدادات الإشعارات بالموقع.</p>
+  </div>
+
+  <div class="pp-section" id="s6">
+    <h2>٦. ملفات تعريف الارتباط والتخزين المحلي</h2>
+    <p>نستخدم <b>localStorage</b> (تخزين محلي بمتصفحك) لحفظ سلة مشترياتك وتفضيلاتك على جهازك. كما نستخدم <b>Google Analytics</b> الذي يضع ملفات تعريف ارتباط (cookies) تحليلية لقياس استخدام الموقع بشكل مجهّل — هذي ليست ملفات تتبع إعلاني عبر مواقع أخرى، وتقتصر على تحسين تجربتك بموقعنا نحن فقط.</p>
+    <div class="pp-note"><b>ملاحظة:</b> بعض صفحات الموقع تعرض شريط قبول صريح لملفات تعريف الارتباط. نعمل على توحيد هذا الشريط ليظهر بثبات على كل صفحات الموقع.</div>
+  </div>
+
+  <div class="pp-section" id="s7">
+    <h2>٧. أمان البيانات</h2>
+    <p>نستخدم تشفير SSL/TLS لكل الاتصال بالموقع، وقواعد أمان صارمة على قاعدة بيانات Firebase تمنع أي وصول غير مصرّح به لبياناتك. جميع المدفوعات تتم عبر بوابات دفع مرخّصة (PayPal / Benefit Pay) مشفّرة بالكامل، ولا نحتفظ بأي كلمة مرور أو رمز بطاقة على خوادمنا.</p>
+  </div>
+
+  <div class="pp-section" id="s8">
+    <h2>٨. الاحتفاظ بالبيانات</h2>
+    <p>نحتفظ ببيانات طلباتك طوال فترة الضمان والدعم الفني، وبالحد الأدنى اللازم بعدها للأغراض المحاسبية والقانونية. يمكنك طلب حذف بياناتك الشخصية في أي وقت (انظر "حقوقك" أدناه)، وسنستجيب خلال مدة معقولة ما لم يوجد التزام قانوني بالاحتفاظ بها.</p>
+  </div>
+
+  <div class="pp-section" id="s9">
+    <h2>٩. حقوقك</h2>
+    <ul>
+      <li>الوصول إلى نسخة من بياناتك الشخصية المخزّنة لدينا</li>
+      <li>طلب تصحيح أي بيانات غير دقيقة</li>
+      <li>طلب حذف بياناتك (باستثناء ما يلزم الاحتفاظ به قانونياً)</li>
+      <li>إلغاء الاشتراك بالإشعارات أو الرسائل التسويقية في أي وقت</li>
+    </ul>
+    <p>لتفعيل أي من هذي الحقوق، تواصل معنا مباشرة عبر القنوات أدناه.</p>
+  </div>
+
+  <div class="pp-section" id="s10">
+    <h2>١٠. خصوصية القُصّر</h2>
+    <p>خدماتنا موجّهة للبالغين القادرين على إتمام عمليات شراء إلكترونية. لا نجمع عمداً بيانات من قُصّر دون إشراف ولي أمر. إذا لاحظت أن قاصراً قدّم لنا بيانات دون إذن، تواصل معنا فوراً لحذفها.</p>
+  </div>
+
+  <div class="pp-section" id="s11">
+    <h2>١١. التغييرات على هذه السياسة</h2>
+    <p>قد نحدّث هذه السياسة من وقت لآخر لتعكس أي تغيير بخدماتنا. سنُعلمك بأي تغيير جوهري عبر البريد الإلكتروني أو إشعار واضح على الموقع، وسيظهر دائماً تاريخ آخر تحديث أعلى هذه الصفحة.</p>
+  </div>
+
+  <div class="pp-section" id="s12">
+    <h2>١٢. التواصل معنا</h2>
+    <div class="pp-contact">
+      <p style="margin-bottom:14px;color:#dcdce6">لأي استفسار بخصوص بياناتك أو هذه السياسة:</p>
+      <p style="margin:0"><a href="https://wa.me/97333507769">💬 واتساب: 97333507769</a> &nbsp;|&nbsp; <a href="mailto:fiter2729@gmail.com">✉️ fiter2729@gmail.com</a></p>
+    </div>
+  </div>
+
+  <div class="pp-note" style="margin-top:30px">
+    <b>ملاحظة قانونية:</b> هذه السياسة تشرح ممارساتنا الفعلية بشفافية، لكنها ليست استشارة قانونية. لأي التزامات قانونية محددة (مثل قانون حماية البيانات الشخصية بالبحرين)، يُنصح بمراجعة مختص قانوني.
+  </div>
+</div>
+
+<footer class="pp-footer">© نكستور للتجارة الرقمية — البحرين 2026 — جميع الحقوق محفوظة</footer>
+
+<script src="navbar.js" defer></script>
+<script type="module" src="firebase.js"></script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted,#8888aa);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold,#f5c842)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold,#f5c842);color:var(--d1,#0a0a0f);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3,#1a1a26);border:1px solid rgba(255,255,255,.1);color:var(--muted,#8888aa);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+<script>
+// نسخة مستقلة خفيفة (بدون shared.js) بنفس مفتاح التخزين nextor_cookies —
+// عشان الموافقة تبقى متسقة مع باقي صفحات الموقع بغض النظر عن أي صفحة زارها أولاً
+(function(){
+  function choice(){ try{ return localStorage.getItem('nextor_cookies'); }catch(e){ return null; } }
+  function hide(){
+    var b=document.getElementById('cookie-banner'); if(!b) return;
+    b.style.transform='translateY(100%)'; setTimeout(function(){ b.style.display='none'; }, 450);
+  }
+  window.acceptCookies = function(){
+    try{ localStorage.setItem('nextor_cookies','1'); }catch(e){}
+    var b=document.getElementById('cookie-banner'); if(b) b.style.borderTopColor='#22c55e';
+    setTimeout(hide, 300);
+  };
+  window.declineCookies = function(){
+    try{ localStorage.setItem('nextor_cookies','0'); }catch(e){}
+    hide();
+  };
+  if(!choice()){
+    setTimeout(function(){
+      var b=document.getElementById('cookie-banner');
+      if(b){ b.style.display='flex'; requestAnimationFrame(function(){ requestAnimationFrame(function(){ b.style.transform='translateY(0)'; }); }); }
+    }, 2000);
+  }
+})();
+</script>
+</body>
+</html>

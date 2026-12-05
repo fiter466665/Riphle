@@ -1,0 +1,212 @@
+/* Component and overlay styles */
+.search-wrap {
+  display: none !important;
+  position: fixed;
+  inset: 0;
+  background: rgba(6,10,20,.95);
+  backdrop-filter: blur(20px);
+  z-index: 10020;
+  overflow-y: auto;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem 1.5rem;
+}
+
+.search-wrap.mobile-open {
+  display: flex !important;
+}
+
+.search-wrap .search-overlay-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 14px;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-size: 1.35rem;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+}
+
+.search-wrap .search-overlay-close:hover {
+  background: rgba(255,255,255,.16);
+  transform: scale(1.05);
+}
+
+.search-wrap .search-overlay-inner {
+  width: min(960px, 100%);
+  max-width: 960px;
+  background: rgba(8,12,24,.95);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 30px;
+  box-shadow: 0 50px 140px rgba(0,0,0,.48);
+  padding: 2.8rem 2.6rem 2rem;
+  position: relative;
+}
+
+.search-wrap .search-overlay-inner::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, rgba(139,92,246,.95), rgba(245,200,66,.9));
+  border-bottom-left-radius: 30px;
+  border-bottom-right-radius: 30px;
+}
+
+.search-wrap .search-header {
+  display: grid;
+  gap: .6rem;
+  margin-bottom: 1.4rem;
+}
+
+.search-wrap .search-title {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2.4rem, 4vw, 3.2rem);
+  font-weight: 900;
+  letter-spacing: -.03em;
+  text-transform: none;
+  text-align: center;
+}
+
+.search-wrap .search-subtitle {
+  margin: 0;
+  color: rgba(255,255,255,.72);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.search-wrap .search-inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.25rem;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 22px;
+  box-shadow: 0 28px 80px rgba(0,0,0,.28);
+}
+
+.search-wrap .search-inner .search-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: rgba(255,255,255,.12);
+  color: #c8c8ff;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.search-wrap .search-input-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: transparent;
+  border: none;
+  padding: 0;
+}
+
+..search-wrap .search-input-box input {
+  flex: 1;
+  min-height: 68px;
+  padding: 0 0 0 0.75rem;
+  background: transparent;
+  color: #fff;
+  font-size: 1.1rem;
+  border: none;
+  outline: none;
+}
+
+.search-wrap .search-input-box input::placeholder {
+  color: rgba(255,255,255,.56);
+}
+
+.search-wrap .search-clear {
+  width: 42px;
+  height: 42px;
+  border: none;
+  border-radius: 14px;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.search-wrap .search-clear:hover {
+  background: rgba(255,255,255,.16);
+}
+
+.search-wrap .search-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .8rem;
+  margin-top: 1.5rem;
+  justify-content: center;
+}
+
+.search-wrap .search-hints .hint-chip {
+  padding: .75rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  cursor: pointer;
+  transition: background .2s, transform .2s;
+  font-size: .95rem;
+}
+
+.search-wrap .search-hints .hint-chip:hover {
+  background: rgba(255,255,255,.18);
+  transform: translateY(-1px);
+}
+
+.search-wrap .search-results {
+  margin-top: 1.4rem;
+  max-height: calc(100vh - 360px);
+  overflow: auto;
+}
+
+.search-wrap .search-results .sr-empty {
+  color: rgba(255,255,255,.72);
+  text-align: center;
+  padding: 1.4rem 0;
+}
+
+.search-wrap .search-results .sr-item {
+  border: none;
+  background: rgba(255,255,255,.03);
+  border-radius: 18px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  transition: background .2s;
+}
+
+.search-wrap .search-results .sr-item:hover {
+  background: rgba(255,255,255,.08);
+}
+
+.search-wrap .search-results .sr-name {
+  color: #fff;
+  font-weight: 700;
+}
+
+.search-wrap .search-results .sr-price {
+  color: var(--brand-success);
+}
+
+.search-wrap .search-results .sr-icon {
+  color: var(--brand-strong);
+}

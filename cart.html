@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="root">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>السلة | نكستور</title>
+<meta name="description" content="سلة مشترياتك في نكستور — راجع طلباتك وأتمّ الدفع بأمان">
+<meta name="robots" content="noindex,nofollow">
+<link rel="canonical" href="https://nextorstore.netlify.app/cart.html">
+<meta property="og:title" content="السلة | نكستور">
+<meta property="og:description" content="سلة مشترياتك في نكستور — راجع طلباتك وأتمّ الدفع بأمان">
+<meta property="og:url" content="https://nextorstore.netlify.app/cart.html">
+<meta property="og:image" content="https://nextorstore.netlify.app/preview.jpg">
+<meta property="og:locale" content="ar_BH">
+<meta name="theme-color" content="#f5c842">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+<script>
+// ⚠️ بوابة الموافقة على الكوكيز: قبل هذا التعديل كان Google Analytics
+// يُحمّل ويعمل فوراً بغض النظر عن اختيار الزائر بشريط الكوكيز — نفس النمط الموحّد الآن عبر كل صفحات الموقع.
+(function(){
+  var consent=false; try{ consent = localStorage.getItem('nextor_cookies') === '1'; }catch(e){}
+  window['ga-disable-G-ZJBKC8VBPQ'] = !consent;
+})();
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZJBKC8VBPQ"></script>
+<script>window.dataLayer=window.dataLayer||[];
+function gtag(){dataLayer.push(arguments);}
+gtag('js',new Date());
+gtag('config','G-ZJBKC8VBPQ');
+window._gtagViewCart=function(value,items){gtag('event','view_cart',{currency:'USD',value:value,items:items});};
+</script>
+
+<style>
+/* ══════════════════════════════════════════════
+   NEXTOR — CART PAGE (rebuilt)
+   ══════════════════════════════════════════════ */
+.cart-page{max-width:1180px;margin:0 auto;padding:32px 5% 90px;position:relative;z-index:1}
+
+.cart-page-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin-bottom:26px}
+.cart-page-head h1{font-family:'Tajawal',sans-serif;font-weight:900;font-size:clamp(1.5rem,3.2vw,2.1rem);display:flex;align-items:center;gap:10px;margin:0}
+.cp-count-badge{background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.28);color:var(--gold);font-size:.76rem;font-weight:800;padding:4px 13px;border-radius:99px;white-space:nowrap}
+.continue-shopping{color:var(--muted);font-size:.84rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:color .2s}
+.continue-shopping:hover{color:var(--gold)}
+
+.cart-layout{display:grid;grid-template-columns:1fr 350px;gap:26px;align-items:start}
+@media(max-width:900px){.cart-layout{grid-template-columns:1fr}}
+
+.cart-items-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+.cp-item{display:grid;grid-template-columns:60px 1fr auto;gap:16px;align-items:center;background:var(--d2);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px 16px;transition:border-color .2s,transform .2s}
+.cp-item:hover{border-color:rgba(245,200,66,.2)}
+.cp-item-ic{width:60px;height:60px;border-radius:14px;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.16);display:flex;align-items:center;justify-content:center;font-size:1.7rem;flex-shrink:0}
+.cp-item-info{min-width:0}
+.cp-item-name{font-weight:800;font-size:.94rem;color:var(--txt);margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-item-price{font-size:.8rem;color:var(--muted)}
+.cp-item-price b{color:var(--gold);font-weight:800}
+.cp-item-actions{display:flex;flex-direction:column;align-items:flex-end;gap:9px}
+.cp-line-total{font-weight:900;color:var(--txt);font-size:.94rem;white-space:nowrap}
+.cp-qty{display:flex;align-items:center;background:var(--d3);border:1px solid rgba(255,255,255,.08);border-radius:10px;overflow:hidden}
+.cp-qty button{width:28px;height:28px;background:none;border:none;color:var(--txt);font-size:1rem;cursor:pointer;transition:background .2s,color .2s,transform .15s;font-family:'Cairo',sans-serif}
+.cp-qty button:hover{background:rgba(245,200,66,.14);color:var(--gold)}
+.cp-qty button:active{transform:scale(.9)}
+.cp-qty span{min-width:24px;text-align:center;font-weight:800;font-size:.82rem}
+.cp-remove{background:none;border:none;color:var(--muted);font-size:.74rem;cursor:pointer;display:flex;align-items:center;gap:4px;transition:color .2s;font-family:'Cairo',sans-serif;padding:0}
+.cp-remove:hover{color:var(--red)}
+
+@keyframes cpFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.cp-item{animation:cpFadeIn .3s ease both}
+
+/* Empty state */
+.cart-empty-page{grid-column:1/-1;text-align:center;padding:70px 24px;background:var(--d2);border:1px dashed rgba(255,255,255,.12);border-radius:20px}
+.cart-empty-page .ce-icon{font-size:3.4rem;margin-bottom:16px;opacity:.65}
+.cart-empty-page h2{font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.2rem;margin-bottom:8px;color:var(--txt)}
+.cart-empty-page p{color:var(--muted);margin-bottom:24px;font-size:.88rem}
+.btn-shop-now{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--gold),#e0a800);color:var(--d1);font-weight:900;padding:12px 30px;border-radius:14px;text-decoration:none;transition:transform .2s,box-shadow .2s;font-size:.9rem}
+.btn-shop-now:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(245,200,66,.22)}
+.btn-shop-now:active{transform:translateY(0) scale(.97)}
+
+/* Summary */
+.cart-summary{position:sticky;top:88px;background:var(--d2);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:13px}
+.cart-summary h3{font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.02rem;margin:0 0 2px}
+.cs-row{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--muted)}
+.cs-row b{color:var(--txt);font-weight:800}
+.cs-discount-row{display:none;justify-content:space-between;align-items:center;padding:8px 10px;background:rgba(34,197,94,.08);border:1px dashed rgba(34,197,94,.3);border-radius:10px;font-size:.78rem}
+.cs-discount-row span:first-child{color:var(--grn);font-weight:700}
+.cs-discount-row span:last-child{color:var(--grn);font-weight:900}
+.cs-total{display:flex;justify-content:space-between;align-items:center;padding-top:13px;border-top:1px solid rgba(255,255,255,.08);font-weight:900;font-size:1.12rem;color:var(--txt)}
+.cs-total b{color:var(--gold)}
+.btn-checkout-page{width:100%;padding:15px;background:linear-gradient(135deg,var(--gold),#8a6218);color:var(--d1);border:none;border-radius:14px;font-weight:900;font-size:.92rem;cursor:pointer;transition:transform .22s,box-shadow .22s;font-family:'Cairo',sans-serif}
+.btn-checkout-page:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(245,200,66,.25)}
+.btn-checkout-page:active{transform:translateY(0) scale(.98)}
+.btn-clear-page{width:100%;padding:10px;background:none;border:1px solid rgba(255,255,255,.1);color:var(--muted);border-radius:12px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif;transition:border-color .2s,color .2s}
+.btn-clear-page:hover{border-color:rgba(239,68,68,.4);color:var(--red)}
+.cs-trust{display:flex;flex-direction:column;gap:8px;padding-top:13px;border-top:1px solid rgba(255,255,255,.06)}
+.cs-trust-item{display:flex;align-items:center;gap:8px;font-size:.76rem;color:var(--muted)}
+.cs-support-link{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.78rem;color:var(--gold);text-decoration:none;margin-top:2px;transition:opacity .2s}
+.cs-support-link:hover{opacity:.8}
+</style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+<a href="#cart-page-list" class="skip-link">تخطى للمحتوى</a>
+
+<main class="cart-page">
+  <div class="cart-page-head">
+    <h1>🛒 سلة التسوق <span class="cp-count-badge" id="cp-count-badge">0 عناصر</span></h1>
+    <a href="index.html#products" class="continue-shopping">← متابعة التسوق</a>
+  </div>
+
+  <div class="cart-layout">
+    <section class="cart-items-col" id="cart-page-list" aria-live="polite">
+      <!-- يُملأ عبر JS -->
+    </section>
+
+    <aside class="cart-summary" id="cart-summary-wrap" style="display:none">
+      <h3>ملخص الطلب</h3>
+      <div class="cs-row"><span>المجموع الفرعي</span><b id="cs-subtotal">$0.00</b></div>
+      <div class="cs-discount-row" id="cs-discount-row">
+        <span id="cs-discount-label">🎁 خصم الباقة</span><span id="cs-discount-val">−0%</span>
+      </div>
+      <div class="cs-total"><span>الإجمالي</span><b id="cs-total-val">$0.00</b></div>
+      <button class="btn-checkout-page" id="cart-page-checkout-btn" onclick="cpCheckout()">💳 إتمام الطلب</button>
+      <button class="btn-clear-page" onclick="cpClearCart()">🗑️ تفريغ السلة</button>
+      <div class="cs-trust">
+        <div class="cs-trust-item"><span>🔒</span> دفع آمن ومشفّر 100%</div>
+        <div class="cs-trust-item"><span>⚡</span> تسليم فوري خلال دقائق</div>
+        <div class="cs-trust-item"><span>🛡️</span> ضمان استبدال 7 أيام</div>
+        <a href="contact.html" class="cs-support-link">🛟 تحتاج مساعدة؟ مركز الدعم</a>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer id="site-footer" style="background:var(--d2);border-top:1px solid rgba(255,255,255,.07);padding:16px 4%;text-align:center;margin-top:16px">
+  <div style="max-width:800px;margin:0 auto">
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;flex-wrap:wrap">
+      <div style="background:#fff;border-radius:8px;padding:5px 10px;display:flex;align-items:center;gap:4px">
+        <svg width="38" height="24" viewBox="0 0 38 24" xmlns="http://www.w3.org/2000/svg">
+          <rect width="38" height="24" rx="4" fill="#fff"/>
+          <circle cx="15" cy="12" r="7" fill="#EB001B"/>
+          <circle cx="23" cy="12" r="7" fill="#F79E1B"/>
+          <path d="M19 6.8a7 7 0 0 1 0 10.4A7 7 0 0 1 19 6.8z" fill="#FF5F00"/>
+        </svg>
+        <span style="font-size:.72rem;font-weight:700;color:#333">Mastercard</span>
+      </div>
+      <div style="background:#fff;border-radius:8px;padding:5px 10px;display:flex;align-items:center;gap:4px">
+        <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7.5 19.5h-3l2-12h5c2.5 0 4 1.5 3.5 4-0.5 2.5-2.5 4-5 4H8L7.5 19.5z" fill="#003087"/>
+          <path d="M9.5 13.5h-2l1.5-9h5c2.5 0 3.5 1.5 3 3.5-0.5 2.5-2.5 3.5-5 3.5H10L9.5 13.5z" fill="#009cde"/>
+          <path d="M11.5 9.5h-2l1.5-7h4c2 0 3 1.5 2.5 3C17 7.5 15.5 9.5 13 9.5H12L11.5 9.5z" fill="#012169"/>
+        </svg>
+        <span style="font-size:.72rem;font-weight:700;color:#003087">PayPal</span>
+      </div>
+      <div style="background:#fff;border-radius:8px;padding:5px 10px;display:flex;align-items:center;gap:4px">
+        <svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <rect width="24" height="24" rx="4" fill="#D32F2F"/>
+          <text x="12" y="16" font-size="8" font-weight="bold" fill="#fff" text-anchor="middle" font-family="Arial">Benefit</text>
+        </svg>
+        <span style="font-size:.72rem;font-weight:700;color:#D32F2F">Benefit</span>
+      </div>
+    </div>
+    <div style="font-size:.8rem;color:var(--muted)">جميع الحقوق محفوظة © نكستور 2026</div>
+  </div>
+</footer>
+
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script src="xp-professional-system.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+<script type="module" src="firebase.js"></script>
+<script src="navbar.js"></script>
+<script>
+function cpChgQty(pid,d){ chgQty(pid,d); renderCartPage(); }
+function cpRmCart(pid){ rmCart(pid); renderCartPage(); }
+function cpClearCart(){ clearCart(); renderCartPage(); }
+function cpCheckout(){ checkoutFromCart(); }
+
+function renderCartPage(){
+  var listEl = document.getElementById('cart-page-list');
+  var summaryWrap = document.getElementById('cart-summary-wrap');
+  var badge = document.getElementById('cp-count-badge');
+  if(!listEl) return;
+
+  if(!cart || !cart.length){
+    listEl.innerHTML = '\
+      <div class="cart-empty-page">\
+        <div class="ce-icon">🛒</div>\
+        <h2>السلة فارغة</h2>\
+        <p>لم تُضف أي منتجات بعد. تصفّح المتجر وابدأ التسوق الآن.</p>\
+        <a class="btn-shop-now" href="index.html#products">🛍️ تسوّق الآن</a>\
+      </div>';
+    if(summaryWrap) summaryWrap.style.display = 'none';
+    if(badge) badge.textContent = '0 عناصر';
+    return;
+  }
+
+  if(summaryWrap) summaryWrap.style.display = '';
+
+  var html = '';
+  var total = 0, count = 0;
+  cart.forEach(function(ci){
+    var p = (typeof products !== 'undefined' && Array.isArray(products)) ? products.find(function(x){return x.id === ci.id;}) : null;
+    var qty = Number(ci.qty || ci.quantity || 1);
+    var name = p ? (lang === 'en' ? (p.nameEn || p.name) : p.name) : (ci.name || (lang === 'ar' ? 'منتج غير متوفر' : 'Unknown item'));
+    var price = p ? (p.priceUSD || 0) : Number(ci.priceUSD || ci.price || 0);
+    var icon = p ? (p.icon || '📦') : (ci.icon || '📦');
+    total += price * qty;
+    count += qty;
+    html += '<div class="cp-item">'
+      + '<div class="cp-item-ic">' + icon + '</div>'
+      + '<div class="cp-item-info">'
+        + '<div class="cp-item-name" title="' + name + '">' + name + '</div>'
+        + '<div class="cp-item-price">السعر: <b>' + fmt(price) + '</b></div>'
+      + '</div>'
+      + '<div class="cp-item-actions">'
+        + '<div class="cp-line-total">' + fmt(price * qty) + '</div>'
+        + '<div class="cp-qty">'
+          + '<button onclick="cpChgQty(' + ci.id + ',-1)" aria-label="إنقاص الكمية">−</button>'
+          + '<span>' + qty + '</span>'
+          + '<button onclick="cpChgQty(' + ci.id + ',1)" aria-label="زيادة الكمية">+</button>'
+        + '</div>'
+        + '<button class="cp-remove" onclick="cpRmCart(' + ci.id + ')">🗑️ إزالة</button>'
+      + '</div>'
+    + '</div>';
+  });
+  listEl.innerHTML = html;
+  if(badge) badge.textContent = count + (lang === 'ar' ? ' عنصر' : ' items');
+
+  // خصم الباقات (يعيد استخدام نفس منطق درج السلة)
+  var cartIds = cart.map(function(c){ return c.id; });
+  var bundles = window._bundleDiscounts || [];
+  var bestDiscount = 0, bestBundle = null;
+  bundles.forEach(function(b){
+    var allIn = b.ids.every(function(id){ return cartIds.indexOf(id) > -1; });
+    if(allIn && b.discount > bestDiscount){ bestDiscount = b.discount; bestBundle = b; }
+  });
+  var discountedTotal = bestBundle ? total * (1 - bestBundle.discount / 100) : total;
+
+  document.getElementById('cs-subtotal').textContent = fmt(total);
+  var discRow = document.getElementById('cs-discount-row');
+  if(bestBundle){
+    discRow.style.display = 'flex';
+    document.getElementById('cs-discount-label').textContent = '🎁 خصم ' + bestBundle.title;
+    document.getElementById('cs-discount-val').textContent = '−' + bestBundle.discount + '%';
+  } else {
+    discRow.style.display = 'none';
+  }
+  document.getElementById('cs-total-val').textContent = fmt(discountedTotal);
+  var btn = document.getElementById('cart-page-checkout-btn');
+  if(btn) btn.textContent = '💳 إتمام الطلب — ' + fmt(discountedTotal);
+
+  // GA4 — view_cart
+  try{
+    if(window._gtagViewCart && typeof products !== 'undefined' && Array.isArray(products)){
+      var items = cart.map(function(i){
+        var p = products.find(function(x){ return x.id === i.id; });
+        return p ? {item_name: (lang === 'ar' ? p.name : (p.nameEn || p.name)), price: p.priceUSD, quantity: i.qty} : {};
+      });
+      window._gtagViewCart(total, items);
+    }
+  }catch(ex){}
+}
+
+document.addEventListener('DOMContentLoaded', renderCartPage);
+document.addEventListener('nx:data-rehydrated', renderCartPage);
+</script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>

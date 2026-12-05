@@ -1,0 +1,27 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Admin check — نفس custom claim المستخدم بالضبط في firestore.rules
+    // (isSuperAdmin) بدل كتابة بريد المشرف صراحةً هنا، لأن Storage Rules
+    // قابلة للقراءة من أي حد يفتح أدوات المطوّر بالمتصفح.
+    // ⚠️ لو أضفت مشرف super_admin جديد، فعّل الـ claim له أولاً عبر
+    // scripts/set-super-admin.js قبل ما يحتاج يرفع/يعدّل ملفات هنا.
+    function isAdmin() {
+      return request.auth != null &&
+             request.auth.token.super_admin == true;
+    }
+
+    // Products folder — public read, admin write
+    match /nextor-store/products/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // All other paths — deny by default
+    match /{allPaths=**} {
+      // Deny reads/writes by default for non-public buckets
+      allow read: if false;
+      allow write: if false;
+    }
+  }
+}

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حالة طلبك — نكستور</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="navbar.css">
+<style>
+/* ══════════════════════════════════════════════════════════════
+   NEXTOR — صفحة حالة الطلب
+   لغة تصميم "تذكرة الاسترداد" — بطاقة مثقوبة زي تذكرة/بطاقة كود ألعاب
+   حقيقية، بدل بطاقة "نجاح" عامة. الفكرة مرتبطة مباشرة بمنتج نكستور:
+   كل طلب هو أساساً كود/تذكرة رقمية تُستبدل.
+   ══════════════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0f;--panel:#12121a;--paper:#161620;--paper2:#1c1c28;
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.05);
+  --gold:#f5c842;--gold-dim:rgba(245,200,66,.13);--gold-ink:#c9a23a;
+  --txt:#eceef4;--muted:#8d8da8;
+  --go:#22c55e;--go-dim:rgba(34,197,94,.13);
+  --wait:#f59e0b;--wait-dim:rgba(245,158,11,.13);
+  --bad:#ef4444;--bad-dim:rgba(239,68,68,.12);
+  --purple:#8b5cf6;
+  --r-tk:20px;
+}
+html{overflow-x:hidden}
+body{
+  background:var(--bg);color:var(--txt);font-family:'Cairo',sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;justify-content:safe center;
+  padding:88px 16px 32px;position:relative;
+}
+/* خلفية بلا زخرفة زائدة — شبكة نقطية خفيفة جداً توحي بورق التذاكر */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -5%, rgba(245,200,66,.06), transparent 60%),
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size:auto, 22px 22px;
+}
+
+/* ── تحميل ── */
+#ty-loading{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:18px}
+.ty-punch{width:44px;height:44px;position:relative}
+.ty-punch::before,.ty-punch::after{content:'';position:absolute;inset:0;border-radius:50%;border:3px solid transparent}
+.ty-punch::before{border-top-color:var(--gold);border-right-color:var(--gold);animation:tySpin .9s cubic-bezier(.5,0,.5,1) infinite}
+.ty-punch::after{border-bottom-color:rgba(245,200,66,.25);border-left-color:rgba(245,200,66,.25);animation:tySpin 1.4s linear infinite reverse}
+@keyframes tySpin{to{transform:rotate(360deg)}}
+.ty-loading-txt{color:var(--muted);font-size:.88rem;letter-spacing:.01em}
+
+/* ══════════ التذكرة (الحاوية المشتركة) ══════════ */
+.tk{
+  position:relative;z-index:1;width:100%;max-width:460px;margin-top:18px;
+  display:none;flex-direction:column;
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:var(--r-tk);
+  overflow:visible;
+  animation:tkRise .55s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 24px 60px -20px rgba(0,0,0,.55);
+}
+@keyframes tkRise{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.tk-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px 0}
+.tk-eyebrow{font-size:.66rem;font-weight:800;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.tk-order-id{font-family:'JetBrains Mono',monospace;font-size:.78rem;font-weight:700;color:var(--gold);letter-spacing:.03em;background:var(--gold-dim);padding:4px 10px;border-radius:6px}
+
+/* ── منطقة الختم (الدفع مؤكد / قيد الانتظار) ── */
+.tk-stamp-zone{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 24px 20px;gap:10px}
+.tk-stamp{
+  position:relative;display:inline-flex;align-items:center;gap:9px;
+  font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.32rem;
+  padding:10px 26px;border:2.5px solid currentColor;border-radius:11px;
+  transform:rotate(-3deg);letter-spacing:.01em;
+}
+.tk-stamp::after{
+  content:'';position:absolute;inset:-6px;border:1.5px solid currentColor;
+  border-radius:14px;opacity:.35;transform:rotate(1.5deg);
+}
+.tk-stamp svg{width:22px;height:22px;flex-shrink:0}
+.tk-stamp.is-go{color:var(--go)}
+.tk-stamp.is-wait{color:var(--wait);animation:tkWaitPulse 2.2s ease-in-out infinite}
+@keyframes tkWaitPulse{0%,100%{opacity:1}50%{opacity:.72}}
+.tk-stamp-sub{font-size:.83rem;color:var(--muted);max-width:320px;line-height:1.6}
+
+/* ── الخط المثقوب (perforation) — حافة التذكرة ── */
+.tk-perf{position:relative;height:1px;margin:0 6px}
+.tk-perf::before{
+  content:'';position:absolute;inset:0;
+  background-image:linear-gradient(to left, transparent 0 6px, var(--line) 6px 12px);
+  background-size:12px 1px;background-repeat:repeat-x;
+}
+.tk-perf::after,.tk-perf i{display:none}
+.tk-notch-l,.tk-notch-r{position:absolute;top:50%;width:22px;height:22px;background:var(--bg);border-radius:50%;transform:translateY(-50%);z-index:2}
+.tk-perf-wrap{position:relative}
+.tk-perf-wrap .tk-notch-l{left:-11px}
+.tk-perf-wrap .tk-notch-r{right:-11px}
+
+/* ── بيانات الطلب (منيفست) ── */
+.tk-body{padding:18px 24px;display:flex;flex-direction:column;gap:0}
+.tk-row{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line2);font-size:.83rem;gap:10px}
+.tk-row:last-child{border-bottom:none}
+.tk-row-lbl{color:var(--muted);white-space:nowrap;font-size:.72rem;font-weight:700;letter-spacing:.03em}
+.tk-row-val{font-weight:700;color:var(--txt);text-align:left;font-family:'JetBrains Mono',monospace;font-size:.82rem}
+.tk-row.tk-total{margin-top:2px;padding-top:12px;border-top:1px dashed var(--line)}
+.tk-row.tk-total .tk-row-lbl{font-size:.78rem;color:var(--txt);font-weight:800;font-family:'Cairo',sans-serif}
+.tk-row.tk-total .tk-row-val{font-size:1.15rem;font-weight:900;color:var(--gold)}
+
+/* ── شارة حالة التسليم ── */
+.tk-delivery{margin:2px 24px 18px;border-radius:12px;padding:13px 15px;display:flex;align-items:center;gap:12px;font-size:.84rem;font-weight:700}
+.tk-delivery.st-delivered{background:var(--go-dim);border:1px solid rgba(34,197,94,.3);color:var(--go)}
+.tk-delivery.st-review{background:var(--gold-dim);border:1px solid rgba(245,200,66,.3);color:var(--gold)}
+.tk-delivery.st-preparing{background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);color:var(--purple)}
+.tk-del-icon{font-size:1.3rem;flex-shrink:0}
+.tk-del-txt{flex:1}
+.tk-del-txt span{display:block;font-size:.74rem;font-weight:400;color:var(--muted);margin-top:2px}
+
+/* ── الأكواد — تُعرض كـ"رمز تذكرة" مثقوب ── */
+.tk-codes{padding:0 24px 6px}
+.tk-codes-title{font-size:.76rem;font-weight:800;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.tk-code{
+  position:relative;background:var(--paper2);border:1.5px dashed rgba(245,200,66,.35);
+  border-radius:10px;padding:13px 16px;margin-bottom:9px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.tk-code-label{font-size:.68rem;color:var(--muted);margin-bottom:3px;font-weight:700}
+.tk-code-val{font-family:'JetBrains Mono',monospace;font-size:1.02rem;font-weight:800;color:var(--gold);letter-spacing:.09em;word-break:break-all}
+.tk-code-copy{background:var(--gold-dim);border:1px solid rgba(245,200,66,.25);color:var(--gold);padding:7px 15px;border-radius:8px;cursor:pointer;font-size:.76rem;font-weight:800;transition:.15s;white-space:nowrap;font-family:'Cairo',sans-serif;flex-shrink:0}
+.tk-code-copy:hover{background:rgba(245,200,66,.22)}
+.tk-code-copy.copied{background:var(--go-dim);border-color:rgba(34,197,94,.35);color:var(--go)}
+.tk-wa-save{display:block;text-align:center;margin-top:8px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.28);color:var(--go);padding:10px;border-radius:9px;font-size:.8rem;font-weight:700;text-decoration:none}
+
+/* ── مسار الحالة الأفقي (بوابة → بوابة) — لطريقة الدفع اليدوية ── */
+.tk-gate{display:flex;align-items:flex-start;justify-content:space-between;padding:6px 22px 4px}
+.tk-gate-stop{display:flex;flex-direction:column;align-items:center;gap:7px;flex:1;position:relative}
+.tk-gate-stop:not(:last-child)::after{
+  content:'';position:absolute;top:13px;right:calc(50% + 20px);width:calc(100% - 27px);height:2px;
+  background:var(--line);z-index:0;
+}
+.tk-gate-stop.done:not(:last-child)::after{background:rgba(34,197,94,.4)}
+.tk-gate-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:900;z-index:1;flex-shrink:0}
+.tk-gate-stop.done .tk-gate-dot{background:var(--go-dim);border:1.5px solid rgba(34,197,94,.45);color:var(--go)}
+.tk-gate-stop.active .tk-gate-dot{background:var(--wait-dim);border:1.5px solid rgba(245,158,11,.5);color:var(--wait);animation:tkWaitPulse 2.2s ease-in-out infinite}
+.tk-gate-stop.locked .tk-gate-dot{background:var(--paper2);border:1.5px solid var(--line);color:var(--muted)}
+.tk-gate-lbl{font-size:.66rem;font-weight:700;text-align:center;color:var(--muted);line-height:1.4;max-width:76px}
+.tk-gate-stop.active .tk-gate-lbl{color:var(--wait)}
+.tk-gate-stop.done .tk-gate-lbl{color:var(--go)}
+
+/* ── نبضة "تحقّق تلقائي" ── */
+.tk-live{display:flex;align-items:center;justify-content:center;gap:7px;padding:14px 24px 2px;font-size:.72rem;color:var(--muted)}
+.tk-live-dot{width:6px;height:6px;border-radius:50%;background:var(--wait);animation:tkLive 1.4s ease-in-out infinite}
+@keyframes tkLive{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ── إحالة ── */
+.tk-referral{display:none;margin:16px 22px 0;background:rgba(139,92,246,.09);border:1px dashed rgba(139,92,246,.3);border-radius:12px;padding:14px;text-align:center}
+.tk-referral-h{font-weight:800;font-size:.86rem;margin-bottom:5px}
+.tk-referral-p{font-size:.75rem;color:var(--muted);margin-bottom:11px;line-height:1.6}
+.tk-referral-btn{background:var(--purple);color:#fff;border:none;padding:10px 20px;border-radius:9px;font-weight:800;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif;width:100%}
+
+/* ── إجراءات ── */
+.tk-actions{padding:18px 22px 22px;display:flex;flex-direction:column;gap:10px}
+.tk-btn{display:flex;align-items:center;justify-content:center;gap:9px;padding:13px;border-radius:11px;font-weight:800;font-size:.87rem;text-decoration:none;cursor:pointer;font-family:'Cairo',sans-serif;border:none;transition:.15s}
+.tk-btn-wa{background:linear-gradient(135deg,#25D366,#189652);color:#fff;box-shadow:0 5px 18px rgba(37,211,102,.22)}
+.tk-btn-wa:hover{transform:translateY(-1px);box-shadow:0 7px 24px rgba(37,211,102,.32)}
+.tk-btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--muted)}
+.tk-btn-ghost:hover{border-color:rgba(245,200,66,.35);color:var(--gold)}
+.tk-btn-ghost.spinning svg{animation:tySpin .7s linear infinite}
+.tk-btn-gold{background:var(--gold-dim);border:1.5px solid rgba(245,200,66,.3);color:var(--gold)}
+.tk-btn-gold:hover{background:rgba(245,200,66,.2)}
+
+/* ── الطباعة الصغيرة (شروط/ملاحظات) — زي ظهر التذكرة ── */
+.tk-fine{border-top:1px solid var(--line);padding:16px 24px 20px;display:flex;flex-direction:column;gap:9px}
+.tk-fine-item{display:flex;gap:9px;font-size:.74rem;color:var(--muted);line-height:1.6}
+.tk-fine-item b{color:var(--txt);font-weight:800}
+.tk-fine-dot{color:var(--gold);flex-shrink:0}
+
+/* ── خطأ ── */
+.ty-error{display:none;position:relative;z-index:1;width:100%;max-width:440px;margin-top:24px;background:var(--paper);border:1px solid rgba(239,68,68,.28);border-radius:var(--r-tk);padding:34px 26px;text-align:center;animation:tkRise .4s ease}
+.ty-err-icon{font-size:2.6rem;margin-bottom:12px}
+.ty-err-title{font-size:1.08rem;font-weight:900;color:var(--bad);margin-bottom:8px;font-family:'Tajawal',sans-serif}
+.ty-err-sub{font-size:.85rem;color:var(--muted);margin-bottom:20px;line-height:1.65}
+.ty-err-btn{display:inline-block;background:var(--bad-dim);border:1px solid rgba(239,68,68,.32);color:var(--bad);padding:11px 26px;border-radius:10px;text-decoration:none;font-weight:800;font-size:.87rem}
+
+@media(max-width:480px){
+  body{padding:20px 12px 48px}
+  .tk-stamp{font-size:1.14rem;padding:9px 20px}
+  .tk-gate-lbl{max-width:64px;font-size:.62rem}
+  .tk-head,.tk-stamp-zone,.tk-body,.tk-delivery,.tk-codes,.tk-actions,.tk-fine,.tk-referral{padding-left:16px;padding-right:16px}
+  .tk-delivery{margin-left:16px;margin-right:16px}
+  .tk-referral{margin-left:16px;margin-right:16px}
+}
+</style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+
+<!-- تحميل -->
+<div id="ty-loading">
+  <div class="ty-punch"></div>
+  <p class="ty-loading-txt">جارٍ التحقق من طلبك…</p>
+</div>
+
+<!-- ══════════ تذكرة النجاح (تظهر فقط بعد تأكيد فعلي من السيرفر) ══════════ -->
+<div class="tk" id="ty-card">
+  <div class="tk-head">
+    <div class="tk-eyebrow">رقم الطلب</div>
+    <div class="tk-order-id" id="ty-order-num">—</div>
+  </div>
+
+  <div class="tk-stamp-zone">
+    <div class="tk-stamp is-go">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      تم تأكيد الدفع
+    </div>
+    <div class="tk-stamp-sub" id="ty-payer-name">شكراً لثقتك بنكستور 🇧🇭</div>
+  </div>
+
+  <div class="tk-perf-wrap"><div class="tk-notch-l"></div><div class="tk-notch-r"></div><div class="tk-perf"></div></div>
+
+  <div class="tk-body">
+    <div class="tk-row"><span class="tk-row-lbl">المنتج</span><span class="tk-row-val" id="ty-product" style="font-family:'Cairo',sans-serif">—</span></div>
+    <div class="tk-row"><span class="tk-row-lbl">التاريخ</span><span class="tk-row-val" id="ty-date">—</span></div>
+    <div class="tk-row"><span class="tk-row-lbl">رقم العملية</span><span class="tk-row-val" id="ty-capture">—</span></div>
+    <div class="tk-row tk-total"><span class="tk-row-lbl">الإجمالي المدفوع</span><span class="tk-row-val" id="ty-amount">—</span></div>
+  </div>
+
+  <!-- حالة التسليم -->
+  <div class="tk-delivery" id="ty-del-badge">
+    <div class="tk-del-icon" id="ty-del-icon">⏳</div>
+    <div class="tk-del-txt"><div id="ty-del-title">جارٍ التحقق…</div><span id="ty-del-sub"></span></div>
+  </div>
+
+  <!-- الأكواد -->
+  <div class="tk-codes" id="ty-codes-section" style="display:none">
+    <div class="tk-codes-title">⚡ أكوادك — سُلّمت فوراً</div>
+    <div id="ty-codes-list"></div>
+    <a id="ty-wa-save" href="#" target="_blank" rel="noopener" class="tk-wa-save" style="display:none">📲 احفظ أكوادك بواتساب</a>
+  </div>
+
+  <!-- إحالة -->
+  <div class="tk-referral" id="ty-referral-box">
+    <div class="tk-referral-h">🎁 شارك واربح!</div>
+    <div class="tk-referral-p">شارك رابطك — كل صديق يشتري عبره يحصل خصم 5%، وأنت تربح نقاط لكل عملية</div>
+    <button class="tk-referral-btn" onclick="tyCopyReferralLink()">📋 انسخ رابط الإحالة</button>
+  </div>
+
+  <div class="tk-actions">
+    <a href="#" class="tk-btn tk-btn-wa" id="ty-wa-btn" target="_blank" rel="noopener">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.555 4.126 1.529 5.855L0 24l6.335-1.507A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.797 9.797 0 01-4.998-1.367l-.358-.214-3.762.895.952-3.663-.234-.376A9.797 9.797 0 012.182 12C2.182 6.576 6.576 2.182 12 2.182S21.818 6.576 21.818 12 17.424 21.818 12 21.818z"/></svg>
+      تواصل مع الدعم عبر واتساب
+    </a>
+    <a href="/products.html" class="tk-btn tk-btn-gold">🛒 تسوق مزيداً</a>
+  </div>
+
+  <div class="tk-fine">
+    <div class="tk-fine-item"><span class="tk-fine-dot">◆</span><span id="ty-step1-txt"><b>احتفظ برقم الطلب</b> — ستحتاجه عند التواصل مع الدعم</span></div>
+    <div class="tk-fine-item"><span class="tk-fine-dot">◆</span><span id="ty-step2-txt"><b>تحقق من بريدك الإلكتروني</b> — أرسلنا لك إيميل تأكيد بالتفاصيل</span></div>
+    <div class="tk-fine-item"><span class="tk-fine-dot">◆</span><span><b>الدعم 24/7</b> — أي مشكلة؟ تواصل عبر واتساب ونساعدك فوراً</span></div>
+  </div>
+</div>
+
+<!-- ══════════ تذكرة الانتظار — Benefit / تحويل يدوي ══════════ -->
+<div class="tk" id="ty-pending">
+  <div class="tk-head">
+    <div class="tk-eyebrow">رقم الطلب</div>
+    <div class="tk-order-id" id="typ-order-num">—</div>
+  </div>
+
+  <div class="tk-stamp-zone">
+    <div class="tk-stamp is-wait">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+      قيد التأكيد
+    </div>
+    <div class="tk-stamp-sub">استلمنا طلبك — بانتظار تأكيد وصول التحويل من فريقنا</div>
+  </div>
+
+  <div class="tk-perf-wrap"><div class="tk-notch-l"></div><div class="tk-notch-r"></div><div class="tk-perf"></div></div>
+
+  <div class="tk-body">
+    <div class="tk-row"><span class="tk-row-lbl">المنتج</span><span class="tk-row-val" id="typ-product" style="font-family:'Cairo',sans-serif">—</span></div>
+    <div class="tk-row"><span class="tk-row-lbl">طريقة الدفع</span><span class="tk-row-val" style="font-family:'Cairo',sans-serif">🇧🇭 Benefit / تحويل بنكي</span></div>
+    <div class="tk-row tk-total"><span class="tk-row-lbl">المبلغ المطلوب تحويله</span><span class="tk-row-val" id="typ-amount">—</span></div>
+  </div>
+
+  <div class="tk-gate">
+    <div class="tk-gate-stop done">
+      <div class="tk-gate-dot">✓</div>
+      <div class="tk-gate-lbl">استلام الطلب</div>
+    </div>
+    <div class="tk-gate-stop active">
+      <div class="tk-gate-dot">2</div>
+      <div class="tk-gate-lbl">تأكيد التحويل</div>
+    </div>
+    <div class="tk-gate-stop locked">
+      <div class="tk-gate-dot">🔒</div>
+      <div class="tk-gate-lbl">التسليم</div>
+    </div>
+  </div>
+
+  <div class="tk-live" id="typ-live"><span class="tk-live-dot"></span> نتحقق تلقائياً من حالة الدفع…</div>
+
+  <div class="tk-actions">
+    <a href="#" class="tk-btn tk-btn-wa" id="typ-wa-btn" target="_blank" rel="noopener">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.555 4.126 1.529 5.855L0 24l6.335-1.507A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.797 9.797 0 01-4.998-1.367l-.358-.214-3.762.895.952-3.663-.234-.376A9.797 9.797 0 012.182 12C2.182 6.576 6.576 2.182 12 2.182S21.818 6.576 21.818 12 17.424 21.818 12 21.818z"/></svg>
+      أرسلت المبلغ — أكّد عبر واتساب
+    </a>
+    <button type="button" class="tk-btn tk-btn-ghost" id="typ-refresh-btn" onclick="tyManualRefresh()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>
+      تحقق من الحالة الآن
+    </button>
+  </div>
+
+  <div class="tk-fine">
+    <div class="tk-fine-item"><span class="tk-fine-dot">◆</span><span><b>التأكيد يدوي</b> — فريقنا يراجع كل تحويل بنفسه، عادة خلال دقائق قليلة</span></div>
+    <div class="tk-fine-item"><span class="tk-fine-dot">◆</span><span><b>سرّع الأمر</b> — أرسل لقطة شاشة لإثبات التحويل عبر واتساب أعلاه</span></div>
+  </div>
+</div>
+
+<!-- خطأ -->
+<div class="ty-error" id="ty-error">
+  <div class="ty-err-icon">⚠️</div>
+  <div class="ty-err-title" id="ty-err-title">تعذّر تأكيد الدفع</div>
+  <div class="ty-err-sub" id="ty-err-sub">إذا تم خصم المبلغ من حسابك، تواصل معنا فوراً عبر واتساب برقم طلبك.</div>
+  <a href="#" class="ty-err-btn" id="ty-err-wa" target="_blank" rel="noopener">💬 تواصل مع الدعم</a>
+</div>
+
+<script>
+(function(){
+  const WA_NUM = '97333507769';
+  const SITE   = location.origin;
+
+  function qp(k){ return new URLSearchParams(location.search).get(k)||''; }
+
+  // ── نظام الإحالة (نسخة خفيفة مستقلة — الصفحة ما تحمّل shared.js) ──
+  function tyGenReferralCode(email){
+    const source = String(email||'').trim();
+    if(!source) return null;
+    const base = source.split('@')[0].toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6) || source.slice(0,6).toUpperCase();
+    const suffix = Math.abs(source.split('').reduce((a,c)=>a+c.charCodeAt(0),0) % 1000).toString().padStart(3,'0');
+    return 'REF-'+base+suffix;
+  }
+  window.tyCopyReferralLink = function(){
+    const email = qp('email') || sessionStorage.getItem('nx_last_email') || '';
+    const code = tyGenReferralCode(email);
+    if(!code) return;
+    const link = SITE + '/?ref=' + encodeURIComponent(code);
+    if(navigator.clipboard){
+      navigator.clipboard.writeText(link).then(function(){
+        const btn = document.querySelector('#ty-referral-box button');
+        if(btn){ const old = btn.textContent; btn.textContent = '✅ تم النسخ!'; setTimeout(function(){btn.textContent=old;}, 2000); }
+      }).catch(function(){});
+    }
+  };
+  (function tyShowReferralBox(){
+    const email = qp('email') || sessionStorage.getItem('nx_last_email') || '';
+    if(!email) return;
+    sessionStorage.setItem('nx_last_email', email);
+    const box = document.getElementById('ty-referral-box');
+    if(box) box.style.display = 'block';
+  })();
+
+  const orderId = qp('order') || qp('orderId') || sessionStorage.getItem('nx_last_order') || '';
+  if (!orderId) { showError('لم يتم العثور على رقم الطلب','تأكد من الرابط أو تواصل مع الدعم.'); return; }
+  sessionStorage.setItem('nx_last_order', orderId);
+
+  const src = (qp('src') || '').toLowerCase();
+  const isManualMethod = src === 'benefit' || src === 'bank';
+
+  // ── جلب حالة الطلب ──────────────────────────────────────────
+  // ⚠️ قاعدة أساسية: تذكرة "تم تأكيد الدفع" ما تظهر أبداً إلا بعد ما
+  // /verify-payment يرجّع paid:true فعلياً من Firestore (مصدر واحد للحقيقة).
+  // لطرق الدفع اليدوية (Benefit) نعرض تذكرة "قيد التأكيد" صادقة بدل ما
+  // نتظاهر بنجاح لم يتأكد بعد، ونستمر نتحقق بالخلفية بهدوء وبدون تخويف
+  // العميل برسالة خطأ لو التأكيد أخذ وقت (لأنه يدوي من فريق الدعم).
+  let attempts = 0;
+  const MAX_AUTO   = 8;   // بايبال/آلي — تأكيد يفترض يكون فوري
+  const MAX_MANUAL = 60;  // Benefit — نستمر نتحقق بهدوء لحد ~10 دقائق
+  let pendingShown = false;
+  let manualPollActive = true;
+
+  function showPendingCard(d){
+    if(!pendingShown){
+      pendingShown = true;
+      document.getElementById('ty-loading').style.display = 'none';
+      const card = document.getElementById('ty-pending');
+      card.style.display = 'flex';
+      document.getElementById('typ-order-num').textContent = orderId;
+      document.getElementById('typ-product').textContent = d.product || qp('pn') || '—';
+      document.getElementById('typ-amount').textContent = d.amountBHD ? `${d.amountBHD} د.ب` : (qp('amt') || '—');
+      const waMsg = encodeURIComponent(
+        `مرحباً 👋 أرسلت مبلغ الطلب عبر Benefit\n\n🔖 رقم الطلب: ${orderId}\n🛍️ المنتج: ${d.product||qp('pn')||''}\n💰 المبلغ: ${d.amountBHD ? d.amountBHD+' د.ب' : (qp('amt')||'')}\n📧 البريد: ${sessionStorage.getItem('nx_last_email')||qp('email')||''}\n\nمرفق إثبات التحويل 📎`
+      );
+      document.getElementById('typ-wa-btn').href = `https://wa.me/${WA_NUM}?text=${waMsg}`;
+    }
+  }
+
+  window.tyManualRefresh = function(){
+    const btn = document.getElementById('typ-refresh-btn');
+    btn.classList.add('spinning');
+    checkOnce().finally(function(){
+      setTimeout(function(){ btn.classList.remove('spinning'); }, 400);
+    });
+  };
+
+  function checkOnce(){
+    return fetch(`${SITE}/.netlify/functions/verify-payment?orderId=${encodeURIComponent(orderId)}`, { cache:'no-store' })
+      .then(r => r.json())
+      .then(data => {
+        if (data.paid) {
+          manualPollActive = false;
+          renderSuccess(data);
+        } else if (data.status === 'review') {
+          manualPollActive = false;
+          renderSuccess({ ...data, paid:true, review:true });
+        } else {
+          return data;
+        }
+      })
+      .catch(() => null);
+  }
+
+  function poll() {
+    attempts++;
+    checkOnce().then(function(data){
+      if (!manualPollActive) return; // صار تأكيد — وقف السحب
+
+      if (isManualMethod) {
+        showPendingCard(data || {});
+        if (attempts < MAX_MANUAL) {
+          setTimeout(poll, 10000);
+        } else {
+          const live = document.getElementById('typ-live');
+          if (live) live.innerHTML = '⏸️ توقف التحقق التلقائي — استخدم زر "تحقق من الحالة الآن" لاحقاً';
+        }
+      } else {
+        if (attempts < MAX_AUTO) {
+          setTimeout(poll, attempts < 3 ? 2000 : 3500);
+        } else {
+          showError('لم يتم تأكيد الدفع بعد', 'قد يستغرق الأمر لحظات. إذا استمرت المشكلة، تواصل معنا.');
+        }
+      }
+    });
+  }
+  poll();
+
+  // ── عرض بيانات النجاح ──────────────────────────────────────
+  function renderSuccess(d) {
+    document.getElementById('ty-loading').style.display = 'none';
+    const pendCard = document.getElementById('ty-pending');
+    if (pendCard) pendCard.style.display = 'none';
+
+    const waMsg = encodeURIComponent(
+      `مرحباً، أكملت الدفع\n\n🔖 رقم الطلب: ${orderId}\n🛒 المنتج: ${d.product||''}\n\nأريد استلام المنتج`
+    );
+    document.getElementById('ty-wa-btn').href       = `https://wa.me/${WA_NUM}?text=${waMsg}`;
+    document.getElementById('ty-err-wa').href        = `https://wa.me/${WA_NUM}?text=${waMsg}`;
+    document.getElementById('ty-order-num').textContent = orderId;
+    document.getElementById('ty-product').textContent   = d.product || '—';
+    document.getElementById('ty-amount').textContent    = d.amountBHD ? `${d.amountBHD} د.ب` : (d.amountPaid ? `${d.amountPaid} ${d.currency||'USD'}` : '—');
+    document.getElementById('ty-capture').textContent   = d.captureId ? d.captureId.slice(0,20)+'…' : '—';
+
+    if (d.payerName) document.getElementById('ty-payer-name').textContent = `أهلاً ${d.payerName} 👋`;
+
+    if (d.paidAt) {
+      try {
+        const dt = new Date(d.paidAt);
+        document.getElementById('ty-date').textContent = dt.toLocaleString('ar-BH',{dateStyle:'medium',timeStyle:'short'});
+      } catch(e) { document.getElementById('ty-date').textContent = d.paidAt.slice(0,10); }
+    }
+
+    const badge = document.getElementById('ty-del-badge');
+    const icon  = document.getElementById('ty-del-icon');
+    const title = document.getElementById('ty-del-title');
+    const sub   = document.getElementById('ty-del-sub');
+
+    if (d.review) {
+      badge.className = 'tk-delivery st-review';
+      icon.textContent = '🔍';
+      title.textContent = 'طلبك قيد المراجعة';
+      sub.textContent = 'سنتواصل معك خلال دقائق لتأكيد الطلب وتسليم المنتج';
+      document.getElementById('ty-step2-txt').innerHTML = '<b>انتظر تواصلنا</b> — سنرسل لك الكود أو الحساب خلال دقائق';
+    } else if (d.codesCount > 0 || d.status === 'delivered') {
+      badge.className = 'tk-delivery st-delivered';
+      icon.textContent = '⚡';
+      title.textContent = 'تم التسليم فورياً!';
+      const deliveredTime = d.deliveredAt
+        ? (() => { try{ return 'الساعة '+new Date(d.deliveredAt).toLocaleTimeString('ar-BH',{timeStyle:'short'}); }catch(e){return '';} })()
+        : '';
+      sub.textContent = `منتجك جاهز أدناه ${deliveredTime}`;
+      document.getElementById('ty-step1-txt').innerHTML = '<b>استخدم الكود</b> — انسخه من الأسفل وفعّله على الموقع المعني';
+    } else {
+      badge.className = 'tk-delivery st-preparing';
+      icon.textContent = '🕐';
+      title.textContent = 'جارٍ إعداد طلبك';
+      const now = new Date(); now.setMinutes(now.getMinutes()+5);
+      try{ sub.textContent = 'وقت التسليم المتوقع: ' + now.toLocaleTimeString('ar-BH',{timeStyle:'short'}); }catch(e){}
+    }
+
+    if (d.codes) {
+      const list = document.getElementById('ty-codes-list');
+      const codesArr = typeof d.codes === 'string' ? d.codes.split(',').map(c=>c.trim()).filter(Boolean) : [d.codes];
+      codesArr.forEach((code,i) => {
+        const box = document.createElement('div');
+        box.className = 'tk-code';
+        box.innerHTML = `
+          <div>
+            <div class="tk-code-label">الكود ${codesArr.length>1 ? i+1 : ''}</div>
+            <div class="tk-code-val">${code}</div>
+          </div>
+          <button class="tk-code-copy" onclick="copyCode(this,'${code}')">نسخ</button>`;
+        list.appendChild(box);
+      });
+      document.getElementById('ty-codes-section').style.display = 'block';
+
+      const waBtn = document.getElementById('ty-wa-save');
+      if (waBtn) {
+        const waMsg2 = `أكوادي من نكستور 🎮\nرقم الطلب: ${d.id || orderId}\n\n${codesArr.map((c,i)=>(codesArr.length>1?`الكود ${i+1}: `:'الكود: ')+c).join('\n')}\n\n(أرسلتها لنفسي للحفظ)`;
+        waBtn.href = 'https://wa.me/?text=' + encodeURIComponent(waMsg2);
+        waBtn.style.display = 'block';
+      }
+    }
+
+    const card = document.getElementById('ty-card');
+    card.style.display = 'flex';
+  }
+
+  // ── خطأ ──
+  function showError(title, sub) {
+    document.getElementById('ty-loading').style.display = 'none';
+    const pendCard = document.getElementById('ty-pending');
+    if (pendCard) pendCard.style.display = 'none';
+    const waMsg = encodeURIComponent(`مرحباً، عندي مشكلة في تأكيد الدفع\n🔖 رقم الطلب: ${orderId}`);
+    document.getElementById('ty-err-wa').href = `https://wa.me/${WA_NUM}?text=${waMsg}`;
+    document.getElementById('ty-err-title').textContent = title;
+    document.getElementById('ty-err-sub').textContent   = sub;
+    document.getElementById('ty-error').style.display   = 'block';
+  }
+
+  // ── نسخ الكود ──
+  window.copyCode = function(btn, code) {
+    navigator.clipboard?.writeText(code).then(() => {
+      btn.textContent = '✓ تم النسخ';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'نسخ'; btn.classList.remove('copied'); }, 2200);
+    }).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      btn.textContent = '✓ تم النسخ'; btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'نسخ'; btn.classList.remove('copied'); }, 2200);
+    });
+  };
+})();
+</script>
+  <script src="navbar.js"></script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>

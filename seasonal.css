@@ -1,0 +1,77 @@
+/* Seasonal theme variants
+   ⚠️ أضفنا --gold جنباً إلى جنب مع --brand-strong بكل قسم موسمي: قبل هذا
+   التعديل، هذي القواعد كانت تغيّر --brand-strong فقط، وهو متغيّر تقرؤه
+   صفحة index.html بس (عبر global.css). باقي الموقع بالكامل يستخدم --gold
+   (معرّف الآن بـ tokens.css المُحمَّل بكل صفحة) — يعني التلوين الموسمي
+   عملياً ما كان يظهر إلا بمكونين محدودين جداً (شارة الكوكيز وزر بسيط)
+   بدل التأثير الفعلي المتوقع على الموقع كامل. */
+body.season-ramadan {
+  --brand-strong: #f0c040; --gold: #f0c040;
+  background: #06050e;
+}
+
+body.season-ramadan .orb3 {
+  background: radial-gradient(circle at 30% 50%, rgba(120,80,200,.15), transparent 60%);
+}
+
+.season-ramadan .nx-season-banner {
+  background: linear-gradient(135deg, rgba(120,80,200,.18), rgba(240,192,64,.1));
+  border-bottom: 1px solid rgba(240,192,64,.2);
+}
+
+body.season-eid {
+  --brand-strong: #ffd700; --gold: #ffd700;
+}
+
+.season-eid .nx-season-banner {
+  background: linear-gradient(135deg, rgba(34,197,94,.12), rgba(255,215,0,.1));
+  border-bottom: 1px solid rgba(34,197,94,.2);
+}
+
+body.season-national {
+  --brand-strong: #e8c84a; --gold: #e8c84a;
+}
+
+.season-national .nx-season-banner {
+  background: linear-gradient(135deg, rgba(220,38,38,.15), rgba(255,255,255,.04));
+  border-bottom: 1px solid rgba(220,38,38,.25);
+}
+
+body.season-newyear {
+  --brand-strong: #60a5fa; --gold: #60a5fa;
+}
+
+.season-newyear .nx-season-banner {
+  background: linear-gradient(135deg, rgba(96,165,250,.12), rgba(168,85,247,.1));
+  border-bottom: 1px solid rgba(96,165,250,.2);
+}
+
+/* Season banner */
+.nx-season-banner {
+  display: none;
+  width: 100%;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: .84rem;
+  font-weight: 700;
+  direction: rtl;
+  position: relative;
+  z-index: 100;
+  cursor: pointer;
+}
+
+.nx-season-banner span {
+  font-size: 1.1rem;
+  margin-left: 6px;
+}
+
+.nx-season-deco {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}

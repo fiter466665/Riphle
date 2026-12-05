@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+netlify/functions/node_modules/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+serviceAccount*.json
+firebase-adminsdk*.json
+
+# Netlify
+.netlify/
+
+# ناتج البناء العام (scripts/build-public.js)
+dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/

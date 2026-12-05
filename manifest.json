@@ -1,0 +1,68 @@
+{
+  "name": "نكستور — متجر الاشتراكات الرقمية",
+  "short_name": "نكستور",
+  "description": "اشترِ Netflix, Spotify, ChatGPT Plus, PS Plus بتسليم فوري وضمان ذهبي",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0a0f",
+  "theme_color": "#f5c842",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": [
+    "shopping",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/preview.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "نكستور - الصفحة الرئيسية"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "المنتجات",
+      "short_name": "منتجات",
+      "description": "تصفح جميع المنتجات الرقمية",
+      "url": "/products.html",
+      "icons": [
+        {
+          "src": "/preview.jpg",
+          "sizes": "96x96"
+        }
+      ]
+    },
+    {
+      "name": "سلة التسوق",
+      "short_name": "السلة",
+      "description": "عرض سلة التسوق",
+      "url": "/cart.html",
+      "icons": [
+        {
+          "src": "/preview.jpg",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ],
+  "related_applications": [],
+  "prefer_related_applications": false
+}

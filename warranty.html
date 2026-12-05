@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="root">
+<head>
+<script src="nx-store.js"></script>
+<script src="sentry-client.js"></script>
+<meta charset="UTF-8">
+<link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الضمان الذهبي | نكستور</title>
+<meta name="description" content="الضمان الذهبي من نكستور - حماية شاملة لمنتجاتك مع خدمة عملاء 24/7 وضمان استرجاع المال.">
+<meta name="robots" content="index,follow">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="navbar.css">
+<link rel="stylesheet" href="smart-notifications.css">
+<style>
+  .policy-wrap{max-width:860px;margin:clamp(90px,12vh,120px) auto clamp(48px,7vh,72px);padding:0 5%;}
+  .policy-hero{text-align:center;margin-bottom:36px;}
+  .policy-icon{font-size:3.2rem;margin-bottom:12px;display:block;animation:popIn .5s cubic-bezier(.34,1.4,.64,1) both;}
+  @keyframes popIn{from{opacity:0;transform:scale(.6);}to{opacity:1;transform:scale(1);}}
+  .policy-title{font-family:'Tajawal',sans-serif;font-size:2rem;font-weight:900;color:var(--gold);margin:0 0 10px;}
+  .policy-subtitle{color:var(--muted);font-size:.9rem;line-height:1.7;max-width:580px;margin:0 auto;}
+  .warranty-pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:20px;}
+  .warranty-pillar{background:var(--d2);border:1px solid rgba(245,200,66,.15);border-radius:16px;padding:18px 14px;text-align:center;transition:all .22s;}
+  .warranty-pillar:hover{border-color:rgba(245,200,66,.4);transform:translateY(-3px);}
+  .warranty-pillar-icon{font-size:1.8rem;margin-bottom:8px;}
+  .warranty-pillar-title{font-weight:900;font-size:.88rem;color:var(--txt);margin-bottom:4px;font-family:'Tajawal',sans-serif;}
+  .warranty-pillar-desc{font-size:.75rem;color:var(--muted);line-height:1.5;}
+  .policy-card{background:var(--d2);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:22px 20px;margin-bottom:16px;transition:border-color .2s;}
+  .policy-card:hover{border-color:rgba(245,200,66,.25);}
+  .policy-card-title{font-weight:900;font-size:1rem;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px;font-family:'Tajawal',sans-serif;}
+  .policy-list{margin:0;padding-right:18px;color:var(--muted);line-height:2;}
+  .policy-list li{font-size:.88rem;}
+  .policy-list li::marker{color:var(--gold);}
+  .policy-steps{counter-reset:step;list-style:none;padding:0;margin:0;}
+  .policy-steps li{counter-increment:step;display:flex;align-items:flex-start;gap:14px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:.88rem;color:var(--muted);line-height:1.6;}
+  .policy-steps li:last-child{border-bottom:none;}
+  .policy-steps li::before{content:counter(step);background:var(--gold);color:#0a0a0f;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:.78rem;flex-shrink:0;margin-top:1px;}
+  .warranty-badge{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,rgba(245,200,66,.15),rgba(245,200,66,.05));border:1px solid rgba(245,200,66,.4);border-radius:40px;padding:8px 18px;font-size:.82rem;font-weight:800;color:var(--gold);margin-bottom:24px;}
+  .policy-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;}
+  .policy-btn-wa{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;padding:13px 24px;border-radius:14px;font-weight:800;font-size:.9rem;text-decoration:none;flex:1;min-width:180px;}
+  .policy-btn-sec{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--txt);padding:13px 24px;border-radius:14px;font-weight:700;font-size:.88rem;text-decoration:none;flex:1;min-width:180px;}
+</style>
+</head>
+<body>
+<div id="nx-nav-mount"></div>
+<div id="nx-loader" style="position:fixed;inset:0;background:var(--d1);z-index:9999;display:flex;align-items:center;justify-content:center;">
+  <div class="nx-loader-ring"></div>
+</div>
+<div class="orb-bg"><div class="orb3"></div></div>
+
+<!-- NAVBAR -->
+<nav>
+    <div class="nav-right-wrap">
+    <button class="hamburger" id="hamburger" onclick="toggleDrawer()"><span></span><span></span><span></span></button>
+    <button class="btn-sm" onclick="goBack()" title="عودة" style="font-size:1rem;padding:8px 12px;">عودة</button>
+    <button class="btn-cart" id="cart-btn" onclick="openCart()">سلة <span class="cart-count" id="cart-count">0</span></button>
+    <button class="btn-sm" id="cur-btn" onclick="toggleCurrency()">عملة <span id="cur-label">USD</span></button>
+    <button class="btn-sm" id="lang-btn" onclick="toggleLang()">EN</button>
+  </div>
+  <div class="nav-center" onclick="location.href='index.html'" style="cursor:pointer;font-family:'Tajawal',sans-serif;font-weight:900;font-size:1.1rem;color:var(--gold);">🛍️</div>
+  <div class="nav-left">
+    <ul class="nav-links">
+      <li><a href='index.html'>الرئيسية</a></li>
+      <li><a href='products.html'>المنتجات</a></li>
+      <li><a href='contact.html'>اتصل بنا</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- DRAWER -->
+<div class="drawer-ov" id="drawer-ov" onclick="closeDrawer()"></div>
+<div class="side-drawer" id="side-drawer">
+  <div class="drawer-header">
+    <button class="drawer-close-btn" onclick="closeDrawer()">إغلاق</button>
+  </div>
+  <div class="drawer-nav">
+    <a href='index.html'><span class="di">🏠</span><span>الرئيسية</span></a>
+    <a href='products.html'><span class="di">🛍️</span><span>المنتجات</span></a>
+    <a href='about.html'><span class="di">ℹ️</span><span>عن الشركة</span></a>
+    <a href='contact.html'><span class="di">📞</span><span>اتصل بنا</span></a>
+    <div class="drawer-divider"></div>
+    <a href='terms.html'><span class="di">📄</span><span>الشروط والأحكام</span></a>
+    <a href='refund.html'><span class="di">↩️</span><span>سياسة الاسترجاع</span></a>
+    <a href='warranty.html' style='color:var(--gold)'><span class="di">🛡️</span><span>الضمان الذهبي</span></a>
+  </div>
+  <div class="drawer-footer">
+    <a href="https://wa.me/97333507769" target="_blank"><span>📱</span><span>واتساب</span></a>
+    <a href="https://www.instagram.com/nextorsto" target="_blank"><span>📸</span><span>إنستقرام</span></a>
+  </div>
+</div>
+
+<div class="policy-wrap">
+  <div class="policy-hero">
+    <span class="policy-icon">🛡️</span>
+    <h1 class="policy-title">الضمان الذهبي</h1>
+    <p class="policy-subtitle">احصل على حماية ذهبية لمنتجاتك الرقمية. تغطية كاملة، دعم مباشر، واستبدال فوري عند أي مشكلة.</p>
+    <div class="warranty-badge">✨ ضمان ذهبي مع دعم 24/7 واسترجاع فوري</div>
+  </div>
+
+  <!-- 4 أركان الضمان الذهبي -->
+  <div class="warranty-pillars">
+    <div class="warranty-pillar">
+      <div class="warranty-pillar-icon">⚡</div>
+      <div class="warranty-pillar-title">تسليم سريع</div>
+      <div class="warranty-pillar-desc">نسلم طلبك خلال 24 ساعة من التأكيد مع تتبع الشحنة</div>
+    </div>
+    <div class="warranty-pillar">
+      <div class="warranty-pillar-icon">🔄</div>
+      <div class="warranty-pillar-title">ضمان الاسترجاع</div>
+      <div class="warranty-pillar-desc">استرجاع 100% من مبلغك في خلال 30 يوم بدون أسئلة</div>
+    </div>
+    <div class="warranty-pillar">
+      <div class="warranty-pillar-icon">🎯</div>
+      <div class="warranty-pillar-title">دعم فني متاح</div>
+      <div class="warranty-pillar-desc">فريقنا متوفر للمساعدة في أي وقت عبر الواتساب</div>
+    </div>
+    <div class="warranty-pillar">
+      <div class="warranty-pillar-icon">✅</div>
+      <div class="warranty-pillar-title">جودة مضمونة 100%</div>
+      <div class="warranty-pillar-desc">جميع منتجاتنا مختبرة وتتمتع بشهادة جودة دولية</div>
+    </div>
+  </div>
+
+  <!-- شروط الضمان -->
+  <div class="policy-card">
+    <div class="policy-card-title">🎯 شروط الضمان الذهبي</div>
+    <ul class="policy-list">
+      <li>يشمل الضمان جميع عيوب المصنعية والعطل الفني من البداية وليس الاستخدام الخاطئ.</li>
+      <li>يسري الضمان لمدة سنة كاملة من تاريخ الشراء للمنتجات الإلكترونية.</li>
+      <li>سياسة الاسترجاع تسري لمدة 30 يوم من استلام المنتج بدون أسئلة.</li>
+      <li>شرط الضمان الوحيد هو <strong style="color:var(--txt)">عدم التعديل أو التلف المتعمد</strong> على الصندوق.</li>
+      <li>تغطية الضمان شاملة للقطع الأساسية والملحقات المضمنة معه.</li>
+      <li>يشمل الضمان خدمات ما بعد البيع حتى لو واجهت مشكلة بعد أول استخدام.</li>
+    </ul>
+  </div>
+
+  <div class="policy-card">
+    <div class="policy-card-title">💡 لماذا تختار الضمان الذهبي؟</div>
+    <ul class="policy-list">
+      <li>استبدال المنتج خلال 48 ساعة في حال وجود عطل مصنعي.</li>
+      <li>دعم فني مباشر عبر الواتساب لكل استفسار أو متابعة.</li>
+      <li>تغطية كاملة للمنتج والملحقات ضمن فترة الضمان.</li>
+      <li>لا توجد رسوم خفية أو شروط معقدة، فقط وضوح وراحة بال.</li>
+    </ul>
+  </div>
+
+  <!-- خطوات طلب الضمان -->
+  <div class="policy-card">
+    <div class="policy-card-title">📋 كيفية طلب استبدال الضمان</div>
+    <ol class="policy-steps">
+      <li><div><strong style="color:var(--txt)">تواصل معنا على الواتساب</strong><br>أرسل رسالة إلى <a href="https://wa.me/97333507769" target="_blank" style="color:var(--gold);font-weight:700">97333507769</a> مع صور الضرر.</div></li>
+      <li><div><strong style="color:var(--txt)">قدم البيانات المطلوبة</strong><br>رقم الطلب + رقم الفاتورة + صور واضحة للمنتج والعطل.</div></li>
+      <li><div><strong style="color:var(--txt)">انتظر الموافقة</strong><br>سنراجع صورك ونقدم لك خيارات الاستبدال أو الاسترجاع.</div></li>
+      <li><div><strong style="color:var(--txt)">استلم بديلك</strong><br>سنرسل لك منتج جديد مجاني مع ضمان جديد كامل.</div></li>
+    </ol>
+  </div>
+
+  <div class="policy-cta">
+    <a href="https://wa.me/97333507769" target="_blank" class="policy-btn-wa">تواصل معنا الآن</a>
+    <a class='policy-btn-sec' href='contact.html'>راسلنا عبر البريد</a>
+  </div>
+  <p style="text-align:center;color:var(--muted);font-size:.75rem;margin-top:20px">سياسة الضمان تخضع لشروط الاستخدام والتوافر. لأي استفسار إضافي، تواصل معنا مباشرة عبر الواتساب أو صفحة الاتصال.</p>
+</div>
+
+<footer style="text-align:center;padding:18px 10px;background:var(--d2);color:var(--muted);">جميع الحقوق محفوظة © 2025</footer>
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script src="xp-professional-system.js"></script>
+<script src="referral.js"></script>
+<script src="order-tracker.js"></script>
+<script src="smart-notifications.js" defer></script>
+<script src="refund-chat-widget.js" defer></script>
+  <script src="navbar.js"></script>
+<div id="cookie-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:400;background:rgba(10,10,15,.97);border-top:1px solid rgba(245,200,66,.15);padding:14px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;backdrop-filter:blur(10px);transform:translateY(100%);transition:transform .45s cubic-bezier(.34,1.3,.64,1);">
+  <p style="margin:0;font-size:.82rem;color:var(--muted);flex:1">🍪 نستخدم ملفات تعريف الارتباط لتحسين تجربتك. <a href="privacy.html#s6" style="color:var(--gold)">معرفة المزيد</a></p>
+  <div style="display:flex;gap:8px">
+    <button onclick="acceptCookies()" style="background:var(--gold);color:var(--d1);border:none;padding:7px 18px;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">قبول</button>
+    <button onclick="declineCookies()" style="background:var(--d3);border:1px solid rgba(255,255,255,.1);color:var(--muted);padding:7px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;font-family:'Cairo',sans-serif">رفض</button>
+  </div>
+</div>
+</body>
+</html>
+
