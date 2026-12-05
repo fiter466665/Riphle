@@ -1,0 +1,47 @@
+name: CI + Smoke test after deploy
+
+# push/pull_request: فحوصات سريعة بلا شبكة (صياغة، أسرار، كل الاختبارات، بناء dist) تُوقف الدمج
+# لو رجعت ثغرة معروفة. بعد push على main: اختبار دخان على الموقع المنشور.
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # لا حاجة لـ npm install: كل الاختبارات تعمل بمحاكاة (Firestore/Auth/PayPal وهمية) وبدون تبعيات خارجية
+      - name: Syntax check (JS + inline scripts + JSON)
+        run: node scripts/check-syntax.js
+      - name: Secret scan (fails on any hard-coded secret)
+        run: node scripts/secret-scan.js
+      - name: All tests
+        run: node test/run-all.js
+      - name: Build public dist (fails if a page references a file that is not published)
+        run: node scripts/build-public.js
+
+  smoke-test:
+    needs: checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # ننتظر شوي حتى ينتهي نشر Netlify فعلياً قبل ما نفحص
+      - name: Wait for Netlify deploy
+        run: sleep 60
+
+      - name: Run smoke test
+        env:
+          SITE_URL: https://nextorstore.netlify.app
+        run: node scripts/smoke-test.js
